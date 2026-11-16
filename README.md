@@ -13,7 +13,8 @@ public/                     everything the browser loads
   404.html                  not-found page
   _headers, _redirects      Cloudflare headers and old-URL redirects
   assets/fox.svg            the fox mask: header icon and favicon only
-  assets/moon.svg, haze.svg, sea.svg   night scene layers (pure SVG): turning moon, stars and mist, animated sea
+  assets/moon-texture.webp  seamless moon surface; slides sideways behind a round window so the moon turns
+  assets/haze.svg, sea.svg  night scene layers: stars, comet and mist; animated sea
   fonts/                    Unbounded (headings) and Archivo (text), self-hosted, SIL Open Font License
   css/tokens.css            ALL colours, fonts and sizes. Change the look here.
   css/base.css              layout and typography
@@ -38,7 +39,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | I want to… | Do this |
 |---|---|
 | change colours or fonts | edit `public/css/tokens.css` |
-| change the background | edit the SVGs in `public/assets/` (moon, haze, sea) or remove the `.backdrop` block in `index.html` |
+| change the background | edit `public/assets/haze.svg`, `sea.svg` or the moon texture or remove the `.backdrop` block in `index.html` |
 | fill a social link | in `index.html` give the `<li class="soon">` a link and remove `soon` (see the comment there) |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |

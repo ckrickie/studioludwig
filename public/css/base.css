@@ -69,6 +69,11 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 .contact-form button { justify-self: start; }
 .form-status { min-height: 1.6em; color: var(--neon-a); margin: 0; }
 
+/* Soft dark halo behind text so it stays readable over the night scene */
+.intro-text, .section h2, .hint, .project > h2, .project > p, .project > h3, .project > ul, .timeline, .site-header {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 22px rgba(5, 4, 12, 0.9);
+}
+
 /* ---------- Generic section ---------- */
 .section { padding: clamp(64px, 10vh, 120px) 0; border-top: 1px solid var(--line); }
 .hint { color: var(--muted); max-width: 48ch; }

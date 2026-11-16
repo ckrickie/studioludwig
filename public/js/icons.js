@@ -1,49 +1,50 @@
 /**
- * icons.js: the simple line logos printed on the cube's sides.
+ * icons.js: the line logos printed on the cube's sides.
  * Each article in index.html picks one with data-icon="…".
- * All are drawn on a 100 × 100 grid with round neon strokes; colour comes from CSS.
+ * Every logo sits in the same thin ring, drawn on a 100 × 100 grid with round strokes.
+ * Classes: (none) = neon A, "b" = neon B, "dim" = quiet guide line, "dash" = dashed, "fill" = solid dot.
  * To add a logo, add an entry here and use its name in data-icon.
  */
-const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${body}</svg>`;
+const ring = `<circle cx="50" cy="50" r="45" class="dim"/><circle cx="50" cy="50" r="40.5" class="dim thin"/>`;
+const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${ring}${body}</svg>`;
 
 export const ICONS = {
-  // Backtest Lab: a curve that climbs, then breaks down past a dashed "today" line
+  // Backtest Lab: three candles, a curve that climbs, then breaks after the dashed "unseen data" line
   chart: svg(`
-    <path d="M10 84 H90 M10 84 V12" class="dim"/>
-    <path d="M14 74 L26 66 L34 70 L44 52 L52 56 L60 38" />
-    <path d="M60 38 L68 50 L74 46 L82 68 L88 64" class="b"/>
-    <path d="M60 16 V84" class="dash"/>`),
+    <path d="M30 34 V60 M40 30 V56 M50 38 V62" class="dim"/>
+    <rect x="27" y="40" width="6" height="12" rx="1" class="dim"/><rect x="37" y="36" width="6" height="12" rx="1" class="dim"/><rect x="47" y="44" width="6" height="10" rx="1" class="dim"/>
+    <path d="M24 66 L33 60 L41 62 L49 50 L57 42"/>
+    <path d="M57 42 L63 54 L69 50 L76 68" class="b"/>
+    <path d="M57 24 V76" class="dash"/>`),
 
-  // Racing model: horse head in profile, mane flowing back
+  // Racing model: a horse's head in profile with a flowing mane
   horse: svg(`
-    <path d="M30 90 C31 78 32 70 35 62 C29 55 26 46 29 37 C32 27 41 19 52 16 L55 6 L61 15 C70 18 78 27 81 37 L86 50 C87 56 82 59 77 56 L67 50 C62 52 59 57 60 63 C61 72 64 82 66 90"/>
-    <path d="M44 22 C38 30 34 40 33 52 M50 20 C44 30 41 42 41 54" class="b"/>
-    <circle cx="63" cy="31" r="2.6" class="fill"/>
-    <path d="M78 47 L80 50" />`),
+    <path d="M36 80 C37 72 38 66 41 60 C36 54 34 47 36 40 C38 32 45 26 53 24 L56 15 L60 24 C67 26 72 32 74 39 L78 49 C79 53 75 55 72 53 L64 49 C61 51 59 55 60 60 C61 67 63 74 64 80"/>
+    <path d="M48 28 C43 34 40 42 40 51 M53 27 C48 34 46 42 46 51" class="b"/>
+    <circle cx="61" cy="35" r="2.2" class="fill"/>`),
 
-  // Plasma probe: a small sphere on a shaft, glowing in the discharge
+  // Plasma probe: a small sphere on a shaft inside the glowing discharge
   plasma: svg(`
-    <circle cx="50" cy="40" r="10"/>
-    <circle cx="50" cy="40" r="20" class="b"/>
-    <circle cx="50" cy="40" r="31" class="dim"/>
-    <path d="M50 50 V92 M44 92 H56"/>
-    <path d="M22 18 L26 22 M80 16 L76 21 M84 58 L79 56 M16 60 L21 57" class="b"/>`),
+    <circle cx="50" cy="44" r="7"/>
+    <ellipse cx="50" cy="44" rx="23" ry="8" class="b" transform="rotate(-24 50 44)"/>
+    <ellipse cx="50" cy="44" rx="23" ry="8" class="b" transform="rotate(24 50 44)"/>
+    <path d="M50 51 V76 M43 76 H57"/>`),
 
   // Experience: a timeline with three stops
   timeline: svg(`
-    <path d="M28 14 V86" class="dim"/>
-    <circle cx="28" cy="22" r="6" class="fill"/><path d="M42 22 H84"/>
-    <circle cx="28" cy="50" r="6"/><path d="M42 50 H74"/>
-    <circle cx="28" cy="78" r="6"/><path d="M42 78 H66" class="b"/>`),
+    <path d="M34 26 V74" class="dim"/>
+    <circle cx="34" cy="30" r="4.5" class="fill"/><path d="M45 30 H72"/>
+    <circle cx="34" cy="50" r="4.5"/><path d="M45 50 H66"/>
+    <circle cx="34" cy="70" r="4.5"/><path d="M45 70 H60" class="b"/>`),
 
-  // Skills: code brackets around a spark
+  // Skills: code brackets around a slash
   code: svg(`
-    <path d="M34 26 L12 50 L34 74 M66 26 L88 50 L66 74"/>
-    <path d="M56 22 L44 78" class="b"/>`),
+    <path d="M40 32 L24 50 L40 68 M60 32 L76 50 L60 68"/>
+    <path d="M55 28 L45 72" class="b"/>`),
 
-  // Contact: an envelope with a wave leaving it
+  // Contact: an envelope with a signal leaving it
   mail: svg(`
-    <rect x="12" y="28" width="62" height="44" rx="4"/>
-    <path d="M12 32 L43 54 L74 32"/>
-    <path d="M80 38 C86 44 86 56 80 62 M86 30 C96 42 96 58 86 70" class="b"/>`),
+    <rect x="24" y="34" width="44" height="32" rx="3"/>
+    <path d="M24 37 L46 53 L68 37"/>
+    <path d="M73 42 C77 46 77 54 73 58" class="b"/>`),
 };
