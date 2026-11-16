@@ -111,27 +111,58 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/cube.css">
+<link rel="stylesheet" href="/css/backdrop.css">
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
+<!-- Night scene behind the page (css/backdrop.css, js/backdrop.js) -->
+<div class="backdrop" aria-hidden="true">
+  <div class="bd-frame">
+    <img class="bd-moon" src="/assets/moon.svg" alt="">
+    <img class="bd-haze" src="/assets/haze.svg" alt="">
+    <img class="bd-sea" src="/assets/sea.svg" alt="">
+  </div>
+  <div class="bd-shade"></div>
+</div>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="mark" href="/"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a>
+    <a class="mark" href="/" translate="no"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a>
     <nav aria-label="Main"><a href="#projects">Projects</a><a class="hide-s" href="#experience">Experience</a><a href="#contact">Contact</a></nav>
   </div>
 </header>
 
 <main>
-  <!-- ===================== Intro ===================== -->
+  <!-- ===================== Intro =====================
+       Left: who I am. Right: the cube's first spot (.hero-slot) and the social links. -->
   <section class="intro">
-    <div class="wrap">
-      <p class="kicker">Christopher Ludwig</p>
-      <h1 class="title">Studio <span>Ludwig</span></h1>
-      <p class="lede">I’m Christopher Ludwig, an industrial engineering student at RWTH Aachen. I build models and measuring tools, then try hard to break them.</p>
-      <h2 class="who">Who am I?</h2>
-      <p class="bio">An industrial engineering student at RWTH Aachen, mechanical engineering track, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university: production at PAVOY, business development at the EdTech startup SIMPLEX EDUCATION.</p>
-      <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
+    <div class="wrap intro-grid">
+      <div class="intro-text">
+        <h1 class="title" translate="no">Studio <span>Ludwig</span></h1>
+        <p class="lede">I’m <span translate="no">Christopher Ludwig</span>, an industrial engineering student at RWTH Aachen. I build models and measuring tools, then try hard to break them.</p>
+        <h2 class="who">Who am I?</h2>
+        <p class="bio">A student of industrial engineering and management (mechanical engineering track) at RWTH Aachen, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university I worked in production at PAVOY and in business development at the EdTech startup SIMPLEX EDUCATION.</p>
+        <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
+      </div>
+      <aside class="intro-side" aria-label="Links">
+        <div class="hero-slot" aria-hidden="true"></div>
+        <!-- Social links. To add one: copy an <li>, set href and the name.
+             Entries with class "soon" are placeholders: give them an href and remove "soon" once the profile exists. -->
+        <ul class="socials">
+          <li><a href="https://www.linkedin.com/in/christopher-ludwig-09a753270" rel="me">LinkedIn</a></li>
+          <li><a href="#contact">Email</a></li>
+          <li class="soon"><span>YouTube</span><small>soon</small></li>
+          <li class="soon"><span>GitHub</span><small>soon</small></li>
+          <li class="soon"><span>Instagram</span><small>soon</small></li>
+          <li class="soon"><span>X</span><small>soon</small></li>
+        </ul>
+        <!-- Video slot (optional): show a thumbnail that links to the video instead of embedding YouTube,
+             so nothing loads from Google until someone clicks. Uncomment and fill in:
+        <a class="media" href="https://www.youtube.com/watch?v=VIDEO_ID">
+          <img src="/assets/video-thumb.jpg" alt="Video: TITLE" width="640" height="360" loading="lazy">
+          <span>Watch on YouTube</span>
+        </a> -->
+      </aside>
     </div>
   </section>
 
@@ -151,7 +182,7 @@
   <div id="unfold">
     <div class="wrap">
 
-      <article class="project" id="backtest-lab" data-title="Backtest Lab" data-tag="Trading research engine in Rust">
+      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
         <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
         <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
@@ -189,7 +220,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="racing-model" data-title="Racing model" data-tag="2,465 German races vs. the market">
+      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-tag="2,465 German races vs. the market">
         <h2>Racing model</h2>
         <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
         <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
@@ -238,7 +269,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="plasma-probe" data-title="Plasma probe" data-tag="Electron density in coating plasmas">
+      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-tag="Electron density in coating plasmas">
         <h2>Plasma probe</h2>
         <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
         <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
@@ -265,7 +296,7 @@
         <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
-      <article class="project" id="experience" data-title="Experience" data-tag="Research, production, startups">
+      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-tag="Research, production, startups">
         <h2>Experience</h2>
         <ol class="timeline">
           <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
@@ -276,17 +307,27 @@
         </ol>
       </article>
 
-      <article class="project" id="skills" data-title="Skills" data-tag="Languages and tools">
+      <article class="project" id="skills" data-icon="code" data-title="Skills" data-tag="Languages and tools">
         <h2>Skills</h2>
         <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
         <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
         <p><strong>Methods:</strong> out-of-sample testing, walk-forward evaluation, market and competitor analysis.</p>
       </article>
 
-      <article class="project" id="contact" data-title="Contact" data-tag="Internships, research, projects">
+      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-tag="Internships, research, projects">
         <h2>Get in touch</h2>
-        <p>Internships, research positions, project work.</p>
-        <p><a class="mail" href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a></p>
+        <p>Internships, research positions, project work. Write here, or email <a href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a>.</p>
+        <!-- Sent by src/worker.js (/api/contact). Works without JavaScript too. -->
+        <form id="contact-form" class="contact-form" action="/api/contact" method="post">
+          <label>Your name <input name="name" autocomplete="name" required maxlength="120"></label>
+          <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          <label>Message <textarea name="message" rows="6" required maxlength="5000"></textarea></label>
+          <label class="hp" aria-hidden="true">Leave empty <input name="website" tabindex="-1" autocomplete="off"></label>
+          <input type="hidden" name="t" value="">
+          <p class="note">Your message goes straight to my inbox. See the <a href="/datenschutz">privacy policy</a>.</p>
+          <button class="go" type="submit">Send message</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
         <p>Or on <a href="https://www.linkedin.com/in/christopher-ludwig-09a753270">LinkedIn</a>.</p>
       </article>
 

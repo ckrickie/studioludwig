@@ -23,7 +23,7 @@
 :root {
   color-scheme: dark;
 
-  /* Palette: night indigo, moonlight blue and violet (see assets/backdrop.svg).
+  /* Palette: night indigo, moonlight blue and violet (see the night scene in assets/moon.svg, haze.svg, sea.svg).
      Use 6-digit hex for the neon colours: the charts append alpha digits to them. */
 
   /* Surfaces: near-black indigo, with translucent panels over the backdrop */
@@ -41,9 +41,6 @@
   --neon-b: #B57CFF;
   --glow-a: 0 0 18px rgba(143, 208, 255, 0.55);
   --glow-b: 0 0 18px rgba(181, 124, 255, 0.6);
-
-  /* Page background picture (set to none for a plain colour) */
-  --backdrop: url(/assets/backdrop.svg);
 
   /* Type */
   --display: "Unbounded", "Archivo", system-ui, sans-serif;

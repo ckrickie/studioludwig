@@ -14,10 +14,8 @@ body {
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
 }
-/* Backdrop picture, fixed behind everything, slightly dimmed so text stays readable */
-body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-body::before { background: var(--backdrop) center bottom / cover no-repeat, var(--bg); }
-body::after { background: linear-gradient(180deg, rgba(5, 4, 12, 0.15), rgba(5, 4, 12, 0.55)); }
+/* Plain night gradient for pages without the animated scene (legal pages) */
+body { background: radial-gradient(ellipse at 50% 120%, #1B1B4A 0%, #090818 55%, #05040C 100%) fixed; }
 a { color: var(--neon-a); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--neon-a); outline-offset: 3px; border-radius: 4px; }
@@ -42,11 +40,34 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 /* ---------- Intro ---------- */
 .intro { padding: clamp(120px, 20vh, 200px) 0 clamp(64px, 10vh, 120px); }
 .kicker { font-family: var(--display); font-weight: 600; color: var(--neon-a); font-size: clamp(1rem, 1.8vw, 1.35rem); margin-bottom: 14px; }
-.title { font-weight: 800; font-size: clamp(3rem, 11vw, 8.6rem); line-height: 0.92; letter-spacing: -0.03em; margin-bottom: 28px; }
+.title { font-weight: 800; font-size: clamp(3rem, 8.4vw, 7.4rem); line-height: 0.92; letter-spacing: -0.03em; margin-bottom: 28px; }
 .title span { display: block; }
 .lede { max-width: 38ch; font-size: clamp(1.1rem, 1.9vw, 1.4rem); }
 .who { margin-top: clamp(48px, 8vh, 88px); }
 .bio { max-width: var(--measure); color: #D2D2DC; }
+
+/* Two columns: text left, cube spot and socials right (stacked on phones) */
+.intro-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.intro-side { padding-top: clamp(0px, 4vh, 48px); }
+.socials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.socials li > a, .socials li > span { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; backdrop-filter: blur(8px); }
+.socials li > a:hover { border-color: var(--neon-a); color: var(--neon-a); box-shadow: var(--glow-a); }
+.socials li.soon { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 16px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); }
+.socials li.soon > span { all: unset; }
+.socials small { font-size: 0.8rem; opacity: 0.7; }
+.media { display: block; margin-top: 16px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.media img { display: block; width: 100%; height: auto; }
+.media span { display: block; padding: 10px 14px; background: var(--surface); }
+
+/* Contact form */
+.contact-form { display: grid; gap: 14px; max-width: 620px; margin: 20px 0 28px; }
+.contact-form label { display: grid; gap: 6px; font-weight: 600; }
+.contact-form input, .contact-form textarea { font: inherit; color: var(--text); background: rgba(10, 8, 30, 0.8); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.contact-form input:focus, .contact-form textarea:focus { outline: 2px solid var(--neon-a); outline-offset: 1px; }
+.contact-form .hp { position: absolute; left: -9999px; }
+.contact-form button { justify-self: start; }
+.form-status { min-height: 1.6em; color: var(--neon-a); margin: 0; }
 
 /* ---------- Generic section ---------- */
 .section { padding: clamp(64px, 10vh, 120px) 0; border-top: 1px solid var(--line); }
@@ -111,6 +132,11 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
 .legal h2 { font-size: 1.2rem; margin-top: 32px; }
 .legal address { font-style: normal; margin-bottom: 1em; }
 
+@media (max-width: 860px) {
+  .intro-grid { grid-template-columns: 1fr; }
+  .intro-side { padding-top: 0; }
+  .hero-slot { width: min(78vw, 340px); }
+}
 @media (max-width: 720px) {
   .site-header nav a.hide-s { display: none; }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }

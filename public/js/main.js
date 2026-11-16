@@ -2,7 +2,9 @@
  * main.js: wires the homepage together. Each gimmick is one line here,
  * so it can be switched off by deleting that line.
  *
- *   cube.js         the 3D cube (corner -> stage, drag, click a side)
+ *   cube.js         the 3D cube (hero / corner / stage, drag, click a side); logos in icons.js
+ *   contact.js      sends the contact form without leaving the page
+ *   backdrop.js     darkens the night scene as you scroll
  *   unfold.js       a clicked side folds open into the full project below
  *   loader.js       loading screen with the spinning cube
  *   instruments.js  the interactive charts inside the projects
@@ -11,6 +13,8 @@ import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
 import { runLoader } from './loader.js';
 import { startInstruments } from './instruments.js';
+import { initContactForm } from './contact.js';
+import { initBackdrop } from './backdrop.js';
 
 document.documentElement.classList.add('js');
 
@@ -19,11 +23,14 @@ const panel = document.getElementById('unfold');
 const articles = [...panel.querySelectorAll('.project')];
 
 // The cube's sides are generated from the articles: one side per <article>.
-const faces = articles.map((a, i) => ({ num: String(i + 1).padStart(2, '0'), title: a.dataset.title, tag: a.dataset.tag }));
+const faces = articles.map(a => ({ title: a.dataset.title, icon: a.dataset.icon }));
 
 let unfold;
-const cube = createCube({ faces, slot, onOpen: i => unfold.open(i) });
+const cube = createCube({ faces, slot, heroSlot: document.querySelector('.hero-slot'), onOpen: i => unfold.open(i) });
 unfold = createUnfold({ panel, articles, cube, stage: slot });
+
+initContactForm(document.getElementById('contact-form'));
+initBackdrop(document.querySelector('.backdrop'));
 
 runLoader(cube).then(() => {
   startInstruments();

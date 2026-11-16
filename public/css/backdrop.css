@@ -1,0 +1,17 @@
+/* ==========================================================================
+   backdrop.css: the animated night scene behind the homepage.
+   Layers (back to front): sky gradient, moon (turns slowly), haze (stars,
+   comet, nebula, mist), sea (waves + reflection, animated inside sea.svg),
+   shade (gets darker as you scroll so the scene never competes with text).
+   Remove the .backdrop block in index.html and this file to drop it.
+   ========================================================================== */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, #0A0920 0%, #090818 55%, #121231 86%, #05040C 100%); }
+/* The scene is composed on a 16:10 frame that always covers the screen, anchored at the bottom */
+.bd-frame { position: absolute; left: 50%; bottom: 0; width: max(100vw, 160vh); aspect-ratio: 16 / 10; transform: translateX(-50%); }
+.bd-moon { position: absolute; left: -6.25%; top: 8%; width: 112.5%; height: auto; animation: moon-turn 720s linear infinite; will-change: transform; }
+.bd-haze { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bd-sea { position: absolute; left: 0; bottom: 0; width: 100%; height: 13.2%; }
+.bd-shade { position: absolute; inset: 0; background: #05040C; opacity: calc(0.1 + 0.66 * var(--bd-dim, 0)); transition: opacity 0.25s linear; }
+@keyframes moon-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bd-moon { animation: none; } }

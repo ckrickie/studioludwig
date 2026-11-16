@@ -1,11 +1,13 @@
 /**
  * cube.js: the 3D project cube.
  *
- * One cube, three places:
+ * One cube, fixed spots it jumps between (no in-between state while scrolling):
  *   - loading:  big in the middle of the screen (driven by loader.js)
- *   - corner:   small, top right, turns a little as you scroll
- *   - stage:    big, sits in .stage-slot; drag to turn it, click a side to open it
- * The move from corner to stage is tied to the scroll position.
+ *   - hero:     big, in .hero-slot next to the intro, at the top of the page
+ *   - corner:   small, top right, while you read; turns a little as you scroll
+ *   - stage:    big, in .stage-slot above the projects
+ * In hero and stage you can drag it and click a side to open it.
+ * Thresholds in pickSpot() decide when it jumps; the jump takes JUMP_MS.
  *
  * The cube is plain HTML (six <button> faces) placed with CSS 3D transforms.
  * Its orientation is kept as a quaternion and written out as a matrix3d.
@@ -19,6 +21,7 @@
  *   center()          {x, y} of the cube on screen (for waves)
  */
 import { reducedMotion } from './fx.js';
+import { ICONS } from './icons.js';
 
 /* ---------- quaternion helpers (w, x, y, z), CSS axes: x right, y down, z towards you ---------- */
 const qMul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2], a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
@@ -75,7 +78,7 @@ function crackPaths(seed) {
   return out;
 }
 
-export function createCube({ faces, slot, onOpen }) {
+export function createCube({ faces, slot, heroSlot, onOpen }) {
   /* ---- build the DOM ---- */
   const el = document.createElement('div');
   el.id = 'cube';
@@ -90,7 +93,7 @@ export function createCube({ faces, slot, onOpen }) {
     b.style.transform = SIDES[i].place;
     b.setAttribute('aria-label', `Open ${f.title}`);
     b.innerHTML = `<svg viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true">${crackPaths(1337 + i * 97).map(d => `<path pathLength="1" vector-effect="non-scaling-stroke" d="${d}"/>`).join('')}</svg>
-      <span class="face-num">${f.num}</span><span class="face-title">${f.title}</span><span class="face-tag">${f.tag}</span>`;
+      <span class="face-icon">${ICONS[f.icon] || ''}</span><span class="face-title">${f.title}</span>`;
     b.addEventListener('click', e => { if (dragMoved || p < 0.6) return; e.stopPropagation(); onOpen(i); });
     body.appendChild(b);
   });
@@ -122,27 +125,46 @@ export function createCube({ faces, slot, onOpen }) {
     q = qNorm(qMul(qMul(qAxis(Y, dx * k), qAxis(X, -dy * k)), q));
   });
   addEventListener('pointerup', () => { drag = null; el.classList.remove('dragging'); setTimeout(() => (dragMoved = false), 0); });
-  el.addEventListener('click', () => { if (p < 0.6 && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
+  el.addEventListener('click', () => { if (spot === 'corner' && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
 
-  /* ---- placement: corner -> stage, driven by scroll ---- */
-  let scale = 0.16;
-  function place() {
-    const cs = getComputedStyle(document.documentElement);
-    const corner = parseFloat(cs.getPropertyValue('--cube-corner')) || 64;
-    const r = slot.getBoundingClientRect();
-    const raw = (innerHeight * 0.95 - r.top) / (innerHeight * 0.55);
-    const t = Math.max(0, Math.min(1, raw));
-    p = t * t * (3 - 2 * t);
-    const a = { x: innerWidth - 20 - corner / 2, y: 18 + corner / 2, s: corner / BASE / 1.25 };
-    const b = { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / BASE / 1.25 };
-    let x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p, s = a.s + (b.s - a.s) * p;
+  /* ---- placement: jump between fixed spots ---- */
+  const JUMP_MS = reducedMotion ? 0 : 450;
+  let scale = 0.16, spot = null, jump = null, cur = null;
+  const rectSpot = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / BASE / 1.25 });
+  function pickSpot() {
+    const st = slot.getBoundingClientRect();
+    if (st.top < innerHeight * 0.62) return 'stage';                       // projects reached
+    if (heroSlot && heroSlot.offsetWidth) {
+      const h = heroSlot.getBoundingClientRect();
+      if (h.bottom > innerHeight * 0.35) return 'hero';                     // intro still in view
+    }
+    return 'corner';
+  }
+  function target(name) {
+    if (name === 'stage') return rectSpot(slot.getBoundingClientRect());
+    if (name === 'hero') return rectSpot(heroSlot.getBoundingClientRect());
+    const corner = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cube-corner')) || 64;
+    return { x: innerWidth - 20 - corner / 2, y: 18 + corner / 2, s: corner / BASE / 1.25 };
+  }
+  function place(now) {
+    const want = pickSpot();
+    if (want !== spot) { if (spot && cur) jump = { from: cur, t0: now }; spot = want; }
+    let { x, y, s } = target(spot);
+    if (jump) {
+      const t = JUMP_MS ? Math.min(1, (now - jump.t0) / JUMP_MS) : 1, k = ease(t);
+      x = jump.from.x + (x - jump.from.x) * k; y = jump.from.y + (y - jump.from.y) * k; s = jump.from.s + (s - jump.from.s) * k;
+      if (t >= 1) jump = null;
+    }
     // loader: hold the cube in the middle, then blend back
     const mid = { x: innerWidth / 2, y: innerHeight / 2, s: Math.min(innerWidth, innerHeight) * 0.62 / BASE / 1.25 };
     if (introBlend > 0) { const k = introBlend; x += (mid.x - x) * k; y += (mid.y - y) * k; s += (mid.s - s) * k; }
+    cur = { x, y, s };
+    p = spot === 'corner' ? 0 : 1;
     scale = s;
     el.style.transform = `translate3d(${x - BASE * s / 2}px, ${y - BASE * s / 2}px, 0) scale(${s})`;
-    el.style.setProperty('--p', Math.max(p, 0) * (1 - introBlend));
+    el.style.setProperty('--p', p * (1 - introBlend));
     el.style.pointerEvents = intro ? 'none' : '';
+    el.dataset.spot = spot;
     return { x, y };
   }
   let pos = { x: 0, y: 0 };
@@ -169,7 +191,7 @@ export function createCube({ faces, slot, onOpen }) {
       introBlend = 1 - ease(t);
       if (t >= 1) introFrom = null;
     }
-    pos = place();
+    pos = place(now);
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
