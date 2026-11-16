@@ -143,6 +143,12 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
   .hero-slot { width: min(78vw, 340px); }
 }
 @media (max-width: 720px) {
+  /* Phones: just the name, then straight to the cube. The full text stays in the page
+     (search engines, screen readers) and on the cube's Experience side. */
+  .intro { padding: 92px 0 24px; }
+  .intro-text .lede, .intro-text .who, .intro-text .bio { display: none; }
+  .title { margin-bottom: 8px; }
+  .hero-slot { margin: 28px auto 40px; }
   .site-header nav a.hide-s { display: none; }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
   .mark span { display: none; }

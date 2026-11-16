@@ -3,7 +3,10 @@
  *  - twinkling stars: each fades in and out, then reappears somewhere else
  *  - darkens the scene as you scroll down (--bd-dim 0..1 on .backdrop),
  *    so it is vivid at the top and calm behind the projects
+ *  - settle(): after the page has loaded, dims the scene over SETTLE_MS even
+ *    without scrolling, so it shows off once and then stops pulling attention
  */
+const SETTLE_MS = 3000, SETTLE_TO = 0.6;   // how long, and how dark (0..1) the resting landing view gets
 const STARS = 70;
 
 export function initBackdrop(el) {
@@ -22,12 +25,26 @@ export function initBackdrop(el) {
     }
   }
   const panel = document.getElementById('unfold');
+  let settled = 0;   // 0..1, grows during the first seconds after loading
   const update = () => {
-    let dim = Math.min(1, scrollY / (innerHeight * 0.9));
+    let dim = Math.max(settled * SETTLE_TO, Math.min(1, scrollY / (innerHeight * 0.9)));
     if (panel && panel.classList.contains('open') && panel.getBoundingClientRect().top < innerHeight * 0.5) dim = 1;
     el.style.setProperty('--bd-dim', dim.toFixed(3));
   };
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);
   update();
+
+  return {
+    settle() {
+      const t0 = performance.now();
+      const tick = now => {
+        const t = Math.min(1, (now - t0) / SETTLE_MS);
+        settled = t * t * (3 - 2 * t);
+        update();
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  };
 }

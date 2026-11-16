@@ -37,7 +37,7 @@
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 45%, 55% { opacity: 1; transform: scale(1); } }
 
 /* Darkens with scroll (--bd-dim from js/backdrop.js) */
-.bd-shade { position: absolute; inset: 0; background: #05040C; opacity: calc(0.2 + 0.7 * var(--bd-dim, 0)); transition: opacity 0.25s linear; }
+.bd-shade { position: absolute; inset: 0; background: #05040C; opacity: calc(0.2 + 0.7 * var(--bd-dim, 0)); }
 /* "Post-processing": vignette at the edges plus fine film grain */
 .bd-post { position: absolute; inset: 0;
   background:

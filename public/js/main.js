@@ -30,9 +30,10 @@ const cube = createCube({ faces, slot, heroSlot: document.querySelector('.hero-s
 unfold = createUnfold({ panel, articles, cube, stage: slot });
 
 initContactForm(document.getElementById('contact-form'));
-initBackdrop(document.querySelector('.backdrop'));
+const backdrop = initBackdrop(document.querySelector('.backdrop'));
 
 runLoader(cube).then(() => {
+  backdrop && backdrop.settle();   // dim the scene over the first seconds
   startInstruments();
   const i = articles.findIndex(a => '#' + a.id === location.hash);
   if (i >= 0) unfold.open(i);
