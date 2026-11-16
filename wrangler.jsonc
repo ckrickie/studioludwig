@@ -1,0 +1,14 @@
+// Cloudflare Worker config. Cloudflare builds and deploys this repo on every push
+// (Workers Builds, connected in the dashboard). Static files live in ./public.
+{
+  "name": "studioludwig-preview",          // change to "studioludwig-site" to deploy to studioludwig.de
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": false }    // no request logs are stored
+}

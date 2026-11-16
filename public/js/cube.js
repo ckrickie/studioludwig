@@ -1,0 +1,196 @@
+/**
+ * cube.js: the 3D project cube.
+ *
+ * One cube, three places:
+ *   - loading:  big in the middle of the screen (driven by loader.js)
+ *   - corner:   small, top right, turns a little as you scroll
+ *   - stage:    big, sits in .stage-slot; drag to turn it, click a side to open it
+ * The move from corner to stage is tied to the scroll position.
+ *
+ * The cube is plain HTML (six <button> faces) placed with CSS 3D transforms.
+ * Its orientation is kept as a quaternion and written out as a matrix3d.
+ *
+ * API returned by createCube():
+ *   goTo(i)           turn side i to the front
+ *   spin(done)        one wild random spin (used by the loader); calls done() at the end
+ *   setIntro(on)      true = hold the cube in the screen centre; false = glide back to its place
+ *   setGlow(v)        crack brightness 0..1     setGrow(v)  crack length 0..1
+ *   flash()           brief bright flare
+ *   center()          {x, y} of the cube on screen (for waves)
+ */
+import { reducedMotion } from './fx.js';
+
+/* ---------- quaternion helpers (w, x, y, z), CSS axes: x right, y down, z towards you ---------- */
+const qMul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2], a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qAxis = (ax, a) => { const s = Math.sin(a / 2), l = Math.hypot(...ax); return [Math.cos(a / 2), ax[0]/l*s, ax[1]/l*s, ax[2]/l*s]; };
+const qNorm = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
+function slerp(a, b, t) {
+  let d = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
+  if (d < 0) { b = b.map(v => -v); d = -d; }
+  if (d > 0.9995) return qNorm(a.map((v, i) => v + (b[i] - v) * t));
+  const th = Math.acos(d), s = Math.sin(th);
+  return a.map((v, i) => (v * Math.sin((1 - t) * th) + b[i] * Math.sin(t * th)) / s);
+}
+function toMatrix3d([w, x, y, z]) {   // rotation matrix, written column by column as CSS expects
+  return `matrix3d(${1-2*(y*y+z*z)},${2*(x*y+w*z)},${2*(x*z-w*y)},0,${2*(x*y-w*z)},${1-2*(x*x+z*z)},${2*(y*z+w*x)},0,${2*(x*z+w*y)},${2*(y*z-w*x)},${1-2*(x*x+y*y)},0,0,0,0,1)`;
+}
+const D90 = Math.PI / 2;
+const X = [1, 0, 0], Y = [0, 1, 0];
+
+/* Where each side sits on the cube, and the turn that brings it to the front.
+   Order matches the order of the faces passed in. */
+const SIDES = [
+  { place: 'translateZ(var(--h))',                 front: [1, 0, 0, 0] },
+  { place: 'rotateY(90deg) translateZ(var(--h))',  front: qAxis(Y, -D90) },
+  { place: 'rotateY(180deg) translateZ(var(--h))', front: qAxis(Y, Math.PI) },
+  { place: 'rotateY(-90deg) translateZ(var(--h))', front: qAxis(Y, D90) },
+  { place: 'rotateX(90deg) translateZ(var(--h))',  front: qAxis(X, -D90) },
+  { place: 'rotateX(-90deg) translateZ(var(--h))', front: qAxis(X, D90) },
+];
+
+/* ---------- cracks: random jagged lines from an edge, fixed seed so they never change ---------- */
+function crackPaths(seed) {
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const out = [];
+  const grow = (x, y, ang, depth) => {
+    let d = `M${x.toFixed(3)} ${y.toFixed(3)}`;
+    for (let i = 0; i < 14; i++) {
+      ang += (rnd() - 0.5) * 1.1;
+      x += Math.cos(ang) * (0.1 + rnd() * 0.12); y += Math.sin(ang) * (0.1 + rnd() * 0.12);
+      const out_ = Math.abs(x) > 0.98 || Math.abs(y) > 0.98;
+      x = Math.max(-0.98, Math.min(0.98, x)); y = Math.max(-0.98, Math.min(0.98, y));
+      d += `L${x.toFixed(3)} ${y.toFixed(3)}`;
+      if (out_) break;
+      if (depth < 2 && rnd() < 0.18) grow(x, y, ang + (rnd() < 0.5 ? 1 : -1) * (0.6 + rnd() * 0.6), depth + 1);
+    }
+    out.push(d);
+  };
+  const n = 2 + Math.floor(rnd() * 2);
+  for (let i = 0; i < n; i++) {
+    const t = rnd() * 1.6 - 0.8, side = Math.floor(rnd() * 4);
+    const [x, y, a] = [[-0.98, t, 0], [0.98, t, Math.PI], [t, -0.98, D90], [t, 0.98, -D90]][side];
+    grow(x, y, a + (rnd() - 0.5) * 0.8, 0);
+  }
+  return out;
+}
+
+export function createCube({ faces, slot, onOpen }) {
+  /* ---- build the DOM ---- */
+  const el = document.createElement('div');
+  el.id = 'cube';
+  el.setAttribute('role', 'group');
+  el.setAttribute('aria-label', 'Project cube. Drag to turn it, choose a side to open it.');
+  const body = document.createElement('div');
+  body.className = 'cube-body';
+  el.appendChild(body);
+  faces.slice(0, 6).forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'face';
+    b.style.transform = SIDES[i].place;
+    b.setAttribute('aria-label', `Open ${f.title}`);
+    b.innerHTML = `<svg viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true">${crackPaths(1337 + i * 97).map(d => `<path pathLength="1" vector-effect="non-scaling-stroke" d="${d}"/>`).join('')}</svg>
+      <span class="face-num">${f.num}</span><span class="face-title">${f.title}</span><span class="face-tag">${f.tag}</span>`;
+    b.addEventListener('click', e => { if (dragMoved || p < 0.6) return; e.stopPropagation(); onOpen(i); });
+    body.appendChild(b);
+  });
+  document.body.appendChild(el);
+  const BASE = 400;
+  el.style.setProperty('--h', BASE / 2 + 'px');
+
+  /* ---- state ---- */
+  let q = qNorm(qMul(qAxis(X, -0.45), qAxis(Y, 0.6)));
+  let tween = null, spinState = null, intro = false, introBlend = 0, introFrom = null;
+  let glow = 0.6, flashV = 0, p = 0, dragMoved = false;
+  // Pose the cube takes when it lands on the stage: front side readable, top and right side visible.
+  const SHOWCASE = qNorm(qMul(qAxis(X, -0.38), qAxis(Y, -0.55)));
+  let settled = false;   // true once it has posed (or the visitor has touched it)
+
+  /* ---- input: drag to turn (stage only), click the small cube to fly to the stage ---- */
+  let drag = null;
+  el.addEventListener('pointerdown', e => {
+    if (p < 0.6 || intro) return;
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; dragMoved = false; tween = null;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!dragMoved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) { dragMoved = true; settled = true; el.classList.add('dragging'); }
+    if (!dragMoved) return;
+    const k = 2.4 / (BASE * scale);
+    q = qNorm(qMul(qMul(qAxis(Y, dx * k), qAxis(X, -dy * k)), q));
+  });
+  addEventListener('pointerup', () => { drag = null; el.classList.remove('dragging'); setTimeout(() => (dragMoved = false), 0); });
+  el.addEventListener('click', () => { if (p < 0.6 && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
+
+  /* ---- placement: corner -> stage, driven by scroll ---- */
+  let scale = 0.16;
+  function place() {
+    const cs = getComputedStyle(document.documentElement);
+    const corner = parseFloat(cs.getPropertyValue('--cube-corner')) || 64;
+    const r = slot.getBoundingClientRect();
+    const raw = (innerHeight * 0.95 - r.top) / (innerHeight * 0.55);
+    const t = Math.max(0, Math.min(1, raw));
+    p = t * t * (3 - 2 * t);
+    const a = { x: innerWidth - 20 - corner / 2, y: 18 + corner / 2, s: corner / BASE / 1.25 };
+    const b = { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / BASE / 1.25 };
+    let x = a.x + (b.x - a.x) * p, y = a.y + (b.y - a.y) * p, s = a.s + (b.s - a.s) * p;
+    // loader: hold the cube in the middle, then blend back
+    const mid = { x: innerWidth / 2, y: innerHeight / 2, s: Math.min(innerWidth, innerHeight) * 0.62 / BASE / 1.25 };
+    if (introBlend > 0) { const k = introBlend; x += (mid.x - x) * k; y += (mid.y - y) * k; s += (mid.s - s) * k; }
+    scale = s;
+    el.style.transform = `translate3d(${x - BASE * s / 2}px, ${y - BASE * s / 2}px, 0) scale(${s})`;
+    el.style.setProperty('--p', Math.max(p, 0) * (1 - introBlend));
+    el.style.pointerEvents = intro ? 'none' : '';
+    return { x, y };
+  }
+  let pos = { x: 0, y: 0 };
+
+  /* ---- animation loop ---- */
+  const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  function frame(now) {
+    if (tween) {
+      const t = Math.min(1, (now - tween.t0) / tween.dur);
+      q = slerp(tween.from, tween.to, reducedMotion ? 1 : ease(t));
+      if (t >= 1) { tween = null; }
+    } else if (spinState) {
+      const s = spinState, t = Math.min(1, (now - s.t0) / s.dur);
+      // slow wind-up, then a fast turn that overshoots a little and settles
+      const x = (t - 0.25) / 0.75;
+      const k = t < 0.25 ? 0.12 * (t / 0.25) ** 2 : 0.12 + 0.88 * (1 + 2.9 * (x - 1) ** 3 + 1.9 * (x - 1) ** 2);
+      q = qNorm(qMul(qAxis(s.ax, s.ang * k), s.from));
+      if (t >= 1) { spinState = null; flashV = 1; s.done && s.done(); }
+    } else if (!drag && !reducedMotion && p < 0.98) {
+      q = qNorm(qMul(qAxis([0.3, 1, 0.2], 0.004), q));   // idle drift while small
+    }
+    if (introFrom !== null) {                                 // gliding out of the loader
+      const t = Math.min(1, (now - introFrom) / 900);
+      introBlend = 1 - ease(t);
+      if (t >= 1) introFrom = null;
+    }
+    pos = place();
+    if (p < 0.5) settled = false;
+    if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
+    const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
+    body.style.transform = `translateZ(${-BASE / 2}px) ${toMatrix3d(qMul(scrollTurn, q))}`;
+    flashV *= 0.93;
+    el.style.setProperty('--glow', Math.min(1, glow + flashV * 0.6).toFixed(3));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  return {
+    el,
+    goTo(i) { settled = true; tween = { from: q, to: SIDES[i].front, t0: performance.now(), dur: 700 }; spinState = null; },
+    spin(done) {
+      const rnd = Math.random;
+      spinState = { from: q, ax: [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1], ang: Math.PI * (0.55 + rnd() * 1.1) * (rnd() < 0.5 ? -1 : 1), t0: performance.now(), dur: 380 + rnd() * 380, done };
+    },
+    setIntro(on) { intro = on; if (on) { introBlend = 1; introFrom = null; } else introFrom = performance.now(); },
+    setGlow(v) { glow = v; },
+    setGrow(v) { el.style.setProperty('--grow', v.toFixed(3)); },
+    flash() { flashV = 1; },
+    center() { return pos; }
+  };
+}

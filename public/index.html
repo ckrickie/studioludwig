@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Ludwig – Christopher Ludwig</title>
+<meta name="description" content="Christopher Ludwig, industrial engineering student at RWTH Aachen. Trading research, racing models and plasma diagnostics, built to be tested, not believed.">
+<meta name="theme-color" content="#05040C">
+<link rel="icon" href="/assets/fox.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/cube.css">
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="mark" href="/"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a>
+    <nav aria-label="Main"><a href="#projects">Projects</a><a class="hide-s" href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== Intro ===================== -->
+  <section class="intro">
+    <div class="wrap">
+      <h1 class="title">Studio <span>Ludwig</span></h1>
+      <p class="lede">I’m Christopher Ludwig. I build models and measuring tools, then try hard to break them.</p>
+      <h2 class="who">Who am I?</h2>
+      <p class="bio">An industrial engineering student at RWTH Aachen, mechanical engineering track, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university: production at PAVOY, business development at the EdTech startup SIMPLEX EDUCATION.</p>
+      <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Stage: the cube lands here ===================== -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <p class="hint">Drag the cube to turn it. Click a side to open it.</p>
+      <div class="stage-slot" aria-hidden="true"></div>
+      <p class="hint no-js-only">All sides are listed below.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Unfold panel =====================
+       One <article class="project"> per side of the cube (max. 6).
+       data-title and data-tag are printed on the cube; the order here is the order on the cube. -->
+  <div id="unfold">
+    <div class="wrap">
+
+      <article class="project" id="backtest-lab" data-title="Backtest Lab" data-tag="Trading research engine in Rust">
+        <h2>Backtest Lab</h2>
+        <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
+        <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
+
+        <div class="instrument" data-instrument="hero" data-top="46" data-fade="off">
+          <h3>This curve is lying</h3>
+          <p>It is the best of 1,000 trading rules, picked on three years of random prices. Nothing in that data can be predicted. Run it on two years it has never seen.</p>
+          <canvas aria-label="Equity curve of the best of 1,000 trading rules on random prices, followed by its result on unseen data"></canvas>
+          <div class="readout">
+            <div class="stat b"><b data-is>…</b><span>Sharpe where it was picked</span></div>
+            <div class="stat pending" data-oos-box><b data-oos>?</b><span>Sharpe on unseen data</span></div>
+          </div>
+          <div class="controls"><button class="go" data-run>Test it on unseen data</button><button data-new>New random market</button></div>
+          <p class="note">Sharpe ratio: return per unit of risk, per year. On random prices every rule is truly worth zero. Usually the winner falls back toward it. Sometimes luck holds for a while, and that is the trap.</p>
+          <p class="sr" aria-live="polite" data-live></p>
+        </div>
+
+        <div class="facts">
+          <div class="stat"><b>25</b><span>Markets in the trend-following test</span></div>
+          <div class="stat"><b>3</b><span>Accounting bugs found by an audit, all fixed</span></div>
+          <div class="stat"><b>22</b><span>Regression tests added for those fixes</span></div>
+          <div class="stat a"><b>−0.16 to −0.20</b><span>Walk-forward Sharpe versus buy-and-hold</span></div>
+        </div>
+        <h3>What it does</h3>
+        <ul>
+          <li>Timing strategies on single assets, stock picking across a portfolio, pairs trading, and intraday setups such as opening-range breakouts and VWAP rules.</li>
+          <li>Mass search over thousands of parameter sets, next to random baselines that show what luck alone produces.</li>
+          <li>Walk-forward optimisation and a locked holdout that is opened once, at the end.</li>
+          <li>Paper trading through the Alpaca broker API.</li>
+        </ul>
+        <h3>What went wrong, and how it was fixed</h3>
+        <p>An independent audit found three accounting bugs that made results look better than they were: phantom rebalancing, exposure caps that did not hold, and fills that used prices from the future. I rebuilt the execution core as one shared kernel; 22 regression tests pin the fixes down, and the results were cross-checked against a second, independent implementation.</p>
+        <h3>What I tested</h3>
+        <p>Price gaps between share classes of the same company, holding index funds only overnight, the drift before Federal Reserve meetings, trend following across 25 markets, and exits based on risk multiples. None kept a profitable edge out of sample once realistic costs were in.</p>
+        <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
+      </article>
+
+      <article class="project" id="racing-model" data-title="Racing model" data-tag="2,465 German races vs. the market">
+        <h2>Racing model</h2>
+        <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
+        <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
+
+        <div class="instrument" data-instrument="luck">
+          <h3>How much can 125 bets tell you?</h3>
+          <p>A bettor with no edge at all: every bet fairly priced, minus the tote’s cut. Each bar counts simulated seasons by their return; pink bars made money anyway.</p>
+          <canvas aria-label="Histogram of simulated season returns for a bettor with no edge"></canvas>
+          <div class="readout">
+            <div class="stat b"><b data-win>…</b><span>Seasons in profit despite no edge</span></div>
+            <div class="stat"><b data-band>…</b><span>Middle 90 % of seasons</span></div>
+          </div>
+          <div class="controls"><div class="slider"><label for="n-bets">Bets per season <output>…</output></label><input id="n-bets" type="range" min="0" max="100" value="31"></div></div>
+          <p class="note">3,000 simulated seasons per setting, odds between 2.5 and 25, cut set to the median overround of 1.19 in the race data.</p>
+          <p class="sr" aria-live="polite" data-live></p>
+        </div>
+
+        <div class="facts">
+          <div class="stat"><b>2,465</b><span>Official races, Jan 2024 to Oct 2026</span></div>
+          <div class="stat"><b>20,676</b><span>Starters</span></div>
+          <div class="stat b"><b>15.4 %</b><span>Holdout pseudo-R², my blend (market 15.2 %)</span></div>
+          <div class="stat a"><b>−20.6 %</b><span>Holdout return of the frozen strategy, 125 bets</span></div>
+        </div>
+        <h3>Models, holdout of 372 races</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Model</th><th class="num">Log loss</th><th class="num">Pseudo-R²</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td>Blend of my model and market odds</td><td class="num">1.736</td><td class="num">15.4 %</td></tr>
+            <tr><td>Market (final tote odds)</td><td class="num">1.740</td><td class="num">15.2 %</td></tr>
+            <tr><td>Conditional logit, form only</td><td class="num">1.908</td><td class="num">7.0 %</td></tr>
+            <tr><td>LightGBM, form only</td><td class="num">1.919</td><td class="num">6.4 %</td></tr>
+            <tr><td>Elo rating only</td><td class="num">1.984</td><td class="num">3.3 %</td></tr>
+            <tr><td>Every horse equally likely</td><td class="num">2.051</td><td class="num">0</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Betting, holdout, flat 2 € stakes</h3>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Strategy</th><th class="num">Bets</th><th class="num">Return</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td>Frozen strategy: blend, edge of at least 5 %</td><td class="num">125</td><td class="num">−20.6 %</td></tr>
+            <tr><td>Always the favourite</td><td class="num">369</td><td class="num">−13.3 %</td></tr>
+            <tr><td>A random runner</td><td class="num">369</td><td class="num">−23.3 %</td></tr>
+          </tbody>
+        </table></div>
+        <p>The strategy was fixed and committed before the holdout was opened. Every model is refitted monthly on earlier races only; the blend follows Benter (1994). 49 automated tests cover the pipeline.</p>
+        <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
+      </article>
+
+      <article class="project" id="plasma-probe" data-title="Plasma probe" data-tag="Electron density in coating plasmas">
+        <h2>Plasma probe</h2>
+        <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
+        <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
+
+        <div class="instrument" data-instrument="probe">
+          <h3>Read the density from the resonance</h3>
+          <p>The probe sends a microwave sweep into the plasma and listens for the frequency it absorbs. That resonance moves with the electron density.</p>
+          <canvas aria-label="Reflected microwave signal over frequency with a resonance dip"></canvas>
+          <div class="readout">
+            <div class="stat"><b data-fpe>…</b><span>Plasma frequency</span></div>
+            <div class="stat a"><b data-fres>…</b><span>Probe resonance</span></div>
+          </div>
+          <div class="controls">
+            <div class="slider"><label for="ne">Electron density <output>…</output></label><input id="ne" type="range" min="9" max="12" step="0.01" value="10.5"></div>
+            <div class="slider"><label for="nu">Collisions <output>…</output></label><input id="nu" type="range" min="0.02" max="0.4" step="0.005" value="0.08"></div>
+          </div>
+          <p class="note">Idealised probe without a sheath: resonance = plasma frequency ÷ √3, plasma frequency ≈ 8.98 kHz × √(electrons per cm³). An illustration, not measured data.</p>
+          <p class="sr" aria-live="polite" data-live></p>
+        </div>
+
+        <h3>Why count electrons</h3>
+        <p>In physical vapour deposition (PVD), ions from the plasma strike the layer as it grows. The plasma density sets how many arrive, which changes how dense and hard the coating becomes. HiPIMS pushes this further with short, very intense pulses.</p>
+        <h3>Why this probe</h3>
+        <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
+      </article>
+
+      <article class="project" id="experience" data-title="Experience" data-tag="Research, production, startups">
+        <h2>Experience</h2>
+        <ol class="timeline">
+          <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
+          <li><time>Oct 2025 – now</time><span><strong>B.Sc. Industrial Engineering and Management</strong>, RWTH Aachen</span></li>
+          <li><time>Aug – Sep 2025</time><span><strong>Production intern</strong>, PAVOY GmbH, Hillesheim</span></li>
+          <li><time>Oct 2023 – Jan 2024</time><span><strong>Business development intern</strong>, SIMPLEX EDUCATION GmbH, Aachen</span></li>
+          <li><time>Jan 2023</time><span><strong>Production intern</strong>, PAVOY GmbH, Hillesheim</span></li>
+        </ol>
+      </article>
+
+      <article class="project" id="skills" data-title="Skills" data-tag="Languages and tools">
+        <h2>Skills</h2>
+        <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
+        <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
+        <p><strong>Methods:</strong> out-of-sample testing, walk-forward evaluation, market and competitor analysis.</p>
+      </article>
+
+      <article class="project" id="contact" data-title="Contact" data-tag="Internships, research, projects">
+        <h2>Get in touch</h2>
+        <p>Internships, research positions, project work.</p>
+        <p><a class="mail" href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a></p>
+        <p>Or on <a href="https://www.linkedin.com/in/christopher-ludwig-09a753270">LinkedIn</a>.</p>
+      </article>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div>
+</footer>
+</body>
+</html>

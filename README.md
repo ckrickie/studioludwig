@@ -1,0 +1,54 @@
+# studioludwig.de
+
+Personal site of Christopher Ludwig. Plain HTML, CSS and JavaScript modules: no framework, no build step.
+Cloudflare deploys it from this repo on every push to `main`.
+
+## Where things are
+
+```
+public/                     everything the browser loads
+  index.html                homepage: intro, the cube stage, one <article> per cube side
+  impressum.html            legal notice
+  datenschutz.html          privacy policy
+  404.html                  not-found page
+  _headers, _redirects      Cloudflare headers and old-URL redirects
+  assets/fox.svg            the fox mask: header icon and favicon only
+  assets/backdrop.svg       page background (moon, stars, mist), pure SVG
+  fonts/                    Unbounded (headings) and Archivo (text), self-hosted, SIL Open Font License
+  css/tokens.css            ALL colours, fonts and sizes. Change the look here.
+  css/base.css              layout and typography
+  css/cube.css              cube, unfold panel, loader, waves
+  js/main.js                wires the modules together (one line per gimmick)
+  js/cube.js                3D cube: corner -> stage on scroll, drag to turn, click a side
+  js/unfold.js              a clicked side folds open downwards into the full article
+  js/loader.js              loading screen with the spinning, glowing cube
+  js/fx.js                  shared effects (screen-wide wave), reduced-motion flag
+  js/instruments.js         interactive charts inside the articles
+src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
+wrangler.jsonc              Cloudflare config (worker name decides preview vs. live)
+```
+
+## Common edits
+
+| I want to… | Do this |
+|---|---|
+| change colours or fonts | edit `public/css/tokens.css` |
+| change the background | edit `public/assets/backdrop.svg`, or set `--backdrop: none` in tokens.css |
+| add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
+| turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` and call `startInstruments()` directly |
+| turn off the cube | remove the cube/unfold lines in `js/main.js` and `css/cube.css`; the articles then show as normal sections |
+| go live on studioludwig.de | set `"name": "studioludwig-site"` in `wrangler.jsonc` |
+
+Everything also works without JavaScript: the articles are then shown one after another.
+
+## Run locally
+
+```
+cd public && python3 -m http.server 8000
+```
+Open http://localhost:8000. (`_headers`, `_redirects` and the worker only apply on Cloudflare.)
+
+## Data and privacy
+
+No cookies, no tracking, no third-party requests: fonts, scripts and images are served from this domain.
+The charts are computed in the browser; numbers in the articles come from the project reports.
