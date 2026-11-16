@@ -41,8 +41,9 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 
 /* ---------- Intro ---------- */
 .intro { padding: clamp(120px, 20vh, 200px) 0 clamp(64px, 10vh, 120px); }
+.kicker { font-family: var(--display); font-weight: 600; color: var(--neon-a); font-size: clamp(1rem, 1.8vw, 1.35rem); margin-bottom: 14px; }
 .title { font-weight: 800; font-size: clamp(3rem, 11vw, 8.6rem); line-height: 0.92; letter-spacing: -0.03em; margin-bottom: 28px; }
-.title span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--neon-a); text-shadow: var(--glow-a); }
+.title span { display: block; }
 .lede { max-width: 38ch; font-size: clamp(1.1rem, 1.9vw, 1.4rem); }
 .who { margin-top: clamp(48px, 8vh, 88px); }
 .bio { max-width: var(--measure); color: #D2D2DC; }

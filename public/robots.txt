@@ -1,0 +1,20 @@
+# studioludwig.de welcomes search engines and AI assistants.
+# The page about Christopher Ludwig is meant to be found and quoted.
+User-agent: *
+Allow: /
+
+# Explicitly welcome AI search and assistant crawlers
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://studioludwig.de/sitemap.xml

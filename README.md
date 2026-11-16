@@ -25,7 +25,8 @@ public/                     everything the browser loads
   js/fx.js                  shared effects (screen-wide wave), reduced-motion flag
   js/instruments.js         interactive charts inside the articles
 src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
-wrangler.jsonc              Cloudflare config (worker name decides preview vs. live)
+wrangler.jsonc              Cloudflare config; "name" must match the connected Worker
+public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: what to crawl and a plain-text profile
 ```
 
 ## Common edits
@@ -37,7 +38,7 @@ wrangler.jsonc              Cloudflare config (worker name decides preview vs. l
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
 | turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` and call `startInstruments()` directly |
 | turn off the cube | remove the cube/unfold lines in `js/main.js` and `css/cube.css`; the articles then show as normal sections |
-| go live on studioludwig.de | set `"name": "studioludwig-site"` in `wrangler.jsonc` |
+| change what search engines / AI assistants read | `<head>` of `index.html` (title, description, JSON-LD profile) and `public/llms.txt` |
 
 Everything also works without JavaScript: the articles are then shown one after another.
 
