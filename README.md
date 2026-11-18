@@ -3,6 +3,8 @@
 Personal site of Christopher Ludwig. Plain HTML, CSS and JavaScript modules: no framework, no build step.
 Cloudflare deploys it from this repo on every push to `main`.
 
+Design rules (colours, type, motion, components) are in **DESIGN.md**.
+
 ## Where things are
 
 ```

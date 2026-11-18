@@ -109,7 +109,7 @@ button, .btn {
   border: 1px solid var(--line); background: transparent; color: var(--text); text-decoration: none; display: inline-block;
 }
 button:hover, .btn:hover { border-color: var(--text); }
-button.go { background: var(--neon-a); color: #060418; border-color: var(--neon-a); box-shadow: var(--glow-a); }
+button.go { background: var(--neon-a); color: var(--abyss); border-color: var(--neon-a); box-shadow: var(--glow-a); }
 button:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
 
 .table-scroll { overflow-x: auto; margin: 8px 0 24px; }

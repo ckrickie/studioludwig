@@ -23,24 +23,33 @@
 :root {
   color-scheme: dark;
 
-  /* Palette: night indigo, moonlight blue and violet (see the night scene in assets/moon.svg, haze.svg, sea.svg).
-     Use 6-digit hex for the neon colours: the charts append alpha digits to them. */
+  /* ---------- Palette: "Kitsune Moon" ----------
+     Own colours, not from a framework scale. Named after where they come from;
+     the rest of the CSS uses the role names further down. Full guide: DESIGN.md.
+     Use 6-digit hex for the accents: the charts append alpha digits to them. */
+  --abyss: #07060F;              /* night sky at the zenith: page background */
+  --night: #110E22;              /* panel base */
+  --dusk: #1A1630;               /* raised panel */
+  --moonlit: #ECE8F4;            /* text: paper in moonlight, faintly violet */
+  --haze: #A49EB9;               /* secondary text: mist over the water */
+  --moonlight: #BFD9EE;          /* accent A: cold silver-blue of the moon's rim */
+  --kitsune: #C4A8FD;            /* accent B: the lavender of the fox mask (logo colour) */
+  --bloom: #E8A3D8;              /* rare third accent: rose-lilac glow, used for the cube's cracks */
+  --moonlight-rgb: 191 217 238;  /* same colours as channels, for see-through variants */
+  --kitsune-rgb: 196 168 253;
+  --bloom-rgb: 232 163 216;
 
-  /* Surfaces: near-black indigo, with translucent panels over the backdrop */
-  --bg: #05040C;
-  --surface: rgba(14, 12, 36, 0.78);
-  --surface-2: #17153A;
-  --line: rgba(160, 150, 255, 0.18);
-
-  /* Text */
-  --text: #EEEBFB;
-  --muted: #A29CC4;
-
-  /* Neon. A = moonlight: links, buttons, "tested" values. B = violet: highlights, "claimed" values. */
-  --neon-a: #8FD0FF;
-  --neon-b: #B57CFF;
-  --glow-a: 0 0 18px rgba(143, 208, 255, 0.55);
-  --glow-b: 0 0 18px rgba(181, 124, 255, 0.6);
+  /* ---------- Roles (use these in components) ---------- */
+  --bg: var(--abyss);
+  --surface: rgb(17 14 34 / 0.82);
+  --surface-2: var(--dusk);
+  --line: rgb(var(--kitsune-rgb) / 0.16);
+  --text: var(--moonlit);
+  --muted: var(--haze);
+  --neon-a: var(--moonlight);    /* links, buttons, "tested" values */
+  --neon-b: var(--kitsune);      /* highlights, "claimed" values */
+  --glow-a: 0 0 18px rgb(var(--moonlight-rgb) / 0.5);
+  --glow-b: 0 0 18px rgb(var(--kitsune-rgb) / 0.55);
 
   /* Type */
   --display: "Unbounded", "Archivo", system-ui, sans-serif;

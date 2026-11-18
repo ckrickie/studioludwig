@@ -120,7 +120,8 @@
   <div class="bd-frame">
     <div class="bd-moon"><div class="bd-moon-surface"></div></div>
     <img class="bd-haze" src="/assets/haze.svg" alt="">
-    <img class="bd-sea" src="/assets/sea.svg" alt="">
+    <!-- phones get a still sea: the animated one is redrawn every frame -->
+    <picture><source media="(max-width: 720px)" srcset="/assets/sea-still.svg"><img class="bd-sea" src="/assets/sea.svg" alt=""></picture>
   </div>
   <div class="bd-stars"></div>
   <div class="bd-shade"></div>

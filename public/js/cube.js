@@ -100,6 +100,10 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   document.body.appendChild(el);
   const BASE = 400;
   el.style.setProperty('--h', BASE / 2 + 'px');
+  // Write a style only when its value changes. Re-setting CSS variables every frame makes the
+  // browser repaint all six faces (and their glow filters) every frame, which made phones stutter.
+  const last = {};
+  const put = (key, value, apply) => { if (last[key] !== value) { last[key] = value; apply(value); } };
 
   /* ---- state ---- */
   let q = qNorm(qMul(qAxis(X, -0.45), qAxis(Y, 0.6)));
@@ -161,10 +165,10 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     cur = { x, y, s };
     p = spot === 'corner' ? 0 : 1;
     scale = s;
-    el.style.transform = `translate3d(${x - BASE * s / 2}px, ${y - BASE * s / 2}px, 0) scale(${s})`;
-    el.style.setProperty('--p', p * (1 - introBlend));
-    el.style.pointerEvents = intro ? 'none' : '';
-    el.dataset.spot = spot;
+    put('pos', `translate3d(${(x - BASE * s / 2).toFixed(1)}px, ${(y - BASE * s / 2).toFixed(1)}px, 0) scale(${s.toFixed(4)})`, v => (el.style.transform = v));
+    put('p', (p * (1 - introBlend)).toFixed(2), v => el.style.setProperty('--p', v));
+    put('pe', intro ? 'none' : '', v => (el.style.pointerEvents = v));
+    put('spot', spot, v => (el.dataset.spot = v));
     return { x, y };
   }
   let pos = { x: 0, y: 0 };
@@ -195,9 +199,10 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
-    body.style.transform = `translateZ(${-BASE / 2}px) ${toMatrix3d(qMul(scrollTurn, q))}`;
+    put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(qMul(scrollTurn, q).map(v => +v.toFixed(5)))}`, v => (body.style.transform = v));
     flashV *= 0.93;
-    el.style.setProperty('--glow', Math.min(1, glow + flashV * 0.6).toFixed(3));
+    if (flashV < 0.01) flashV = 0;
+    put('glow', Math.min(1, glow + flashV * 0.6).toFixed(2), v => el.style.setProperty('--glow', v));
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
