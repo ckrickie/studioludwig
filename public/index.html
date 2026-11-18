@@ -137,20 +137,14 @@
 
 <main>
   <!-- ===================== Intro =====================
-       Left: who I am. Right: the cube's first spot (.hero-slot) and the social links. -->
+       The cube's first spot (.hero-slot) sits between the two words of the name;
+       on phones it drops below the name. -->
   <section class="intro">
-    <div class="wrap intro-grid">
+    <div class="wrap">
+      <h1 class="title" translate="no"><span class="w">Studio</span> <span class="hero-slot" aria-hidden="true"></span> <span class="w">Ludwig</span></h1>
       <div class="intro-text">
-        <h1 class="title" translate="no">Studio <span>Ludwig</span></h1>
         <p class="lede">I’m <span translate="no">Christopher Ludwig</span>, an industrial engineering student at RWTH Aachen. I build models and measuring tools, then try hard to break them.</p>
         <p class="cta"><a class="btn go" href="#projects">See the projects</a><a class="btn" href="#contact">Contact me</a></p>
-        <div class="bio-group">
-        <p class="bio">A student of industrial engineering and management (mechanical engineering track) at RWTH Aachen, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university I worked in production at PAVOY and in business development at the EdTech startup SIMPLEX EDUCATION.</p>
-        <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
-        </div>
-      </div>
-      <aside class="intro-side" aria-label="Links">
-        <div class="hero-slot" aria-hidden="true"></div>
         <!-- Social links. Only real profiles are shown; no "coming soon" tiles. -->
         <ul class="socials">
           <li><a href="https://www.linkedin.com/in/christopher-ludwig-09a753270" rel="me">LinkedIn</a></li>
@@ -167,16 +161,28 @@
           <img src="/assets/video-thumb.jpg" alt="Video: TITLE" width="640" height="360" loading="lazy">
           <span>Watch on YouTube</span>
         </a> -->
-      </aside>
+      </div>
     </div>
   </section>
 
-  <!-- ===================== Stage: the cube lands here ===================== -->
+  <!-- ===================== About: two short columns ===================== -->
+  <section class="about">
+    <div class="wrap about-grid">
+      <p class="bio">A student of industrial engineering and management (mechanical engineering track) at RWTH Aachen, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university I worked in production at PAVOY and in business development at the EdTech startup SIMPLEX EDUCATION.</p>
+      <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
+    </div>
+  </section>
+
+  <!-- ===================== Stage: the cube lands here =====================
+       Left: the cube with its dial. Right: an index of its sides, filled in by js/main.js. -->
   <section class="section" id="projects">
-    <div class="wrap">
-      <h2>Three projects and what came out of them</h2>
-      <p class="hint"><span class="for-mouse">Drag the cube to turn it. Click a side to open it.</span><span class="for-touch">Swipe the cube sideways to turn it. Tap a side to open it.</span></p>
+    <div class="wrap stage-grid">
+      <div class="stage-head">
+        <h2>Three projects and what came out of them</h2>
+        <p class="hint"><span class="for-mouse">Drag the cube to turn it, or the ring around it to roll it. Click a side to open it.</span><span class="for-touch">Swipe the cube sideways to turn it, slide along the ring to roll it. Tap a side to open it.</span></p>
+      </div>
       <div class="stage-slot" aria-hidden="true"></div>
+      <nav class="side-index" aria-label="Sides of the cube"></nav>
       <p class="hint no-js-only">All sides are listed below.</p>
     </div>
   </section>

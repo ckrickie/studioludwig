@@ -55,8 +55,7 @@
 .face-title { position: absolute; left: 24px; right: 24px; bottom: 34px; font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: 0.01em; text-shadow: 0 0 12px var(--abyss); opacity: var(--p); transition: opacity 0.3s; }
 
 /* ---------- Stage: the empty slot the cube flies into ---------- */
-.stage-slot { width: var(--cube-stage); aspect-ratio: 1; margin: 48px auto 24px; }
-.hero-slot { width: min(100%, 430px); aspect-ratio: 1; margin: 40px auto 56px; }
+.stage-slot { width: var(--cube-stage); aspect-ratio: 1; margin: 88px auto; }   /* margin leaves room for the dial */
 
 /* ---------- Unfold panel (js/unfold.js) ---------- */
 .js .project { display: none; }
@@ -98,3 +97,20 @@
 /* ---------- Waves (js/fx.js) ---------- */
 #waves { position: fixed; inset: 0; z-index: 29; pointer-events: none; width: 100%; height: 100%; }
 #waves circle { fill: none; }
+
+/* ---------- Dial: gauge ring around the big cube (js/cube.js) ----------
+   Faint and grey so the cube stays the loud thing; only the ring itself takes the pointer. */
+#dial { position: fixed; left: 0; top: 0; z-index: 31; transform-origin: 0 0; pointer-events: none;
+  opacity: 0; transition: opacity 0.4s; }
+#dial[data-spot="hero"], #dial[data-spot="stage"] { opacity: 1; }
+#dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-band { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.045); stroke-width: 10; }
+.dial-edge { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.16); stroke-width: 0.35; }
+.dial-ticks { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.3); stroke-width: 0.45; stroke-linecap: round; }
+.dial-grip { fill: rgb(var(--moonlit-rgb) / 0.55); }
+.dial-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: grab; touch-action: pan-y; }
+#dial .dial-band, #dial .dial-ticks, #dial .dial-grip { transition: stroke 0.2s, fill 0.2s; }
+#dial:has(.dial-hit:hover) .dial-band, #dial.turning .dial-band { stroke: rgb(var(--moonlit-rgb) / 0.08); }
+#dial:has(.dial-hit:hover) .dial-ticks, #dial.turning .dial-ticks { stroke: rgb(var(--moonlit-rgb) / 0.5); }
+#dial:has(.dial-hit:hover) .dial-grip, #dial.turning .dial-grip { fill: var(--neon-a); }
+#dial.turning .dial-hit { cursor: grabbing; }

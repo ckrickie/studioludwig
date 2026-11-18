@@ -24,6 +24,10 @@
  *   setGlow(v)        edge brightness 0..1 (the loader raises it with the loading progress)
  *   flash()           brief bright flare
  *   center()          {x, y} of the cube on screen (for waves)
+ *   el fires 'frontchange' (detail = index of the side facing you) while big
+ *
+ * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
+ * rolls the cube in the screen plane, like turning a dial; a flick keeps it rolling.
  */
 import { reducedMotion } from './fx.js';
 import { ICONS, DEEP_SKY } from './icons.js';
@@ -44,7 +48,7 @@ function toMatrix3d([w, x, y, z]) {   // rotation matrix, written column by colu
   return `matrix3d(${1-2*(y*y+z*z)},${2*(x*y+w*z)},${2*(x*z-w*y)},0,${2*(x*y-w*z)},${1-2*(x*x+z*z)},${2*(y*z+w*x)},0,${2*(x*z+w*y)},${2*(y*z-w*x)},${1-2*(x*x+y*y)},0,0,0,0,1)`;
 }
 const D90 = Math.PI / 2;
-const X = [1, 0, 0], Y = [0, 1, 0];
+const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 
 /* Where each side sits on the cube, and the turn that brings it to the front.
    Order matches the order of the faces passed in. */
@@ -83,6 +87,23 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   });
   document.body.appendChild(el);
   const BASE = 400;
+
+  /* ---- the dial: gauge ring around the cube (drawn on a 200 × 200 grid, centred) ---- */
+  const DIAL = BASE * 1.75;           // dial size in cube pixels; the ring hugs the cube's outline
+  const dial = document.createElement('div');
+  dial.id = 'dial';
+  dial.setAttribute('aria-hidden', 'true');
+  let ticks = '';
+  for (let a = 0; a < 360; a += 5) {
+    const t = a * Math.PI / 180, r1 = a % 45 === 0 ? 86 : a % 15 === 0 ? 89 : 91, r2 = 94;
+    ticks += `M${(Math.sin(t) * r1).toFixed(2)} ${(-Math.cos(t) * r1).toFixed(2)}L${(Math.sin(t) * r2).toFixed(2)} ${(-Math.cos(t) * r2).toFixed(2)}`;
+  }
+  dial.innerHTML = `<svg viewBox="-100 -100 200 200"><circle class="dial-band" r="90.5"/><circle class="dial-edge" r="85.5"/><circle class="dial-edge" r="95.5"/>` +
+    `<g class="dial-turn"><path class="dial-ticks" d="${ticks}"/><path class="dial-grip" d="M0 -84 L-2.8 -79 L2.8 -79Z"/></g><circle class="dial-hit" r="90.5"/></svg>`;
+  dial.style.width = dial.style.height = DIAL + 'px';
+  document.body.appendChild(dial);
+  const dialTurn = dial.querySelector('.dial-turn'), dialHit = dial.querySelector('.dial-hit');
+  let roll = 0, rollDrag = null;      // roll: how far the dial has been turned (radians), for the ticks
   el.style.setProperty('--h', BASE / 2 + 'px');
   // Write a style only when its value changes. Re-setting CSS variables every frame makes the
   // browser repaint all six faces (and their glow filters) every frame, which made phones stutter.
@@ -134,6 +155,30 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   }
   addEventListener('pointerup', release);
   addEventListener('pointercancel', () => { drag = null; el.classList.remove('dragging'); dragMoved = false; });
+  // the dial: drag along the ring to roll the cube around the axis pointing at you
+  const angleAt = e => Math.atan2(e.clientY - pos.y, e.clientX - pos.x);
+  dialHit.addEventListener('pointerdown', e => {
+    if (p < 0.6 || intro) return;
+    e.preventDefault(); dialHit.setPointerCapture(e.pointerId);
+    rollDrag = { a: angleAt(e), t: e.timeStamp, v: 0 };
+    tween = null; spin = null; settled = true; dial.classList.add('turning');
+  });
+  dialHit.addEventListener('pointermove', e => {
+    if (!rollDrag) return;
+    const dt = Math.max(1, e.timeStamp - rollDrag.t);
+    let d = angleAt(e) - rollDrag.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+    rollDrag.a += d; rollDrag.t = e.timeStamp; roll += d;
+    q = qNorm(qMul(qAxis(Z, d), q));
+    rollDrag.v += (d / dt - rollDrag.v) * Math.min(1, dt / 40);
+  });
+  const rollEnd = e => {
+    if (!rollDrag) return;
+    const v = rollDrag.v, held = e.timeStamp - rollDrag.t;
+    if (!reducedMotion && held < 80 && Math.abs(v) > SPIN_MIN) spin = [0, 0, Math.sign(v) * Math.min(Math.abs(v), SPIN_MAX)];
+    rollDrag = null; dial.classList.remove('turning');
+  };
+  dialHit.addEventListener('pointerup', rollEnd);
+  dialHit.addEventListener('pointercancel', rollEnd);
   el.addEventListener('click', () => { if (spot === 'corner' && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
 
   /* ---- placement: jump between fixed spots ---- */
@@ -174,6 +219,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     put('p', (p * (1 - introBlend)).toFixed(2), v => el.style.setProperty('--p', v));
     put('pe', intro ? 'none' : '', v => (el.style.pointerEvents = v));
     put('spot', spot, v => (el.dataset.spot = v));
+    put('dspot', intro || introBlend > 0.02 ? 'intro' : spot, v => (dial.dataset.spot = v));   // no dial during the loader
+    put('dial', `translate3d(${(x - DIAL * s / 2).toFixed(1)}px, ${(y - DIAL * s / 2).toFixed(1)}px, 0) scale(${s.toFixed(4)})`, v => (dial.style.transform = v));
     return { x, y };
   }
   let pos = { x: 0, y: 0 };
@@ -187,9 +234,11 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
      Perspective is ignored; it is close enough. */
   const DEPTH = 100;
   function windowFrame(total) {
+    let front = 0, best = -2;
     for (let i = 0; i < skies.length; i++) {
       const [w, x, y, z] = qMul(total, qConj(SIDES[i].front));
       const nz = 1 - 2 * (x * x + y * y);
+      if (nz > best) { best = nz; front = i; }
       if (nz < 0.03) continue;                                   // facing away: hidden anyway
       const ux = 1 - 2 * (y * y + z * z), uy = 2 * (x * y + w * z);   // face's x edge on screen
       const vx = 2 * (x * y - w * z), vy = 1 - 2 * (x * x + z * z);   // face's y edge on screen
@@ -203,6 +252,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
       const nx = 2 * (x * z + w * y) * DEPTH, ny = 2 * (y * z - w * x) * DEPTH;   // how far the depth pushes it on screen
       put('deep' + i, `matrix(${m},${(-(a * nx + c * ny)).toFixed(1)},${(-(b * nx + d * ny)).toFixed(1)})`, v => (deeps[i].style.transform = v));
     }
+    put('front', front, v => el.dispatchEvent(new CustomEvent('frontchange', { detail: v })));
   }
 
   /* ---- animation loop ---- */
@@ -225,6 +275,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     } else if (spin && !drag) {
       const speed = Math.hypot(...spin);
       q = qNorm(qMul(qAxis(spin, speed * dt), q));
+      roll += spin[2] * dt;                           // the dial follows the part of the spin that turns in the screen plane
       const next = SPIN_DRIFT + (speed - SPIN_DRIFT) * Math.exp(-dt / SPIN_FADE_MS);
       spin = spin.map(c => c / speed * Math.max(next, Math.min(speed, SPIN_DRIFT)));
     } else if (!drag && !reducedMotion && p < 0.98) {
@@ -242,6 +293,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     const total = qMul(scrollTurn, q).map(v => +v.toFixed(5));
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
     if (p > 0) windowFrame(total);
+    put('roll', roll.toFixed(3), v => (dialTurn.style.transform = `rotate(${v}rad)`));
     flashV *= 0.93;
     if (flashV < 0.01) flashV = 0;
     put('glow', Math.min(1, glow + flashV * 0.6).toFixed(2), v => el.style.setProperty('--glow', v));
@@ -251,7 +303,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
 
   return {
     el,
-    goTo(i) { settled = true; tween = { from: q, to: SIDES[i].front, t0: performance.now(), dur: 700 }; spinState = null; },
+    // turn side i to the front, keeping the showcase tilt so the cube still reads as 3D
+    goTo(i) { settled = true; tween = { from: q, to: qNorm(qMul(SHOWCASE, SIDES[i].front)), t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
     spin(done) {
       const rnd = Math.random;
       spinState = { from: q, ax: [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1], ang: Math.PI * (0.55 + rnd() * 1.1) * (rnd() < 0.5 ? -1 : 1), t0: performance.now(), dur: 380 + rnd() * 380, done };

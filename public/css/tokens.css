@@ -38,6 +38,7 @@
   --moonlight-rgb: 191 217 238;  /* same colours as channels, for see-through variants */
   --kitsune-rgb: 196 168 253;
   --bloom-rgb: 232 163 216;
+  --moonlit-rgb: 236 232 244;
   --abyss-rgb: 7 6 15;
   --night-rgb: 17 14 34;
   --faint: #5E5888;             /* inactive lines: dashed guides, dimmed logo parts */
@@ -67,5 +68,5 @@
 
   /* Cube: size in the corner and on the stage (see css/cube.css, js/cube.js) */
   --cube-corner: 64px;
-  --cube-stage: min(62vmin, 440px);
+  --cube-stage: min(52vmin, 400px);   /* the dial around it is 1.4 × this wide */
 }

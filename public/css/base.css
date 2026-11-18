@@ -37,29 +37,49 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 .site-header nav a { color: var(--text); text-decoration: none; font-weight: 500; padding: 10px 2px; }
 .site-header nav a:hover { color: var(--neon-a); }
 
-/* ---------- Intro ---------- */
-.intro { padding: clamp(120px, 20vh, 200px) 0 clamp(64px, 10vh, 120px); }
-.kicker { font-family: var(--display); font-weight: 600; color: var(--neon-a); font-size: clamp(1rem, 1.8vw, 1.35rem); margin-bottom: 14px; }
-/* margin-left pulls the big S back by its side bearing so it lines up with the text below by eye */
-.title { font-weight: 800; font-size: clamp(3rem, 8.4vw, 7.4rem); line-height: 0.92; letter-spacing: -0.03em; margin: 0 0 28px -0.055em; }
-.title span { display: block; }
-.lede { max-width: 38ch; font-size: clamp(1.1rem, 1.9vw, 1.4rem); }
+/* ---------- Intro ----------
+   The name is split around the cube: "Studio [cube] Ludwig" on one line, centred,
+   wider than the content column. Lede, call to action and links sit centred below. */
+.intro { padding: clamp(120px, 19vh, 190px) 0 clamp(40px, 7vh, 80px); text-align: center; overflow-x: clip; }
+.title { font-weight: 800; font-size: clamp(3rem, 7.2vw, 8.6rem); line-height: 0.92; letter-spacing: -0.03em;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: clamp(12px, 2.4vw, 40px);
+  margin: 0 calc(50% - 50vw + var(--gutter)); }
+.title .w:first-child { justify-self: end; }
+.title .w:last-child { justify-self: start; }
+.hero-slot { display: block; width: clamp(220px, 22vw, 380px); aspect-ratio: 1; }
+.intro-text { max-width: 62ch; margin: clamp(28px, 5vh, 56px) auto 0; }
+.lede { max-width: 44ch; margin-inline: auto; font-size: clamp(1.1rem, 1.6vw, 1.35rem); }
 /* The one main action on the page */
-.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; text-shadow: none; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0 0; text-shadow: none; }
 .cta .btn { padding: 14px 26px; font-size: 1.05rem; }
-.bio-group { margin-top: clamp(48px, 8vh, 88px); }
-.bio { max-width: var(--measure); }
-
-/* Two columns: text left, cube spot and socials right (stacked on phones) */
-.intro-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
-.intro-side { padding-top: clamp(0px, 4vh, 48px); }
-.socials { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.socials li > a, .socials li > span { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 16px;
-  border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; backdrop-filter: blur(8px); }
-.socials li > a:hover { border-color: var(--neon-a); color: var(--neon-a); box-shadow: var(--glow-a); }
-.media { display: block; margin-top: 16px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
+/* Profiles: quiet text links, so the buttons above stay the main action */
+.socials { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+.socials a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 600; text-decoration: none; text-shadow: 0 0 14px var(--abyss); }
+.socials a:hover { color: var(--neon-a); }
+.media { display: block; margin: 24px auto 0; max-width: 480px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); color: var(--text); text-decoration: none; }
 .media img { display: block; width: 100%; height: auto; }
 .media span { display: block; padding: 10px 14px; background: var(--surface); }
+
+/* ---------- About: two short columns under a hairline ---------- */
+.about { padding: clamp(40px, 7vh, 80px) 0 clamp(56px, 9vh, 104px); }
+.about-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(24px, 5vw, 80px); border-top: 1px solid var(--line); padding-top: clamp(28px, 4vh, 44px); }
+.bio { margin: 0; color: var(--muted); }
+.bio:first-child { color: var(--text); font-size: 1.1rem; }
+.about .bio { text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 22px rgb(var(--abyss-rgb) / 0.9); }
+
+/* ---------- Stage: cube and dial left, index of the sides right ---------- */
+.stage-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-areas: "head head" "slot index"; column-gap: clamp(24px, 4vw, 64px); align-items: center; }
+.stage-head { grid-area: head; }
+.stage-grid .stage-slot { grid-area: slot; }
+.side-index { grid-area: index; display: grid; gap: 4px; }
+.side-index button { all: unset; box-sizing: border-box; display: grid; gap: 2px; padding: 12px 16px 12px 18px; border-left: 2px solid var(--line); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.side-index b { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; color: var(--text); transition: color 0.2s; }
+.side-index span { color: var(--muted); font-size: 0.95rem; }
+.side-index button:hover, .side-index button:focus-visible { background: rgb(var(--moonlit-rgb) / 0.04); }
+.side-index button:focus-visible { outline: 2px solid var(--neon-a); outline-offset: 2px; }
+.side-index button[aria-current="true"] { border-color: var(--neon-a); }
+.side-index button[aria-current="true"] b { color: var(--neon-a); }
+.no-js .side-index, .side-index:empty { display: none; }
 
 /* Contact form */
 .contact-form { display: grid; gap: 14px; max-width: 620px; margin: 20px 0 28px; }
@@ -71,7 +91,7 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 .form-status { min-height: 1.6em; color: var(--neon-a); margin: 0; }
 
 /* Soft dark halo behind text so it stays readable over the night scene */
-.intro-text h1, .intro-text p, .section h2, .hint, .project > h2, .project > p, .project > h3, .project > ul, .timeline, .site-header {
+.title, .intro-text p, .section h2, .hint, .project > h2, .project > p, .project > h3, .project > ul, .timeline, .site-header {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 22px rgb(var(--abyss-rgb) / 0.9);
 }
 
@@ -146,18 +166,21 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
 .legal h2 { font-size: 1.2rem; margin-top: 32px; }
 .legal address { font-style: normal; margin-bottom: 1em; }
 
-@media (max-width: 860px) {
-  .intro-grid { grid-template-columns: 1fr; }
-  .intro-side { padding-top: 0; }
-  .hero-slot { width: min(78vw, 340px); }
+@media (max-width: 960px) {
+  .stage-grid { grid-template-columns: 1fr; grid-template-areas: "head" "slot" "index"; }
+  .side-index { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 720px) {
   /* Phones: just the name, then straight to the cube. The full text stays in the page
      (search engines, screen readers) and on the cube's Experience side. */
-  .intro { padding: 92px 0 24px; }
-  .intro-text .lede, .intro-text .cta, .intro-text .bio-group { display: none; }
-  .title { margin-bottom: 8px; }
-  .hero-slot { margin: 28px auto 40px; }
+  .intro { padding: 92px 0 24px; text-align: left; }
+  .intro-text .lede, .intro-text .cta, .about, .side-index { display: none; }
+  /* name on two lines, the cube below it; the S is nudged back so it lines up by eye */
+  .title { grid-template-columns: 1fr; margin: 0 0 0 -0.055em; }
+  .title .w:first-child, .title .w:last-child { justify-self: start; }
+  .hero-slot { order: 3; justify-self: center; width: min(70vw, 300px); margin: 44px 0 48px; }
+  .intro-text { margin-top: 0; }
+  :root { --cube-stage: min(64vmin, 290px); }
   .site-header nav a.hide-s { display: none; }
   .site-header .wrap { padding-top: 10px; padding-bottom: 10px; gap: 16px; }
   .instrument { --pad: 14px; margin: 18px 0 28px; }
@@ -167,7 +190,7 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
   .controls button { flex: 1 1 auto; min-height: 46px; }
   .contact-form button { width: 100%; min-height: 50px; }
   /* blurring what lies behind panels is expensive on phones; use solid panels instead */
-  .instrument, .socials li > a { backdrop-filter: none; background: rgb(var(--night-rgb) / 0.94); }
+  .instrument { backdrop-filter: none; background: rgb(var(--night-rgb) / 0.94); }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
   .mark span { display: none; }
 }

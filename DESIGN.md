@@ -56,12 +56,15 @@ Rules:
 ## Components
 
 - **Cube**: six faces with Moonlight edges. Every face is a window, not a label: only the name sits on the glass. Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content. Flicked, it keeps turning for a few seconds and calms down to a slow drift; grabbing it stops it.
+- **Dial**: a faint grey ring with gauge ticks around the big cube (Moonlit at 5–30 % opacity, never a glow). Dragging along it rolls the cube in the screen plane; the ticks turn with it and a small grip marks the top. It brightens only while pointed at.
 - **Through the window**, two layers: the side's own constellation floats a little behind the glass, always facing you, and slides towards the frame as the face turns away (the frame cuts it off). Far behind it lies one shared star map with real constellations (Orion, Big Dipper, Cassiopeia, Cygnus, Lyra) that stays still on screen, so the faces pass over it like masks. The far sky is kept dim so the side's constellation stays the loudest.
 - **Constellations** (the logos, `js/icons.js`): 100 × 100 grid, 5–12 stars in three sizes, Moonlit stars, thin Kitsune lines that stop short of each star, exactly one Bloom star, a few faint dust stars. No rings, no badges. The lines draw in from star to star when the cube arrives. Each figure is one simple metaphor: a rising run that breaks (backtest), a horse's head, a sphere in a ring of glow (plasma probe), a staircase (experience), Circinus the drafting compass (skills), an envelope (contact).
 - **Panels** (charts, socials, form): Night at 82 %, 1 px Kitsune line, radius 18 px. Blur behind them only on desktop.
 - **Buttons**: primary = Moonlight fill with Abyss text and a soft glow; secondary = outline only.
 - **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B), never a glow.
 - **Call to action**: one primary button per screen (Moonlight fill), at most one outline button next to it.
+- **Intro**: the name is split around the cube, "Studio [cube] Ludwig" on one centred line wider than the text column; on phones the cube drops below the name.
+- **Side index**: next to the stage, one row per side (name in Unbounded, tag in Haze). Pointing at a row turns the cube to it, clicking opens it; the side facing you is marked with a Moonlight bar.
 - **Unfold bar**: sticky, one row; on phones the side buttons scroll sideways.
 
 ## Motion

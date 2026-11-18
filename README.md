@@ -9,7 +9,7 @@ Design rules (colours, type, motion, components) are in **DESIGN.md**.
 
 ```
 public/                     everything the browser loads
-  index.html                homepage: intro, the cube stage, one <article> per cube side
+  index.html                homepage: intro (name split around the cube), about, the cube stage with its side index, one <article> per cube side
   impressum.html            legal notice
   datenschutz.html          privacy policy
   404.html                  not-found page
