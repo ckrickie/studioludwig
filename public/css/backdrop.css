@@ -6,7 +6,7 @@
    Remove the .backdrop block in index.html and this file to drop it.
    ========================================================================== */
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  background: linear-gradient(180deg, #0A0920 0%, #090818 55%, #121231 86%, #05040C 100%); }
+  background: linear-gradient(180deg, var(--night) 0%, var(--abyss) 55%, var(--dusk) 86%, var(--abyss) 100%); }
 /* The scene is composed on a 16:10 frame that always covers the screen, anchored at the bottom */
 .bd-frame { position: absolute; left: 50%; bottom: 0; width: max(100vw, 160vh); aspect-ratio: 16 / 10; transform: translateX(-50%); }
 .bd-haze { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -15,7 +15,7 @@
 /* The moon turns around its vertical axis: a seamless surface strip slides sideways
    behind a round window, and a shading layer on top makes the disc read as a sphere. */
 .bd-moon { position: absolute; left: -6.25%; top: 8%; width: 112.5%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-  box-shadow: 0 0 70px 12px rgba(154, 168, 255, 0.32), 0 0 200px 60px rgba(120, 100, 255, 0.16); }
+  box-shadow: 0 0 70px 12px rgb(var(--moonlight-rgb) / 0.28), 0 0 200px 60px rgb(var(--kitsune-rgb) / 0.14); }
 .bd-moon-surface { position: absolute; top: 0; left: 0; width: 300%; height: 100%;
   background: url(/assets/moon-texture.webp) repeat-x 0 0 / 66.667% 100%;
   animation: moon-turn 1200s linear infinite; will-change: transform; }
@@ -37,7 +37,7 @@
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 45%, 55% { opacity: 1; transform: scale(1); } }
 
 /* Darkens with scroll (--bd-dim from js/backdrop.js) */
-.bd-shade { position: absolute; inset: 0; background: #05040C; opacity: calc(0.2 + 0.7 * var(--bd-dim, 0)); }
+.bd-shade { position: absolute; inset: 0; background: var(--abyss); opacity: calc(0.2 + 0.7 * var(--bd-dim, 0)); }
 /* "Post-processing": vignette at the edges plus fine film grain */
 .bd-post { position: absolute; inset: 0;
   background:

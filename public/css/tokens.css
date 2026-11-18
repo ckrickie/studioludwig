@@ -38,6 +38,9 @@
   --moonlight-rgb: 191 217 238;  /* same colours as channels, for see-through variants */
   --kitsune-rgb: 196 168 253;
   --bloom-rgb: 232 163 216;
+  --abyss-rgb: 7 6 15;
+  --night-rgb: 17 14 34;
+  --faint: #5E5888;             /* inactive lines: dashed guides, dimmed logo parts */
 
   /* ---------- Roles (use these in components) ---------- */
   --bg: var(--abyss);
@@ -59,7 +62,8 @@
   --gutter: clamp(16px, 4vw, 48px);
   --max: 1180px;
   --measure: 64ch;
-  --radius: 18px;
+  --radius: 18px;               /* panels */
+  --radius-s: 12px;             /* small tiles; nested corners use outer radius minus padding */
 
   /* Cube: size in the corner and on the stage (see css/cube.css, js/cube.js) */
   --cube-corner: 64px;

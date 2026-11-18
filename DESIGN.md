@@ -59,7 +59,8 @@ Rules:
 - **Line logos**: 100 × 100 grid, 3.2 px round strokes, Moonlight with one Kitsune detail, inside two thin rings. Simple shapes a child could redraw.
 - **Panels** (charts, socials, form): Night at 82 %, 1 px Kitsune line, radius 18 px. Blur behind them only on desktop.
 - **Buttons**: primary = Moonlight fill with Abyss text and a soft glow; secondary = outline only.
-- **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B).
+- **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B), never a glow.
+- **Call to action**: one primary button per screen (Moonlight fill), at most one outline button next to it.
 - **Unfold bar**: sticky, one row; on phones the side buttons scroll sideways.
 
 ## Motion
@@ -81,6 +82,26 @@ Rules:
 - English on the site, German in legal pages.
 - Plain verbs, short sentences, first person. Say what something is, then what came out of it.
 - Every project states its result, including "not profitable" or "no edge after costs".
+
+## Checklist before shipping
+
+1. No filler badges or "coming soon" tiles: show what exists.
+2. No label that repeats what is already on screen (the name appears once).
+3. No italics or colour on random single words.
+4. No monospace for decoration; Unbounded and Archivo only.
+5. Every value comes from `tokens.css`; no raw hex in components.
+6. Show the real thing (live charts, real numbers) instead of describing it.
+7. The main feature (the cube) is the biggest object on the screen.
+8. Group with space, not boxes: related things close, sections far apart.
+9. Headlines say something specific ("Three projects and what came out of them", not "Projects").
+10. One clear primary action per screen.
+11. Accents only from the palette, and with a job.
+12. All icons in one style: line logos, same stroke, same rings.
+13. Remove decoration that carries no information.
+14. Nested corners: inner radius = outer radius − padding.
+15. Text contrast at least 4.5 : 1 over the darkest *and* brightest part of the backdrop behind it.
+16. Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`; no lonely last words.
+17. Align by eye: big type is nudged so its edge lines up visually, not by bounding box.
 
 ## Reusing it elsewhere
 

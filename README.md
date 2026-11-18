@@ -42,7 +42,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 |---|---|
 | change colours or fonts | edit `public/css/tokens.css` |
 | change the background | edit `public/assets/haze.svg`, `sea.svg` or the moon texture or remove the `.backdrop` block in `index.html` |
-| fill a social link | in `index.html` give the `<li class="soon">` a link and remove `soon` (see the comment there) |
+| add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
 | turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` and call `startInstruments()` directly |

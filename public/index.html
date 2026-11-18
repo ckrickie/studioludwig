@@ -130,7 +130,7 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="mark" href="/" translate="no"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a>
+    <a class="mark" href="/" translate="no"><img src="/assets/fox.svg" alt="" width="26" height="36"><span class="sr">Studio Ludwig</span></a>
     <nav aria-label="Main"><a href="#projects">Projects</a><a class="hide-s" href="#experience">Experience</a><a href="#contact">Contact</a></nav>
   </div>
 </header>
@@ -143,21 +143,23 @@
       <div class="intro-text">
         <h1 class="title" translate="no">Studio <span>Ludwig</span></h1>
         <p class="lede">I’m <span translate="no">Christopher Ludwig</span>, an industrial engineering student at RWTH Aachen. I build models and measuring tools, then try hard to break them.</p>
-        <h2 class="who">Who am I?</h2>
+        <p class="cta"><a class="btn go" href="#projects">See the projects</a><a class="btn" href="#contact">Contact me</a></p>
+        <div class="bio-group">
         <p class="bio">A student of industrial engineering and management (mechanical engineering track) at RWTH Aachen, and a research assistant at the Surface Engineering Institute, where I measure plasmas in coating processes. Before university I worked in production at PAVOY and in business development at the EdTech startup SIMPLEX EDUCATION.</p>
         <p class="bio">Outside of that I play jungle for RWTH’s League of Legends team in the German collegiate league, play chess, lift, and learn Japanese.</p>
+        </div>
       </div>
       <aside class="intro-side" aria-label="Links">
         <div class="hero-slot" aria-hidden="true"></div>
-        <!-- Social links. To add one: copy an <li>, set href and the name.
-             Entries with class "soon" are placeholders: give them an href and remove "soon" once the profile exists. -->
+        <!-- Social links. Only real profiles are shown; no "coming soon" tiles. -->
         <ul class="socials">
           <li><a href="https://www.linkedin.com/in/christopher-ludwig-09a753270" rel="me">LinkedIn</a></li>
           <li><a href="#contact">Email</a></li>
-          <li class="soon"><span>YouTube</span><small>soon</small></li>
-          <li class="soon"><span>GitHub</span><small>soon</small></li>
-          <li class="soon"><span>Instagram</span><small>soon</small></li>
-          <li class="soon"><span>X</span><small>soon</small></li>
+          <!-- Ready to fill: un-comment and add the profile URL.
+          <li><a href="https://www.youtube.com/@HANDLE" rel="me">YouTube</a></li>
+          <li><a href="https://github.com/HANDLE" rel="me">GitHub</a></li>
+          <li><a href="https://www.instagram.com/HANDLE" rel="me">Instagram</a></li>
+          <li><a href="https://x.com/HANDLE" rel="me">X</a></li> -->
         </ul>
         <!-- Video slot (optional): show a thumbnail that links to the video instead of embedding YouTube,
              so nothing loads from Google until someone clicks. Uncomment and fill in:
@@ -172,7 +174,7 @@
   <!-- ===================== Stage: the cube lands here ===================== -->
   <section class="section" id="projects">
     <div class="wrap">
-      <h2>Projects</h2>
+      <h2>Three projects and what came out of them</h2>
       <p class="hint"><span class="for-mouse">Drag the cube to turn it. Click a side to open it.</span><span class="for-touch">Swipe the cube sideways to turn it. Tap a side to open it.</span></p>
       <div class="stage-slot" aria-hidden="true"></div>
       <p class="hint no-js-only">All sides are listed below.</p>
@@ -207,7 +209,7 @@
           <div class="stat"><b>25</b><span>Markets in the trend-following test</span></div>
           <div class="stat"><b>3</b><span>Accounting bugs found by an audit, all fixed</span></div>
           <div class="stat"><b>22</b><span>Regression tests added for those fixes</span></div>
-          <div class="stat a"><b>−0.16 to −0.20</b><span>Walk-forward Sharpe versus buy-and-hold</span></div>
+          <div class="stat a"><b>−0.16</b><span>Best walk-forward Sharpe versus buy-and-hold (worst −0.20)</span></div>
         </div>
         <h3>What it does</h3>
         <ul>
