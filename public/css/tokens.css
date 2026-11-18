@@ -67,6 +67,6 @@
   --radius-s: 12px;             /* small tiles; nested corners use outer radius minus padding */
 
   /* Cube: size in the corner and on the stage (see css/cube.css, js/cube.js) */
-  --cube-corner: 64px;
+  --cube-corner: 112px;   /* plain px: js/cube.js reads this number (phones: see base.css) */
   --cube-stage: min(52vmin, 400px);   /* the dial around it is 1.4 × this wide */
 }

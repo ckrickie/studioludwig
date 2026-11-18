@@ -220,6 +220,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     scale = s;
     put('pos', `translate3d(${(x - BASE * s / 2).toFixed(1)}px, ${(y - BASE * s / 2).toFixed(1)}px, 0) scale(${s.toFixed(4)})`, v => (el.style.transform = v));
     put('p', (p * (1 - introBlend)).toFixed(2), v => el.style.setProperty('--p', v));
+    put('lit', intro || introBlend > 0.02 ? '0' : '1', v => el.style.setProperty('--lit', v));   // constellations: off only while loading
     put('pe', intro ? 'none' : '', v => (el.style.pointerEvents = v));
     put('spot', spot, v => (el.dataset.spot = v));
     put('dspot', intro || introBlend > 0.02 ? 'intro' : spot, v => (dial.dataset.spot = v));   // no dial during the loader
@@ -295,7 +296,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
     const total = qMul(scrollTurn, q).map(v => +v.toFixed(5));
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
-    if (p > 0) windowFrame(total);
+    if (!intro) windowFrame(total);
     put('roll', roll.toFixed(3), v => (dialTurn.style.transform = `rotate(${v}rad)`));
     flashV *= 0.93;
     if (flashV < 0.01) flashV = 0;

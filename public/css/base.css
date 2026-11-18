@@ -180,7 +180,7 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
   .title .w:first-child, .title .w:last-child { justify-self: start; }
   .hero-slot { order: 3; justify-self: center; width: min(70vw, 300px); margin: 44px 0 48px; }
   .intro-text { margin-top: 0; }
-  :root { --cube-stage: min(64vmin, 290px); }
+  :root { --cube-stage: min(64vmin, 290px); --cube-corner: 84px; }
   .site-header nav a.hide-s { display: none; }
   .site-header .wrap { padding-top: 10px; padding-bottom: 10px; gap: 16px; }
   .instrument { --pad: 14px; margin: 18px 0 28px; }
