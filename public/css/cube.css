@@ -103,14 +103,15 @@
 #dial { position: fixed; left: 0; top: 0; z-index: 31; transform-origin: 0 0; pointer-events: none;
   opacity: 0; transition: opacity 0.4s; }
 #dial[data-spot="hero"], #dial[data-spot="stage"] { opacity: 1; }
-#dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#dial svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-turn { position: absolute; inset: 0; will-change: transform; }
 .dial-band { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.045); stroke-width: 10; }
 .dial-edge { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.16); stroke-width: 0.35; }
 .dial-ticks { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.3); stroke-width: 0.45; stroke-linecap: round; }
 .dial-grip { fill: rgb(var(--moonlit-rgb) / 0.55); }
 .dial-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: grab; touch-action: pan-y; }
 #dial .dial-band, #dial .dial-ticks, #dial .dial-grip { transition: stroke 0.2s, fill 0.2s; }
-#dial:has(.dial-hit:hover) .dial-band, #dial.turning .dial-band { stroke: rgb(var(--moonlit-rgb) / 0.08); }
-#dial:has(.dial-hit:hover) .dial-ticks, #dial.turning .dial-ticks { stroke: rgb(var(--moonlit-rgb) / 0.5); }
-#dial:has(.dial-hit:hover) .dial-grip, #dial.turning .dial-grip { fill: var(--neon-a); }
+#dial.hover .dial-band, #dial.turning .dial-band { stroke: rgb(var(--moonlit-rgb) / 0.08); }
+#dial.hover .dial-ticks, #dial.turning .dial-ticks { stroke: rgb(var(--moonlit-rgb) / 0.5); }
+#dial.hover .dial-grip, #dial.turning .dial-grip { fill: var(--neon-a); }
 #dial.turning .dial-hit { cursor: grabbing; }

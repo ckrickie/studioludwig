@@ -98,8 +98,9 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     const t = a * Math.PI / 180, r1 = a % 45 === 0 ? 86 : a % 15 === 0 ? 89 : 91, r2 = 94;
     ticks += `M${(Math.sin(t) * r1).toFixed(2)} ${(-Math.cos(t) * r1).toFixed(2)}L${(Math.sin(t) * r2).toFixed(2)} ${(-Math.cos(t) * r2).toFixed(2)}`;
   }
-  dial.innerHTML = `<svg viewBox="-100 -100 200 200"><circle class="dial-band" r="90.5"/><circle class="dial-edge" r="85.5"/><circle class="dial-edge" r="95.5"/>` +
-    `<g class="dial-turn"><path class="dial-ticks" d="${ticks}"/><path class="dial-grip" d="M0 -84 L-2.8 -79 L2.8 -79Z"/></g><circle class="dial-hit" r="90.5"/></svg>`;
+  // the ticks sit on their own layer, so turning them is a cheap GPU rotation, not a redraw
+  dial.innerHTML = `<div class="dial-turn"><svg viewBox="-100 -100 200 200"><path class="dial-ticks" d="${ticks}"/><path class="dial-grip" d="M0 -84 L-2.8 -79 L2.8 -79Z"/></svg></div>` +
+    `<svg viewBox="-100 -100 200 200"><circle class="dial-band" r="90.5"/><circle class="dial-edge" r="85.5"/><circle class="dial-edge" r="95.5"/><circle class="dial-hit" r="90.5"/></svg>`;
   dial.style.width = dial.style.height = DIAL + 'px';
   document.body.appendChild(dial);
   const dialTurn = dial.querySelector('.dial-turn'), dialHit = dial.querySelector('.dial-hit');
@@ -157,6 +158,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   addEventListener('pointercancel', () => { drag = null; el.classList.remove('dragging'); dragMoved = false; });
   // the dial: drag along the ring to roll the cube around the axis pointing at you
   const angleAt = e => Math.atan2(e.clientY - pos.y, e.clientX - pos.x);
+  dialHit.addEventListener('pointerenter', () => dial.classList.add('hover'));
+  dialHit.addEventListener('pointerleave', () => dial.classList.remove('hover'));
   dialHit.addEventListener('pointerdown', e => {
     if (p < 0.6 || intro) return;
     e.preventDefault(); dialHit.setPointerCapture(e.pointerId);
