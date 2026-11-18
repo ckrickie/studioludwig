@@ -7,7 +7,7 @@
  *    without scrolling, so it shows off once and then stops pulling attention
  */
 const SETTLE_MS = 3000, SETTLE_TO = 0.6;   // how long, and how dark (0..1) the resting landing view gets
-const STARS = 70;
+const STARS = innerWidth < 720 ? 32 : 70;   // fewer on phones: cheaper to animate
 
 export function initBackdrop(el) {
   if (!el) return;

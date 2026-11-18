@@ -41,6 +41,9 @@ export function createUnfold({ panel, articles, cube, stage }) {
   function show(i) {
     articles.forEach((a, k) => a.classList.toggle('open', k === i));
     [...sides.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    // on phones the side buttons are one scrollable row: bring the active one into view
+    const btn = sides.children[i];
+    if (btn && sides.scrollWidth > sides.clientWidth) sides.scrollTo({ left: btn.offsetLeft - sides.offsetLeft - sides.clientWidth / 2 + btn.offsetWidth / 2, behavior: 'smooth' });
     current = i;
     history.replaceState(null, '', '#' + articles[i].id);
   }

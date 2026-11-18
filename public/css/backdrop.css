@@ -16,15 +16,15 @@
    behind a round window, and a shading layer on top makes the disc read as a sphere. */
 .bd-moon { position: absolute; left: -6.25%; top: 8%; width: 112.5%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
   box-shadow: 0 0 70px 12px rgba(154, 168, 255, 0.32), 0 0 200px 60px rgba(120, 100, 255, 0.16); }
-.bd-moon-surface { position: absolute; top: 0; left: 0; width: 400%; height: 100%;
-  background: url(/assets/moon-texture.webp) repeat-x 0 0 / 50% 100%;
+.bd-moon-surface { position: absolute; top: 0; left: 0; width: 300%; height: 100%;
+  background: url(/assets/moon-texture.webp) repeat-x 0 0 / 66.667% 100%;
   animation: moon-turn 1200s linear infinite; will-change: transform; }
 .bd-moon::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
   background:
     linear-gradient(180deg, rgba(225, 232, 255, 0.16), transparent 30%),
     radial-gradient(circle at 50% 50%, rgba(5, 4, 26, 0.62) 0%, rgba(8, 7, 32, 0.48) 46%, rgba(20, 22, 70, 0.22) 74%, rgba(140, 155, 230, 0.06) 91%, rgba(235, 240, 255, 0.55) 100%),
     linear-gradient(90deg, rgba(5, 4, 20, 0.55), transparent 22%, transparent 78%, rgba(5, 4, 20, 0.55)); }
-@keyframes moon-turn { to { transform: translateX(-50%); } }
+@keyframes moon-turn { to { transform: translateX(-66.667%); } }   /* exactly one texture tile */
 
 /* Twinkling stars (positions set by js/backdrop.js; each one jumps to a new place after it fades) */
 .bd-stars { position: absolute; inset: 0; }
@@ -45,4 +45,8 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   mix-blend-mode: soft-light; opacity: 0.55; }
 
+/* Phones: drop the film grain (a full-screen blend is costly while scrolling); keep the vignette */
+@media (max-width: 720px) {
+  .bd-post { background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(3, 2, 10, 0.75) 100%); mix-blend-mode: normal; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .bd-moon-surface, .tw { animation: none; } .tw { opacity: 0.6; } }

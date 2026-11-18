@@ -65,6 +65,16 @@
 .unfold-nav .sides { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .unfold-nav button { padding: 7px 14px; font-size: 0.9rem; }
 .unfold-nav button[aria-current="true"] { border-color: var(--neon-a); color: var(--neon-a); }
+/* Phones: the bar stays one row; the side buttons scroll sideways */
+@media (max-width: 720px) {
+  .unfold-nav { flex-wrap: nowrap; gap: 6px; padding: 8px 12px; backdrop-filter: none; background: rgba(8, 6, 22, 0.97); }
+  .unfold-nav > button { flex: none; min-height: 40px; padding: 8px 12px; }
+  .unfold-nav .sides { flex-wrap: nowrap; overflow-x: auto; margin-left: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); }
+  .unfold-nav .sides::-webkit-scrollbar { display: none; }
+  .unfold-nav .sides button { flex: none; white-space: nowrap; min-height: 40px; }
+  #unfold { backdrop-filter: none; background: rgba(5, 4, 12, 0.9); }
+}
 .no-js-only { display: block; }
 .js .no-js-only { display: none; }
 
