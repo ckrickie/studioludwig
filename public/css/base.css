@@ -194,3 +194,13 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
   .mark span { display: none; }
 }
+
+/* ---------- Scroll reveal (js/reveal.js) ----------
+   A block rises 18 px and sharpens out of a soft blur, like a star coming into focus.
+   The other transitions are repeated here because .rv overrides an element's own list. */
+.js .rv { opacity: 0; transform: translateY(18px); filter: blur(6px);
+  transition: opacity 0.9s cubic-bezier(.2, .7, .2, 1) var(--rv-delay, 0ms), transform 0.9s cubic-bezier(.2, .7, .2, 1) var(--rv-delay, 0ms),
+              filter 0.9s cubic-bezier(.2, .7, .2, 1) var(--rv-delay, 0ms), border-color 0.2s, background 0.2s, color 0.2s; }
+.js .rv.in { opacity: 1; transform: none; filter: none; }
+/* Phones: no blur (expensive while scrolling), a slightly shorter rise */
+@media (max-width: 720px) { .js .rv { filter: none; transform: translateY(14px); } }

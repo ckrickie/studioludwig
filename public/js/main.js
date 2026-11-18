@@ -9,6 +9,7 @@
  *   loader.js       loading screen with the spinning cube
  *   instruments.js  the interactive charts inside the projects
  *   side index      the list of sides next to the stage (below)
+ *   reveal.js       text comes in as you scroll down
  */
 import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
@@ -16,6 +17,7 @@ import { runLoader } from './loader.js';
 import { startInstruments } from './instruments.js';
 import { initContactForm } from './contact.js';
 import { initBackdrop } from './backdrop.js';
+import { initReveal } from './reveal.js';
 
 document.documentElement.classList.add('js');
 
@@ -46,6 +48,7 @@ if (index) {
 }
 
 initContactForm(document.getElementById('contact-form'));
+initReveal();
 const backdrop = initBackdrop(document.querySelector('.backdrop'));
 
 runLoader(cube).then(() => {

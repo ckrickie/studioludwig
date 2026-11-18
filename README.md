@@ -30,6 +30,7 @@ public/                     everything the browser loads
   js/icons.js               the constellations on the cube's sides and the hidden sky behind them
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
+  js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
 src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
 wrangler.jsonc              Cloudflare config; "name" must match the connected Worker

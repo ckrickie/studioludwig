@@ -71,6 +71,7 @@ Rules:
 
 - The loading screen is the one big moment: wild cube spins, a wave across the screen after each spin, edges that brighten with real loading progress. No logos while loading.
 - After that: slow and ambient. The moon turns once in 20 minutes, stars twinkle, the sea rolls, the backdrop dims over 3 seconds and further on scroll.
+- Text comes in as you scroll: each block rises 18 px and sharpens out of a soft blur (0.9 s), neighbours follow 80 ms apart; once only, never on the first screen.
 - Interactions answer quickly: cube jumps 450 ms, unfold 850 ms, fold 450 ms; easing `cubic-bezier(.7, 0, .2, 1)`.
 - `prefers-reduced-motion` turns all of it off except instant state changes.
 - Phones get the cheaper version: no blur filters on the cube, a still sea, fewer stars.
