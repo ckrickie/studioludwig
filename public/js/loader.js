@@ -1,9 +1,9 @@
 /**
  * loader.js: the loading screen.
  *
- * The cube spins wildly in the middle of a black screen. After every spin the
- * cracks flare up and a wave runs across the screen. How bright and how long
- * the cracks are follows the real loading progress (page, both fonts, all files).
+ * The cube spins wildly in the middle of a black screen. After every spin its
+ * edges flare up and a wave runs across the screen. How bright the edges are
+ * follows the real loading progress (page, both fonts, all files).
  * It never finishes faster than MIN_MS so the animation can be seen, and it only
  * plays once per browser session. When it ends the cube glides to its place.
  *
@@ -17,7 +17,7 @@ const MIN_MS = 2200, MAX_MS = 7000;
 export function runLoader(cube) {
   let seen = false;
   try { seen = sessionStorage.getItem('sl-seen') === '1'; } catch (e) { /* storage blocked: just play it */ }
-  if (seen) { cube.setGlow(0.6); cube.setGrow(1); return Promise.resolve(); }
+  if (seen) { cube.setGlow(0.6); return Promise.resolve(); }
 
   const overlay = document.createElement('div');
   overlay.id = 'loader';
@@ -57,8 +57,7 @@ export function runLoader(cube) {
       if (target === 1 && 1 - shown < 0.004) shown = 1;
       if (now - t0 > MAX_MS) shown = 1;
       pct.textContent = Math.round(shown * 100) + ' %';
-      cube.setGlow(0.08 + shown * 0.75);
-      cube.setGrow(0.15 + shown * 0.85);
+      cube.setGlow(0.05 + shown * 0.8);
       if (shown < 1) return requestAnimationFrame(tick);
       finishing = true;
       if (reducedMotion) finish();

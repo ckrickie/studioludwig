@@ -7,7 +7,7 @@ The values live in `public/css/tokens.css`; this file explains them.
 ## Idea
 
 A night scene: a huge moon over dark water, mist, stars. Inside it, one object
-that glows: the cracked cube. Everything else stays quiet so the cube and the
+that glows: the star cube. Everything else stays quiet so the cube and the
 content can be loud. The fox mask is the signature and appears only as the icon.
 
 Three rules:
@@ -28,11 +28,11 @@ Own colours, picked from the moon scene and the fox logo, not from a framework s
 | Haze | `#A49EB9` | secondary text, captions, placeholders |
 | Moonlight | `#BFD9EE` | accent A: links, buttons, "tested" values, the cube's edges |
 | Kitsune | `#C4A8FD` | accent B: the fox mask's lavender; highlights, "claimed" values |
-| Bloom | `#E8A3D8` | rare third accent: the glowing cracks only |
+| Bloom | `#E8A3D8` | rare third accent: the one brightest star of each constellation |
 
 Rules:
 - Accents are pale and cool, then made to glow with a soft shadow, not saturated fills.
-- Never more than two accents in one component. Bloom is reserved for the cracks.
+- Never more than two accents in one component. Bloom is reserved for the brightest star.
 - Lines and borders are Kitsune at 16 % opacity, never grey.
 - In charts: Kitsune = what a model claims, Moonlight = what the test shows.
 
@@ -55,8 +55,9 @@ Rules:
 
 ## Components
 
-- **Cube**: six HTML faces, Moonlight edges, Bloom cracks, a line logo per side in a thin double ring (`js/icons.js`). Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content.
-- **Line logos**: 100 × 100 grid, 3.2 px round strokes, Moonlight with one Kitsune detail, inside two thin rings. Simple shapes a child could redraw.
+- **Cube**: six HTML faces with Moonlight edges and a constellation per side. Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content. Flicked, it keeps turning as if weightless and slowly calms to a drift; grabbing it stops it.
+- **Hidden sky**: behind the faces lies one star map with real constellations (Orion, Big Dipper, Cassiopeia, Cygnus, Lyra). It stays still on screen while the cube turns, so every face works like a window or mask onto it. Kept dim so the face's own constellation stays the loudest.
+- **Constellations** (the logos, `js/icons.js`): 100 × 100 grid, 5–12 stars in three sizes, Moonlit stars, thin Kitsune lines that stop short of each star, exactly one Bloom star, a few faint dust stars. No rings, no badges. The lines draw in from star to star when the cube arrives. Each figure is one simple metaphor: a rising run that breaks (backtest), a horse's head, a sphere in a ring of glow (plasma probe), a staircase (experience), Circinus the drafting compass (skills), an envelope (contact).
 - **Panels** (charts, socials, form): Night at 82 %, 1 px Kitsune line, radius 18 px. Blur behind them only on desktop.
 - **Buttons**: primary = Moonlight fill with Abyss text and a soft glow; secondary = outline only.
 - **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B), never a glow.
@@ -65,7 +66,7 @@ Rules:
 
 ## Motion
 
-- The loading screen is the one big moment: wild cube spins, a wave across the screen after each spin, cracks that brighten with real loading progress.
+- The loading screen is the one big moment: wild cube spins, a wave across the screen after each spin, edges that brighten with real loading progress. No logos while loading.
 - After that: slow and ambient. The moon turns once in 20 minutes, stars twinkle, the sea rolls, the backdrop dims over 3 seconds and further on scroll.
 - Interactions answer quickly: cube jumps 450 ms, unfold 850 ms, fold 450 ms; easing `cubic-bezier(.7, 0, .2, 1)`.
 - `prefers-reduced-motion` turns all of it off except instant state changes.
@@ -96,7 +97,7 @@ Rules:
 9. Headlines say something specific ("Three projects and what came out of them", not "Projects").
 10. One clear primary action per screen.
 11. Accents only from the palette, and with a job.
-12. All icons in one style: line logos, same stroke, same rings.
+12. All logos in one style: constellations, same star sizes, same line weight.
 13. Remove decoration that carries no information.
 14. Nested corners: inner radius = outer radius − padding.
 15. Text contrast at least 4.5 : 1 over the darkest *and* brightest part of the backdrop behind it.

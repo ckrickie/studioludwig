@@ -1,50 +1,119 @@
 /**
- * icons.js: the line logos printed on the cube's sides.
+ * icons.js: the constellations printed on the cube's sides.
  * Each article in index.html picks one with data-icon="…".
- * Every logo sits in the same thin ring, drawn on a 100 × 100 grid with round strokes.
- * Classes: (none) = neon A, "b" = neon B, "dim" = quiet guide line, "dash" = dashed, "fill" = solid dot.
- * To add a logo, add an entry here and use its name in data-icon.
+ *
+ * Every logo is a star figure on a 100 × 100 grid:
+ *   stars  named points [x, y, size]; size 1 = faint, 2 = normal, 3 = bright
+ *   lines  strings of star names, each string is one connected line ("a b c" = a–b–c)
+ *   alpha  the one brightest star, drawn in Bloom (the rare third accent)
+ *   dust   tiny unconnected background stars, for depth
+ *   guide  optional extra SVG (e.g. a dashed line), drawn faint behind the figure
+ * Lines stop short of each star, like in a star atlas, and are drawn in when the cube
+ * arrives on screen (css/cube.css). To add a logo, add an entry and use its name in data-icon.
  */
-const ring = `<circle cx="50" cy="50" r="45" class="dim"/><circle cx="50" cy="50" r="40.5" class="dim thin"/>`;
-const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${ring}${body}</svg>`;
+const R = [0, 1.5, 2.3, 3.2];   // star radius per size
+const GAP = 2.4;                // space between a star and the start of its line
+
+function constellation({ stars, lines, alpha, dust = [], guide = '' }) {
+  let d = '';
+  for (const chain of lines) {
+    const names = chain.split(' ');
+    for (let i = 0; i < names.length - 1; i++) {
+      const [x1, y1, s1] = stars[names[i]], [x2, y2, s2] = stars[names[i + 1]];
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const a = R[s1] + GAP, b = R[s2] + GAP;
+      d += `M${(x1 + ux * a).toFixed(1)} ${(y1 + uy * a).toFixed(1)}L${(x2 - ux * b).toFixed(1)} ${(y2 - uy * b).toFixed(1)}`;
+    }
+  }
+  const dots = Object.entries(stars).map(([n, [x, y, s]]) =>
+    `<circle cx="${x}" cy="${y}" r="${R[s]}" class="st${n === alpha ? ' al' : ''}"/>`).join('');
+  const specks = dust.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" class="du"/>`).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="gd">${guide}</g>${specks}<path class="ln" pathLength="1" d="${d}"/>${dots}</svg>`;
+}
 
 export const ICONS = {
-  // Backtest Lab: three candles, a curve that climbs, then breaks after the dashed "unseen data" line
-  chart: svg(`
-    <path d="M30 34 V60 M40 30 V56 M50 38 V62" class="dim"/>
-    <rect x="27" y="40" width="6" height="12" rx="1" class="dim"/><rect x="37" y="36" width="6" height="12" rx="1" class="dim"/><rect x="47" y="44" width="6" height="10" rx="1" class="dim"/>
-    <path d="M24 66 L33 60 L41 62 L49 50 L57 42"/>
-    <path d="M57 42 L63 54 L69 50 L76 68" class="b"/>
-    <path d="M57 24 V76" class="dash"/>`),
+  // Backtest Lab: a rising run of stars that breaks after the dashed "unseen data" line
+  chart: constellation({
+    stars: { a: [12, 74, 1], b: [24, 64, 2], c: [35, 68, 2], d: [47, 50, 2], e: [59, 36, 3], f: [74, 54, 2], g: [84, 50, 1], h: [90, 76, 2] },
+    lines: ['a b c d e f g h'],
+    alpha: 'e',
+    dust: [[18, 26], [80, 18], [40, 88], [92, 34]],
+    guide: '<path d="M66 16 V88"/>' }),
 
-  // Racing model: a horse's head in profile with a flowing mane
-  horse: svg(`
-    <path d="M36 80 C37 72 38 66 41 60 C36 54 34 47 36 40 C38 32 45 26 53 24 L56 15 L60 24 C67 26 72 32 74 39 L78 49 C79 53 75 55 72 53 L64 49 C61 51 59 55 60 60 C61 67 63 74 64 80"/>
-    <path d="M48 28 C43 34 40 42 40 51 M53 27 C48 34 46 42 46 51" class="b"/>
-    <circle cx="61" cy="35" r="2.2" class="fill"/>`),
+  // Racing model: a horse's head (ears, face, jaw, neck, mane), the eye is the bright star
+  horse: constellation({
+    stars: { wither: [16, 88, 2], crest: [24, 52, 2], poll: [36, 24, 1], ear: [42, 8, 2], fore: [54, 24, 2], nose: [78, 46, 2],
+             muzzle: [84, 60, 2], chin: [72, 64, 1], cheek: [54, 56, 2], throat: [50, 70, 1], chest: [60, 90, 2], eye: [54, 37, 3] },
+    lines: ['wither crest poll ear fore nose muzzle chin cheek throat chest'],
+    alpha: 'eye',
+    dust: [[14, 22], [86, 18], [84, 84], [12, 60]] }),
 
-  // Plasma probe: a small sphere on a shaft inside the glowing discharge
-  plasma: svg(`
-    <circle cx="50" cy="44" r="7"/>
-    <ellipse cx="50" cy="44" rx="23" ry="8" class="b" transform="rotate(-24 50 44)"/>
-    <ellipse cx="50" cy="44" rx="23" ry="8" class="b" transform="rotate(24 50 44)"/>
-    <path d="M50 51 V76 M43 76 H57"/>`),
+  // Plasma probe: a bright sphere inside a ring of glow, on a thin shaft
+  plasma: constellation({
+    stars: { c: [50, 42, 3], r1: [24, 42, 2], r2: [33, 28, 1], r3: [50, 23, 2], r4: [67, 28, 1], r5: [76, 42, 2], r6: [67, 56, 1], r7: [50, 61, 2], r8: [33, 56, 1],
+             foot: [50, 88, 2] },
+    lines: ['r1 r2 r3 r4 r5 r6 r7 r8 r1', 'r7 foot'],
+    alpha: 'c',
+    dust: [[14, 16], [88, 14], [86, 78], [16, 80]] }),
 
-  // Experience: a timeline with three stops
-  timeline: svg(`
-    <path d="M34 26 V74" class="dim"/>
-    <circle cx="34" cy="30" r="4.5" class="fill"/><path d="M45 30 H72"/>
-    <circle cx="34" cy="50" r="4.5"/><path d="M45 50 H66"/>
-    <circle cx="34" cy="70" r="4.5"/><path d="M45 70 H60" class="b"/>`),
+  // Experience: a staircase of stars, one step per stage so far
+  timeline: constellation({
+    stars: { a: [14, 84, 1], b: [34, 84, 2], c: [34, 64, 1], d: [54, 64, 2], e: [54, 44, 1], f: [74, 44, 2], g: [74, 24, 1], h: [90, 24, 3] },
+    lines: ['a b c d e f g h'],
+    alpha: 'h',
+    dust: [[20, 30], [46, 16], [86, 70], [62, 88]] }),
 
-  // Skills: code brackets around a slash
-  code: svg(`
-    <path d="M40 32 L24 50 L40 68 M60 32 L76 50 L60 68"/>
-    <path d="M55 28 L45 72" class="b"/>`),
+  // Skills: Circinus, the drafting compass (a real constellation, and an engineer's tool)
+  compass: constellation({
+    stars: { top: [50, 8, 1], hinge: [50, 22, 3], l1: [41, 52, 2], l2: [32, 86, 2], r1: [59, 52, 2], r2: [68, 86, 2] },
+    lines: ['top hinge l1 l2', 'hinge r1 r2', 'l1 r1'],
+    alpha: 'hinge',
+    dust: [[16, 24], [84, 30], [14, 70], [88, 64]] }),
 
-  // Contact: an envelope with a signal leaving it
-  mail: svg(`
-    <rect x="24" y="34" width="44" height="32" rx="3"/>
-    <path d="M24 37 L46 53 L68 37"/>
-    <path d="M73 42 C77 46 77 54 73 58" class="b"/>`),
+  // Contact: an envelope of stars, the bright one where the flap closes
+  mail: constellation({
+    stars: { tl: [16, 30, 2], tr: [84, 30, 2], br: [84, 74, 2], bl: [16, 74, 2], flap: [50, 54, 3] },
+    lines: ['tl tr br bl tl', 'tl flap tr'],
+    alpha: 'flap',
+    dust: [[30, 14], [72, 12], [50, 88], [92, 52]] }),
 };
+
+/* ---------- The hidden sky behind the faces ----------
+   One star map, fixed to the screen. Each face of the cube is a window onto it: when the
+   cube turns, the faces slide over the map like masks (js/cube.js keeps it in place).
+   Coordinates are in cube pixels around the cube's centre (the cube is 400 × 400). */
+function figure(pts, lines, ox, oy, k) {
+  const P = Object.fromEntries(Object.entries(pts).map(([n, [x, y, s]]) => [n, [ox + x * k, oy + y * k, s]]));
+  let d = '';
+  for (const chain of lines) {
+    const n = chain.split(' ');
+    for (let i = 0; i < n.length - 1; i++) {
+      const [x1, y1] = P[n[i]], [x2, y2] = P[n[i + 1]];
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      d += `M${(x1 + ux * 7).toFixed(1)} ${(y1 + uy * 7).toFixed(1)}L${(x2 - ux * 7).toFixed(1)} ${(y2 - uy * 7).toFixed(1)}`;
+    }
+  }
+  return { d, dots: Object.values(P).map(([x, y, s]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s + 1}"/>`).join('') };
+}
+function deepSky() {
+  const figs = [
+    // Orion: shoulders, belt, feet, head
+    figure({ be: [10, 0, 2], bl: [46, 6, 1.5], me: [28, -12, 1], b1: [22, 40, 1.5], b2: [30, 38, 1.5], b3: [38, 36, 1.5], sa: [14, 72, 1.5], ri: [50, 70, 2] },
+      ['me be b1 b2 b3 bl me', 'b1 sa', 'b3 ri'], -300, -60, 3),
+    // Big Dipper
+    figure({ a: [0, 10, 1.5], m: [18, 4, 1.5], al: [32, 6, 1.5], me: [46, 12, 1], p: [50, 30, 1.5], mk: [72, 32, 1.5], d: [70, 12, 2] },
+      ['a m al me p mk d me'], 20, -300, 3),
+    // Cassiopeia
+    figure({ a: [0, 0, 1.5], b: [16, 22, 1.5], c: [32, 8, 2], d: [48, 26, 1.5], e: [66, 10, 1.5] }, ['a b c d e'], -150, 190, 3),
+    // Cygnus, the swan
+    figure({ de: [30, 0, 2], sa: [30, 26, 1.5], al: [30, 72, 1.5], w1: [4, 20, 1.5], w2: [56, 32, 1.5] }, ['de sa al', 'w1 sa w2'], 130, 20, 2.8),
+    // Lyra
+    figure({ v: [0, 0, 2], a: [8, 14, 1], b: [18, 12, 1], c: [14, 30, 1], d: [4, 32, 1] }, ['v a b c d a'], -70, -230, 2.6),
+  ];
+  let s = 4242;
+  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  let dust = '';
+  for (let i = 0; i < 150; i++) dust += `<circle cx="${(rnd() * 1200 - 600).toFixed(0)}" cy="${(rnd() * 1200 - 600).toFixed(0)}" r="${(0.6 + rnd() * rnd() * 1.6).toFixed(2)}"/>`;
+  return `<g class="sky-dust">${dust}</g><path class="sky-ln" d="${figs.map(f => f.d).join('')}"/><g class="sky-st">${figs.map(f => f.dots).join('')}</g>`;
+}
+export const DEEP_SKY = deepSky();

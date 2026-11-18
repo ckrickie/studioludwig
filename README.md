@@ -23,11 +23,11 @@ public/                     everything the browser loads
   css/cube.css              cube, unfold panel, loader, waves
   css/backdrop.css          the animated night scene behind the homepage
   js/main.js                wires the modules together (one line per gimmick)
-  js/cube.js                3D cube: corner -> stage on scroll, drag to turn, click a side
+  js/cube.js                3D cube: jumps hero / corner / stage, drag or flick to turn (keeps floating), click a side
   js/unfold.js              a clicked side folds open downwards into the full article
   js/loader.js              loading screen with the spinning, glowing cube
   js/fx.js                  shared effects (screen-wide wave), reduced-motion flag
-  js/icons.js               the line logos on the cube's sides
+  js/icons.js               the constellations on the cube's sides and the hidden sky behind them
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
   js/instruments.js         interactive charts inside the articles

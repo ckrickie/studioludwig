@@ -6,7 +6,8 @@
  *   - hero:     big, in .hero-slot next to the intro, at the top of the page
  *   - corner:   small, top right, while you read; turns a little as you scroll
  *   - stage:    big, in .stage-slot above the projects
- * In hero and stage you can drag it and click a side to open it.
+ * In hero and stage you can drag it and click a side to open it. Flick it and it keeps
+ * turning like an object in zero gravity (see SPIN_* below); grab it to stop it.
  * Thresholds in pickSpot() decide when it jumps; the jump takes JUMP_MS.
  *
  * The cube is plain HTML (six <button> faces) placed with CSS 3D transforms.
@@ -16,17 +17,18 @@
  *   goTo(i)           turn side i to the front
  *   spin(done)        one wild random spin (used by the loader); calls done() at the end
  *   setIntro(on)      true = hold the cube in the screen centre; false = glide back to its place
- *   setGlow(v)        crack brightness 0..1     setGrow(v)  crack length 0..1
+ *   setGlow(v)        edge brightness 0..1 (the loader raises it with the loading progress)
  *   flash()           brief bright flare
  *   center()          {x, y} of the cube on screen (for waves)
  */
 import { reducedMotion } from './fx.js';
-import { ICONS } from './icons.js';
+import { ICONS, DEEP_SKY } from './icons.js';
 
 /* ---------- quaternion helpers (w, x, y, z), CSS axes: x right, y down, z towards you ---------- */
 const qMul = (a, b) => [a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2], a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
 const qAxis = (ax, a) => { const s = Math.sin(a / 2), l = Math.hypot(...ax); return [Math.cos(a / 2), ax[0]/l*s, ax[1]/l*s, ax[2]/l*s]; };
 const qNorm = q => { const l = Math.hypot(...q); return q.map(v => v / l); };
+const qConj = ([w, x, y, z]) => [w, -x, -y, -z];
 function slerp(a, b, t) {
   let d = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3];
   if (d < 0) { b = b.map(v => -v); d = -d; }
@@ -51,33 +53,6 @@ const SIDES = [
   { place: 'rotateX(-90deg) translateZ(var(--h))', front: qAxis(X, D90) },
 ];
 
-/* ---------- cracks: random jagged lines from an edge, fixed seed so they never change ---------- */
-function crackPaths(seed) {
-  let s = seed;
-  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-  const out = [];
-  const grow = (x, y, ang, depth) => {
-    let d = `M${x.toFixed(3)} ${y.toFixed(3)}`;
-    for (let i = 0; i < 14; i++) {
-      ang += (rnd() - 0.5) * 1.1;
-      x += Math.cos(ang) * (0.1 + rnd() * 0.12); y += Math.sin(ang) * (0.1 + rnd() * 0.12);
-      const out_ = Math.abs(x) > 0.98 || Math.abs(y) > 0.98;
-      x = Math.max(-0.98, Math.min(0.98, x)); y = Math.max(-0.98, Math.min(0.98, y));
-      d += `L${x.toFixed(3)} ${y.toFixed(3)}`;
-      if (out_) break;
-      if (depth < 2 && rnd() < 0.18) grow(x, y, ang + (rnd() < 0.5 ? 1 : -1) * (0.6 + rnd() * 0.6), depth + 1);
-    }
-    out.push(d);
-  };
-  const n = 2 + Math.floor(rnd() * 2);
-  for (let i = 0; i < n; i++) {
-    const t = rnd() * 1.6 - 0.8, side = Math.floor(rnd() * 4);
-    const [x, y, a] = [[-0.98, t, 0], [0.98, t, Math.PI], [t, -0.98, D90], [t, 0.98, -D90]][side];
-    grow(x, y, a + (rnd() - 0.5) * 0.8, 0);
-  }
-  return out;
-}
-
 export function createCube({ faces, slot, heroSlot, onOpen }) {
   /* ---- build the DOM ---- */
   const el = document.createElement('div');
@@ -87,15 +62,20 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   const body = document.createElement('div');
   body.className = 'cube-body';
   el.appendChild(body);
+  // the hidden sky, defined once and shown through every face (see icons.js and skyFrame below)
+  if (!document.getElementById('deep-sky')) {
+    document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="deep-sky">${DEEP_SKY}</g></defs></svg>`);
+  }
+  const skies = [];
   faces.slice(0, 6).forEach((f, i) => {
     const b = document.createElement('button');
     b.className = 'face';
     b.style.transform = SIDES[i].place;
     b.setAttribute('aria-label', `Open ${f.title}`);
-    b.innerHTML = `<svg viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true">${crackPaths(1337 + i * 97).map(d => `<path pathLength="1" vector-effect="non-scaling-stroke" d="${d}"/>`).join('')}</svg>
-      <span class="face-icon">${ICONS[f.icon] || ''}</span><span class="face-title">${f.title}</span>`;
+    b.innerHTML = `<span class="face-sky"><svg viewBox="-600 -600 1200 1200" aria-hidden="true"><use href="#deep-sky"/></svg></span><span class="face-icon">${ICONS[f.icon] || ''}</span><span class="face-title">${f.title}</span>`;
     b.addEventListener('click', e => { if (dragMoved || p < 0.6) return; e.stopPropagation(); onOpen(i); });
     body.appendChild(b);
+    skies.push(b.firstElementChild);
   });
   document.body.appendChild(el);
   const BASE = 400;
@@ -113,22 +93,43 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   const SHOWCASE = qNorm(qMul(qAxis(X, -0.38), qAxis(Y, -0.55)));
   let settled = false;   // true once it has posed (or the visitor has touched it)
 
+  /* ---- zero gravity: after a flick the cube keeps turning ----
+     spin is an angular velocity (axis * speed, radians per ms). It fades very slowly
+     towards a gentle drift and never quite stops, like something floating in space. */
+  const SPIN_MIN = 0.0012;     // flick slower than this = just a drag, no momentum
+  const SPIN_MAX = 0.016;      // top speed (about 2.5 turns per second)
+  const SPIN_FADE_MS = 24000;  // how slowly the extra speed fades; higher = more weightless
+  const SPIN_DRIFT = 0.0004;   // speed it keeps forever after a flick (one turn in ~16 s)
+  let spin = null;             // [x, y, z] angular velocity, or null when still
+
   /* ---- input: drag to turn (stage only), click the small cube to fly to the stage ---- */
   let drag = null;
   el.addEventListener('pointerdown', e => {
     if (p < 0.6 || intro) return;
-    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }; dragMoved = false; tween = null;
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, v: [0, 0, 0] };
+    dragMoved = false; tween = null; spin = null;   // grabbing it catches it
   });
   addEventListener('pointermove', e => {
     if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    drag.x = e.clientX; drag.y = e.clientY;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(1, e.timeStamp - drag.t);
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp;
     if (!dragMoved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) { dragMoved = true; settled = true; el.classList.add('dragging'); }
     if (!dragMoved) return;
     const k = 2.4 / (BASE * scale);
     q = qNorm(qMul(qMul(qAxis(Y, dx * k), qAxis(X, -dy * k)), q));
+    // smoothed hand speed, so one jittery event doesn't decide the throw
+    const a = Math.min(1, dt / 40);
+    drag.v = drag.v.map((v, i) => v + ([-dy * k / dt, dx * k / dt, 0][i] - v) * a);
   });
-  addEventListener('pointerup', () => { drag = null; el.classList.remove('dragging'); setTimeout(() => (dragMoved = false), 0); });
+  function release(e) {
+    if (!drag) return;
+    const held = e.timeStamp - drag.t;                  // finger resting before letting go = no throw
+    const v = drag.v, speed = Math.hypot(...v);
+    if (dragMoved && !reducedMotion && held < 80 && speed > SPIN_MIN) spin = v.map(c => c / speed * Math.min(speed, SPIN_MAX));
+    drag = null; el.classList.remove('dragging'); setTimeout(() => (dragMoved = false), 0);
+  }
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', () => { drag = null; el.classList.remove('dragging'); dragMoved = false; });
   el.addEventListener('click', () => { if (spot === 'corner' && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
 
   /* ---- placement: jump between fixed spots ---- */
@@ -173,9 +174,32 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   }
   let pos = { x: 0, y: 0 };
 
+  /* ---- the hidden sky: keep it still on screen while the faces move over it ----
+     For every visible face, work out where the face lies on screen (its centre and its two
+     edge directions after the turn) and give the sky layer the inverse of that, so a point of
+     the sky always lands on the same screen spot. Perspective is ignored; it is close enough. */
+  function skyFrame(total) {
+    for (let i = 0; i < skies.length; i++) {
+      const [w, x, y, z] = qMul(total, qConj(SIDES[i].front));
+      const nz = 1 - 2 * (x * x + y * y);
+      if (nz < 0.03) continue;                                   // facing away: hidden anyway
+      const ux = 1 - 2 * (y * y + z * z), uy = 2 * (x * y + w * z);   // face's x edge on screen
+      const vx = 2 * (x * y - w * z), vy = 1 - 2 * (x * x + z * z);   // face's y edge on screen
+      const cx = 2 * (x * z + w * y) * BASE / 2, cy = 2 * (y * z - w * x) * BASE / 2;   // face centre
+      const det = ux * vy - vx * uy;
+      if (Math.abs(det) < 0.04) continue;
+      const a = vy / det, b = -uy / det, c = -vx / det, d = ux / det;
+      const e = -(a * cx + c * cy), f = -(b * cx + d * cy);
+      put('sky' + i, `matrix(${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)},${e.toFixed(1)},${f.toFixed(1)})`, v => (skies[i].style.transform = v));
+    }
+  }
+
   /* ---- animation loop ---- */
   const ease = t => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+  let lastNow = performance.now();
   function frame(now) {
+    const dt = Math.min(50, now - lastNow); lastNow = now;
+    if (tween || spinState) spin = null;              // opening a side or the loader takes over
     if (tween) {
       const t = Math.min(1, (now - tween.t0) / tween.dur);
       q = slerp(tween.from, tween.to, reducedMotion ? 1 : ease(t));
@@ -187,6 +211,11 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
       const k = t < 0.25 ? 0.12 * (t / 0.25) ** 2 : 0.12 + 0.88 * (1 + 2.9 * (x - 1) ** 3 + 1.9 * (x - 1) ** 2);
       q = qNorm(qMul(qAxis(s.ax, s.ang * k), s.from));
       if (t >= 1) { spinState = null; flashV = 1; s.done && s.done(); }
+    } else if (spin && !drag) {
+      const speed = Math.hypot(...spin);
+      q = qNorm(qMul(qAxis(spin, speed * dt), q));
+      const next = SPIN_DRIFT + (speed - SPIN_DRIFT) * Math.exp(-dt / SPIN_FADE_MS);
+      spin = spin.map(c => c / speed * Math.max(next, Math.min(speed, SPIN_DRIFT)));
     } else if (!drag && !reducedMotion && p < 0.98) {
       q = qNorm(qMul(qAxis([0.3, 1, 0.2], 0.004), q));   // idle drift while small
     }
@@ -199,7 +228,9 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
-    put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(qMul(scrollTurn, q).map(v => +v.toFixed(5)))}`, v => (body.style.transform = v));
+    const total = qMul(scrollTurn, q).map(v => +v.toFixed(5));
+    put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
+    if (p > 0) skyFrame(total);
     flashV *= 0.93;
     if (flashV < 0.01) flashV = 0;
     put('glow', Math.min(1, glow + flashV * 0.6).toFixed(2), v => el.style.setProperty('--glow', v));
@@ -216,7 +247,6 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     },
     setIntro(on) { intro = on; if (on) { introBlend = 1; introFrom = null; } else introFrom = performance.now(); },
     setGlow(v) { glow = v; },
-    setGrow(v) { el.style.setProperty('--grow', v.toFixed(3)); },
     flash() { flashV = 1; },
     center() { return pos; }
   };

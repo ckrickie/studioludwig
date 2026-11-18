@@ -9,8 +9,7 @@
    stage. Faces are drawn at --base size and scaled, so text stays sharp.  */
 #cube {
   --base: 400px;
-  --glow: 0.6;          /* 0..1 crack brightness, set by JS */
-  --grow: 1;            /* 0..1 how far the cracks have spread */
+  --glow: 0.6;          /* 0..1 edge brightness, set by JS (loading progress, flares) */
   --p: 0;               /* 0 = in the corner, 1 = on the stage */
   position: fixed; left: 0; top: 0; z-index: 30;
   width: var(--base); height: var(--base);
@@ -30,23 +29,28 @@
   border: 2px solid rgb(var(--moonlight-rgb) / calc(0.3 + 0.5 * var(--glow)));
   box-shadow: inset 0 0 calc(20px + 40px * var(--glow)) rgb(var(--kitsune-rgb) / calc(0.08 + 0.2 * var(--glow)));
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  cursor: pointer; border-radius: 0;
+  cursor: pointer; border-radius: 0; overflow: hidden;
 }
+/* The hidden sky seen through the face. Its transform is set by js/cube.js so it stays
+   still on screen while the face moves: each face works like a mask over one star map. */
+.face-sky { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; opacity: var(--p); transition: opacity 0.6s; }
+.face-sky svg { position: absolute; left: -600px; top: -600px; width: 1200px; height: 1200px; overflow: visible; }
+.sky-dust circle { fill: var(--haze); opacity: 0.4; }
+.sky-st circle { fill: var(--moonlight); opacity: 0.55; }
+.sky-ln { fill: none; stroke: var(--kitsune); stroke-width: 1.2; stroke-linecap: round; opacity: 0.22; }
 .face:hover { border-color: var(--neon-b); }
-/* the logo: line art from js/icons.js */
-.face-icon { width: 62%; position: relative; z-index: 1; opacity: var(--p); transition: opacity 0.6s; }   /* hidden while loading and in the corner */
-.face-icon svg { position: static; width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 0 10px var(--neon-a)); }
-.face-icon path, .face-icon circle, .face-icon rect { fill: none; stroke: var(--neon-a); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: none; opacity: 1; }
-.face-icon .b { stroke: var(--neon-b); }
-.face-icon .dim { stroke: var(--faint); }
-.face-icon .thin { stroke-width: 1.2; opacity: 0.6; }
-.face-icon .dash { stroke: var(--faint); opacity: 0.8; stroke-dasharray: 4 5; }
-.face-icon .fill { fill: var(--neon-a); }
+/* the logo: a constellation from js/icons.js. Hidden while loading and in the corner (--p = 0);
+   when the cube arrives its lines are drawn in from star to star. */
+.face-icon { width: 70%; position: relative; z-index: 1; opacity: var(--p); transition: opacity 0.6s; }
+.face-icon svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgb(var(--moonlight-rgb) / 0.7)); }
+.face-icon .st { fill: var(--moonlit); }
+.face-icon .al { fill: var(--bloom); }
+.face-icon .du { fill: var(--haze); opacity: 0.55; }
+.face-icon .ln { fill: none; stroke: var(--kitsune); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6;
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset 1.6s cubic-bezier(.7, 0, .2, 1) 0.25s, opacity 0.3s; }
+.face-icon .gd { fill: none; stroke: var(--faint); stroke-width: 0.8; stroke-dasharray: 2 3; }
+.face:hover .ln, .face:focus-visible .ln { opacity: 1; }
 .face-title { font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: 0.01em; position: relative; z-index: 1; opacity: var(--p); transition: opacity 0.3s; }
-.face > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
-  filter: drop-shadow(0 0 calc(2px + 8px * var(--glow)) var(--bloom)); }
-.face > svg path { fill: none; stroke: var(--bloom); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--grow)); opacity: calc(0.2 + 0.8 * var(--glow)); }
 
 /* ---------- Stage: the empty slot the cube flies into ---------- */
 .stage-slot { width: var(--cube-stage); aspect-ratio: 1; margin: 48px auto 24px; }
@@ -77,8 +81,8 @@
 }
 /* Phones: blur filters inside a 3D-transformed cube are expensive to repaint, so drop them */
 @media (max-width: 720px) {
-  .face > svg, .face-icon svg { filter: none; }
-  .face > svg path { stroke-width: 4; }
+  .face-icon svg { filter: none; }
+  .face-icon .ln { stroke-width: 1.6; }
   .face { box-shadow: none; }
 }
 .no-js-only { display: block; }
