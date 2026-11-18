@@ -7,7 +7,11 @@
  *   - corner:   small, top right, while you read; turns a little as you scroll
  *   - stage:    big, in .stage-slot above the projects
  * In hero and stage you can drag it and click a side to open it. Flick it and it keeps
- * turning like an object in zero gravity (see SPIN_* below); grab it to stop it.
+ * turning for a while and slowly calms down (see SPIN_* below); grab it to stop it.
+ *
+ * Every side is a window, not a label: behind it floats that side's constellation (DEPTH
+ * behind the glass, always facing you) and, far behind that, one shared night sky.
+ * As the cube turns, the constellation slides towards the frame and the frame cuts it off.
  * Thresholds in pickSpot() decide when it jumps; the jump takes JUMP_MS.
  *
  * The cube is plain HTML (six <button> faces) placed with CSS 3D transforms.
@@ -62,20 +66,20 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   const body = document.createElement('div');
   body.className = 'cube-body';
   el.appendChild(body);
-  // the hidden sky, defined once and shown through every face (see icons.js and skyFrame below)
+  // the far sky, defined once and shown through every face (see icons.js and windowFrame below)
   if (!document.getElementById('deep-sky')) {
     document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="deep-sky">${DEEP_SKY}</g></defs></svg>`);
   }
-  const skies = [];
+  const skies = [], deeps = [];
   faces.slice(0, 6).forEach((f, i) => {
     const b = document.createElement('button');
     b.className = 'face';
     b.style.transform = SIDES[i].place;
     b.setAttribute('aria-label', `Open ${f.title}`);
-    b.innerHTML = `<span class="face-sky"><svg viewBox="-600 -600 1200 1200" aria-hidden="true"><use href="#deep-sky"/></svg></span><span class="face-icon">${ICONS[f.icon] || ''}</span><span class="face-title">${f.title}</span>`;
+    b.innerHTML = `<span class="face-sky"><svg viewBox="-600 -600 1200 1200" aria-hidden="true"><use href="#deep-sky"/></svg></span><span class="face-deep"><span class="face-icon">${ICONS[f.icon] || ''}</span></span><span class="face-title">${f.title}</span>`;
     b.addEventListener('click', e => { if (dragMoved || p < 0.6) return; e.stopPropagation(); onOpen(i); });
     body.appendChild(b);
-    skies.push(b.firstElementChild);
+    skies.push(b.firstElementChild); deeps.push(b.children[1]);
   });
   document.body.appendChild(el);
   const BASE = 400;
@@ -98,8 +102,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
      towards a gentle drift and never quite stops, like something floating in space. */
   const SPIN_MIN = 0.0012;     // flick slower than this = just a drag, no momentum
   const SPIN_MAX = 0.016;      // top speed (about 2.5 turns per second)
-  const SPIN_FADE_MS = 24000;  // how slowly the extra speed fades; higher = more weightless
-  const SPIN_DRIFT = 0.0004;   // speed it keeps forever after a flick (one turn in ~16 s)
+  const SPIN_FADE_MS = 5000;   // how slowly the extra speed fades; higher = more weightless
+  const SPIN_DRIFT = 0.00015;  // speed it keeps forever after a flick (one turn in ~40 s)
   let spin = null;             // [x, y, z] angular velocity, or null when still
 
   /* ---- input: drag to turn (stage only), click the small cube to fly to the stage ---- */
@@ -174,11 +178,15 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   }
   let pos = { x: 0, y: 0 };
 
-  /* ---- the hidden sky: keep it still on screen while the faces move over it ----
+  /* ---- windows: what you see through each face ----
      For every visible face, work out where the face lies on screen (its centre and its two
-     edge directions after the turn) and give the sky layer the inverse of that, so a point of
-     the sky always lands on the same screen spot. Perspective is ignored; it is close enough. */
-  function skyFrame(total) {
+     edge directions after the turn) and give the layers behind it the inverse of that:
+       far sky:        a point of the sky always lands on the same screen spot (infinitely far)
+       constellation:  floats DEPTH px behind the face's centre, facing you, so it slides
+                       towards the frame as the face turns away (parallax)
+     Perspective is ignored; it is close enough. */
+  const DEPTH = 100;
+  function windowFrame(total) {
     for (let i = 0; i < skies.length; i++) {
       const [w, x, y, z] = qMul(total, qConj(SIDES[i].front));
       const nz = 1 - 2 * (x * x + y * y);
@@ -190,7 +198,10 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
       if (Math.abs(det) < 0.04) continue;
       const a = vy / det, b = -uy / det, c = -vx / det, d = ux / det;
       const e = -(a * cx + c * cy), f = -(b * cx + d * cy);
-      put('sky' + i, `matrix(${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)},${e.toFixed(1)},${f.toFixed(1)})`, v => (skies[i].style.transform = v));
+      const m = `${a.toFixed(4)},${b.toFixed(4)},${c.toFixed(4)},${d.toFixed(4)}`;
+      put('sky' + i, `matrix(${m},${e.toFixed(1)},${f.toFixed(1)})`, v => (skies[i].style.transform = v));
+      const nx = 2 * (x * z + w * y) * DEPTH, ny = 2 * (y * z - w * x) * DEPTH;   // how far the depth pushes it on screen
+      put('deep' + i, `matrix(${m},${(-(a * nx + c * ny)).toFixed(1)},${(-(b * nx + d * ny)).toFixed(1)})`, v => (deeps[i].style.transform = v));
     }
   }
 
@@ -230,7 +241,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
     const total = qMul(scrollTurn, q).map(v => +v.toFixed(5));
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
-    if (p > 0) skyFrame(total);
+    if (p > 0) windowFrame(total);
     flashV *= 0.93;
     if (flashV < 0.01) flashV = 0;
     put('glow', Math.min(1, glow + flashV * 0.6).toFixed(2), v => el.style.setProperty('--glow', v));

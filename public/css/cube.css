@@ -23,8 +23,7 @@
 .cube-body { position: absolute; inset: 0; transform-style: preserve-3d; }
 .face {
   position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding: 40px; font: inherit; color: var(--text); text-align: center;
+  display: block; padding: 0; font: inherit; color: var(--text); text-align: center;
   background: radial-gradient(circle at 50% 42%, var(--dusk), var(--night) 62%, var(--abyss));
   border: 2px solid rgb(var(--moonlight-rgb) / calc(0.3 + 0.5 * var(--glow)));
   box-shadow: inset 0 0 calc(20px + 40px * var(--glow)) rgb(var(--kitsune-rgb) / calc(0.08 + 0.2 * var(--glow)));
@@ -39,9 +38,11 @@
 .sky-st circle { fill: var(--moonlight); opacity: 0.55; }
 .sky-ln { fill: none; stroke: var(--kitsune); stroke-width: 1.2; stroke-linecap: round; opacity: 0.22; }
 .face:hover { border-color: var(--neon-b); }
-/* the logo: a constellation from js/icons.js. Hidden while loading and in the corner (--p = 0);
-   when the cube arrives its lines are drawn in from star to star. */
-.face-icon { width: 70%; position: relative; z-index: 1; opacity: var(--p); transition: opacity 0.6s; }
+/* The side's constellation from js/icons.js, floating behind the glass (.face-deep is moved
+   by js/cube.js). Hidden while loading and in the corner (--p = 0); when the cube arrives
+   its lines are drawn in from star to star. */
+.face-deep { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
+.face-icon { position: absolute; left: -125px; top: -150px; width: 250px; opacity: var(--p); transition: opacity 0.6s; }
 .face-icon svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgb(var(--moonlight-rgb) / 0.7)); }
 .face-icon .st { fill: var(--moonlit); }
 .face-icon .al { fill: var(--bloom); }
@@ -50,7 +51,8 @@
   stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset 1.6s cubic-bezier(.7, 0, .2, 1) 0.25s, opacity 0.3s; }
 .face-icon .gd { fill: none; stroke: var(--faint); stroke-width: 0.8; stroke-dasharray: 2 3; }
 .face:hover .ln, .face:focus-visible .ln { opacity: 1; }
-.face-title { font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: 0.01em; position: relative; z-index: 1; opacity: var(--p); transition: opacity 0.3s; }
+/* the name sits on the glass itself, along the bottom of the window */
+.face-title { position: absolute; left: 24px; right: 24px; bottom: 34px; font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: 0.01em; text-shadow: 0 0 12px var(--abyss); opacity: var(--p); transition: opacity 0.3s; }
 
 /* ---------- Stage: the empty slot the cube flies into ---------- */
 .stage-slot { width: var(--cube-stage); aspect-ratio: 1; margin: 48px auto 24px; }

@@ -55,8 +55,8 @@ Rules:
 
 ## Components
 
-- **Cube**: six HTML faces with Moonlight edges and a constellation per side. Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content. Flicked, it keeps turning as if weightless and slowly calms to a drift; grabbing it stops it.
-- **Hidden sky**: behind the faces lies one star map with real constellations (Orion, Big Dipper, Cassiopeia, Cygnus, Lyra). It stays still on screen while the cube turns, so every face works like a window or mask onto it. Kept dim so the face's own constellation stays the loudest.
+- **Cube**: six faces with Moonlight edges. Every face is a window, not a label: only the name sits on the glass. Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content. Flicked, it keeps turning for a few seconds and calms down to a slow drift; grabbing it stops it.
+- **Through the window**, two layers: the side's own constellation floats a little behind the glass, always facing you, and slides towards the frame as the face turns away (the frame cuts it off). Far behind it lies one shared star map with real constellations (Orion, Big Dipper, Cassiopeia, Cygnus, Lyra) that stays still on screen, so the faces pass over it like masks. The far sky is kept dim so the side's constellation stays the loudest.
 - **Constellations** (the logos, `js/icons.js`): 100 × 100 grid, 5–12 stars in three sizes, Moonlit stars, thin Kitsune lines that stop short of each star, exactly one Bloom star, a few faint dust stars. No rings, no badges. The lines draw in from star to star when the cube arrives. Each figure is one simple metaphor: a rising run that breaks (backtest), a horse's head, a sphere in a ring of glow (plasma probe), a staircase (experience), Circinus the drafting compass (skills), an envelope (contact).
 - **Panels** (charts, socials, form): Night at 82 %, 1 px Kitsune line, radius 18 px. Blur behind them only on desktop.
 - **Buttons**: primary = Moonlight fill with Abyss text and a soft glow; secondary = outline only.
