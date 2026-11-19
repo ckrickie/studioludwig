@@ -109,7 +109,11 @@
 .dial-edge { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.16); stroke-width: 0.35; }
 .dial-ticks { fill: none; stroke: rgb(var(--moonlit-rgb) / 0.3); stroke-width: 0.45; stroke-linecap: round; }
 .dial-grip { fill: rgb(var(--moonlit-rgb) / 0.55); }
-.dial-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: grab; touch-action: pan-y; }
+/* touch-action none: a finger on the ring turns the dial instead of scrolling the page
+   (only the thin ring takes touches; everything else on #dial lets them through) */
+#dial, #dial svg, .dial-hit { touch-action: none; }
+.dial-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: grab; }
+@media (pointer: coarse) { .dial-hit { stroke-width: 22; } }   /* easier to hit with a finger */
 #dial .dial-band, #dial .dial-ticks, #dial .dial-grip { transition: stroke 0.2s, fill 0.2s; }
 #dial.hover .dial-band, #dial.turning .dial-band { stroke: rgb(var(--moonlit-rgb) / 0.08); }
 #dial.hover .dial-ticks, #dial.turning .dial-ticks { stroke: rgb(var(--moonlit-rgb) / 0.5); }

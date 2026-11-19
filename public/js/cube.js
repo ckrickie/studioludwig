@@ -180,6 +180,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     if (!reducedMotion && held < 80 && Math.abs(v) > SPIN_MIN) spin = [0, 0, Math.sign(v) * Math.min(Math.abs(v), SPIN_MAX)];
     rollDrag = null; dial.classList.remove('turning');
   };
+  // iPhones may still start a scroll mid-drag; stop that while the dial is held
+  dialHit.addEventListener('touchmove', e => { if (rollDrag) e.preventDefault(); }, { passive: false });
   dialHit.addEventListener('pointerup', rollEnd);
   dialHit.addEventListener('pointercancel', rollEnd);
   el.addEventListener('click', () => { if (spot === 'corner' && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
