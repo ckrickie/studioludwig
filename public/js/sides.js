@@ -1,9 +1,12 @@
 /**
  * sides.js: the "side introduction" on the projects stage.
  *
- * Styled after a concert's band-member introduction: when you scroll into the projects, four tall
- * purple screens side by side, covering the whole background, rise, flicker on in a scattered
- * order, and stay pinned while you scroll on.
+ * Styled after a concert's band-member introduction. The whole page has always been four tall
+ * screens side by side (#wall, fixed behind everything): at the top they show the night scene,
+ * and their tube look (vignette per screen, scanlines, pixel grille) is invisible. It fades in as
+ * you scroll down, so it slowly becomes obvious they are screens. At the projects they switch
+ * program, one after another with a flicker, from the night scene to the purple showcase, and
+ * the section stays pinned while you scroll on.
  * Every scroll step introduces one side of the cube:
  *   - the cube (middleground) turns to that side and sways slowly
  *   - the side's name rushes in, solid; where it crosses the cube it is only an outline,
@@ -14,8 +17,8 @@
  *     every screen follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
- * The way in: the screens flicker on as the wall rises (and off again if you scroll back),
- * and when everything locks in place the wall flashes. The first time, "Selected work" glitches in front of the cube and then
+ * The way in: the screens switch to the showcase as the projects come up (and back to the
+ * night if you scroll back), and when everything locks in place the wall flashes. The first time, "Selected work" glitches in front of the cube and then
  * sinks back into the outline rows behind it (the first row says the same).
  * The opener's two lines come from data-opener="line 1|line 2" on the section.
  *
@@ -65,18 +68,37 @@ export function initSides({ section, articles, cube, open }) {
     <pattern id="sx-dots" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.4"/></pattern>
     <pattern id="sx-dots-b" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.42"/></pattern></defs></svg>`);
 
-  /* ---- layers inside the pinned screen, back to front ---- */
-  screen.insertAdjacentHTML('afterbegin', `
-    <div class="sx-prism" aria-hidden="true">${PRISM.map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
-    <div class="sx-marquee" aria-hidden="true">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`);
+  /* ---- the wall: fixed behind the whole page, just above the night scene ---- */
+  const wall = document.createElement('div');
+  wall.id = 'wall';
+  wall.setAttribute('aria-hidden', 'true');
+  wall.innerHTML = `
+    <div class="sx-prism">${PRISM.map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
+    <div class="sx-marquee">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`;
+  (document.querySelector('.backdrop') || document.body.firstElementChild).after(wall);
+
+  // the tube look fades in with the scroll: nothing at the top, fully there when the projects pin;
+  // while an article is open, the wall steps back so the text reads on a calm background
+  const unfoldPanel = document.getElementById('unfold');
+  let tubeLast = '', tubeQueued = false;
+  const tube = () => {
+    tubeQueued = false;
+    const start = section.getBoundingClientRect().top + scrollY;
+    const v = clamp(scrollY / Math.max(1, start), 0, 1);
+    const t = (v * v * (3 - 2 * v)).toFixed(3);
+    if (t !== tubeLast) { tubeLast = t; wall.style.setProperty('--tube', t); }
+    wall.classList.toggle('dim', !!(unfoldPanel && unfoldPanel.classList.contains('open')));
+  };
+  addEventListener('scroll', () => { if (!tubeQueued) { tubeQueued = true; requestAnimationFrame(tube); } }, { passive: true });
+  tube();
   screen.insertAdjacentHTML('beforeend', `
     <button type="button" class="btn go sx-open" hidden></button>
     <nav class="sx-rail" aria-label="Sides of the cube">${articles.map((a, i) =>
       `<button type="button" data-i="${i}">${a.dataset.title}</button>`).join('')}</nav>`);
-  const screens = [...screen.querySelectorAll('.sx-pane')];
+  const screens = [...wall.querySelectorAll('.sx-pane')];
   const panes = screens.map(s => s.firstElementChild);
   const figs = panes.map(p => p.firstElementChild);
-  const rows = [...screen.querySelectorAll('.sx-row')];
+  const rows = [...wall.querySelectorAll('.sx-row')];
   const openBtn = screen.querySelector('.sx-open');
   const rail = [...screen.querySelectorAll('.sx-rail button')];
 
@@ -128,17 +150,13 @@ export function initSides({ section, articles, cube, open }) {
     front.style.setProperty('--cx', `${r.left - s.left + r.width / 2}px`);
     front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
     front.style.setProperty('--cr', `${r.width * 0.54}px`);
-    // each screen's inner layer covers the whole wall, shifted back by the screen's position;
-    // the screens' glass areas also become a mask, so text only shows on the screens (not on the bezels)
-    let rects = '';
+    // each screen's picture layer covers the whole wall, shifted back by the screen's position,
+    // so the four screens together show one picture
+    const wr = wall.getBoundingClientRect();
     screens.forEach((p, i) => {
       const pr = p.getBoundingClientRect();
-      const x = pr.left - s.left + p.clientLeft, y = pr.top - s.top + p.clientTop;
-      Object.assign(panes[i].style, { left: `${-x}px`, top: `${-y}px`, width: `${s.width}px`, height: `${s.height}px` });
-      rects += `<rect x='${x.toFixed(1)}' y='${y.toFixed(1)}' width='${p.clientWidth}' height='${p.clientHeight}'/>`;
+      Object.assign(panes[i].style, { left: `${wr.left - pr.left}px`, top: `${wr.top - pr.top}px`, width: `${wr.width}px`, height: `${wr.height}px` });
     });
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(s.width)}' height='${Math.round(s.height)}'>${rects}</svg>`;
-    document.documentElement.style.setProperty('--wall-mask', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
     fillRows();
   }
 
@@ -210,14 +228,17 @@ export function initSides({ section, articles, cube, open }) {
     // reaching the threshold from above: flash (and the first time, the glitch title)
     if (prevTop > 0.5 && sTop <= 0.5) arrive();
     prevTop = sTop;
-    // the night scene tints purple while the screen rises over it
-    // the screens switch on one by one while rising, and off again (a little lower) when you scroll back
+    // the screens switch from the night scene to the showcase one by one as the projects come up,
+    // and back (a little higher) when you scroll back; the text rows show once all four have switched
     const risen = clamp(1 - sTop / innerHeight, 0, 1);
+    let lit = 0;
     screens.forEach((p, i) => {
       const on = p.classList.contains('on');
       if (!on && risen >= SWITCH_ON[i]) p.classList.add('on');
       if (on && risen < SWITCH_ON[i] - 0.06) p.classList.remove('on');
+      if (p.classList.contains('on')) lit++;
     });
+    put('live', lit === screens.length ? '1' : '0', v => wall.classList.toggle('live', v === '1'));
 
     // the cube sways slowly during a step
     cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);

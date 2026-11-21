@@ -11,33 +11,36 @@
 .sides.sx-on { --seg: 85svh; --bar: calc(100lvh - 100dvh); position: relative; height: calc(var(--seg) * var(--segs, 7) + 100lvh); padding: 0; }
 .sx-on .sx-screen { position: sticky; top: 0; height: 100lvh; overflow: hidden; }   /* no fill: the night scene stays behind the screens */
 
-/* ---------- The wall: four tall screens side by side, covering the whole background ----------
-   Square, no gaps. Off: dark glass with a faint reflection. On: matte purple with a fine dot
-   screen (::before), the picture (> div) and, over everything, the tube effects (::after):
-   a vignette that dims every corner of each screen, scanlines and a faint RGB grille.
-   js/sides.js adds .on as the wall rises; each screen switches on with a flicker. */
+/* ---------- The wall: four tall screens side by side, behind the whole page (js/sides.js) ----------
+   Fixed just above the night scene (.backdrop) and below everything else. Off, a screen is clear,
+   so the night scene shows: that is what the screens "display" at first. The tube look (::after:
+   a vignette dimming every corner of each screen, scanlines, a faint pixel grille) follows --tube,
+   0 at the top of the page, 1 when the projects pin, so the screens only slowly give themselves
+   away. On (.on, switched one by one at the projects): matte purple with a fine dot screen
+   (::before) and the side's figure (> div), switched with a flicker. */
+#wall { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: -1; pointer-events: none; --tube: 0; transition: opacity 0.4s; }
+#wall.dim { opacity: 0.35; }   /* an article is open: calm background for reading */
 .sx-prism { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
-.sx-pane { position: relative; overflow: hidden; isolation: isolate;
-  background: linear-gradient(150deg, rgb(var(--moonlit-rgb) / 0.05), transparent 35%), #0A0816; }
-.sx-pane::before, .sx-pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-.sx-pane::before { z-index: -1; background: radial-gradient(rgb(var(--moonlit-rgb) / 0.14) 1.1px, transparent 1.7px) 0 0 / 7px 7px, var(--matte); }
-.sx-pane::after { z-index: 1;
+.sx-pane { position: relative; overflow: hidden; isolation: isolate; }
+.sx-pane::before, .sx-pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.sx-pane::before { z-index: -1; opacity: 0; background: radial-gradient(rgb(var(--moonlit-rgb) / 0.14) 1.1px, transparent 1.7px) 0 0 / 7px 7px, var(--matte); }
+.sx-pane::after { z-index: 1; opacity: var(--tube); will-change: opacity;
   background:
     radial-gradient(ellipse farthest-corner at 50% 50%, transparent 40%, rgb(var(--abyss-rgb) / 0.35) 72%, rgb(var(--abyss-rgb) / 0.8) 100%),
     repeating-linear-gradient(0deg, rgb(var(--abyss-rgb) / 0.26) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgb(255 90 140 / 0.035) 0 1px, rgb(90 255 170 / 0.025) 1px 2px, rgb(90 150 255 / 0.035) 2px 3px); }
 .sx-pane > div { position: absolute; transform-origin: 50% 50%; will-change: transform; opacity: 0; }   /* placed by js/sides.js to cover the whole wall */
-.sx-pane.on::before, .sx-pane.on::after, .sx-pane.on > div { animation: sx-power 0.55s steps(1, end) forwards; }
+.sx-pane.on::before, .sx-pane.on > div { animation: sx-power 0.55s steps(1, end) forwards; }
 @keyframes sx-power { 0% { opacity: 0.85; } 10% { opacity: 0; } 22% { opacity: 1; } 30% { opacity: 0.2; } 42% { opacity: 0.9; } 50% { opacity: 0.35; } 62%, 100% { opacity: 1; } }
-.sx-pane:not(.on)::before, .sx-pane:not(.on)::after, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
+.sx-pane:not(.on)::before, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
+/* the text rows show once all four screens have switched */
+.sx-marquee { opacity: 0; transition: opacity 0.35s; }
+#wall.live .sx-marquee { opacity: 1; }
 /* the whole wall flickers ever so slightly, like old tubes */
 .sx-prism { animation: sx-crt 6s steps(1, end) infinite; }
 @keyframes sx-crt { 0%, 100% { opacity: 1; } 31% { opacity: 0.965; } 32% { opacity: 1; } 67% { opacity: 0.98; } 68% { opacity: 1; } 84% { opacity: 0.97; } 85% { opacity: 1; } }
 
-/* Text is "displayed" on the screens: the rows, the names and the glitch title are masked to the
-   screens' glass (--wall-mask, an SVG of the glass rectangles built by js/sides.js). */
-.sx-marquee { -webkit-mask: var(--wall-mask) 0 0 / 100% 100% no-repeat; mask: var(--wall-mask) 0 0 / 100% 100% no-repeat; }
-#sx-glitch { -webkit-mask: var(--wall-mask) 0 0 / 100% 100lvh no-repeat; mask: var(--wall-mask) 0 0 / 100% 100lvh no-repeat; }
+
 .sx-pane.on::before, .sx-pane.on::after, .sx-pane.on > div { animation: sx-power 0.55s steps(1, end) forwards; }
 @keyframes sx-power { 0% { opacity: 0.85; } 10% { opacity: 0; } 22% { opacity: 1; } 30% { opacity: 0.2; } 42% { opacity: 0.9; } 50% { opacity: 0.35; } 62%, 100% { opacity: 1; } }
 .sx-pane:not(.on)::before, .sx-pane:not(.on)::after, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
@@ -77,12 +80,10 @@
 #sx-front { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: 32; pointer-events: none; visibility: hidden; }
 #sx-front.on { visibility: visible; }
 #sx-front > div { position: absolute; inset: 0; }
-.sx-solid, .sx-outline { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-  -webkit-mask-composite: source-in; mask-composite: intersect; }   /* both masks at once: the circle and the screens */
-.sx-solid { -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), transparent 99.5%, #000 100%), var(--wall-mask);
-                    mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), transparent 99.5%, #000 100%), var(--wall-mask); }
-.sx-outline { -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 99.5%, transparent 100%), var(--wall-mask);
-                      mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 99.5%, transparent 100%), var(--wall-mask); }
+.sx-solid { -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), transparent 99.5%, #000 100%);
+                    mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), transparent 99.5%, #000 100%); }
+.sx-outline { -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 99.5%, transparent 100%);
+                      mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), #000 99.5%, transparent 100%); }
 /* both copies use the merged-contour font, so solid and outline line up exactly */
 .sx-l1, .sx-l2 { position: absolute; margin: 0; font-family: var(--display-line); line-height: 0.92; letter-spacing: -0.025em; will-change: transform; }
 /* three bands, so no two texts overlap: the name in the top band, the streaming rows in the
