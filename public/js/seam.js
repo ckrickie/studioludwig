@@ -1,27 +1,30 @@
 /**
- * seam.js: the halftone seam between the night scene and the purple screen.
+ * seam.js: a slim band of halftone dots rising out of a purple edge into the night.
  *
- * A field of dots in the screen's purple: big and closed up at the bottom (where the purple
- * screen starts), smaller and fainter towards the top. The dots float upwards, shrink and
- * disappear, and come back in at the bottom, each at its own speed, so the edge of the purple
- * keeps dissolving into the night. Drawn on a canvas, only while the seam is on screen.
+ * Dots in the screens' purple: biggest at the bottom (on the edge of the purple), smaller
+ * and fainter towards the top. They float upwards, shrink and disappear, and come back in at
+ * the bottom, each at its own speed. Drawn on a canvas, only while the band is on screen.
  *
- *   initSeam(el)  el: the seam element (its height sets the field's height)
+ *   const seam = initSeam(el, { cols })
+ *     el:    the band (its size sets the field's size)
+ *     cols:  optional function returning [[x0, x1], ...] in el pixels: draw dots only there
+ *            (used above the lit screens of the side introduction)
+ *   seam.setLevel(v)  0..1, fades the whole band (0 = nothing drawn)
  */
 import { reducedMotion } from './fx.js';
 
 const phone = matchMedia('(max-width: 720px)').matches;
-const GAP = phone ? 13 : 11;   // dot spacing, px
-const RISE = 16;               // average upward speed, px per second
-const MAX_R = GAP * 0.74;      // radius at the bottom: dots touch and close up
+const GAP = phone ? 9 : 8;     // dot spacing, px (a fine, even grid)
+const RISE = 12;               // average upward speed, px per second
+const MAX_R = GAP * 0.42;      // radius at the bottom edge: dots almost touch
 const FRAME_MS = 33;           // redraw at most ~30 times a second: the dots move slowly, this halves the work
 const DPR = phone ? 1 : Math.min(2, devicePixelRatio || 1);   // phones: soft dots at 1x are plenty, 4x fewer pixels
 
-export function initSeam(el) {
+export function initSeam(el, { cols = null } = {}) {
   const canvas = document.createElement('canvas');
   el.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  let w = 0, h = 0, dots = [], color = '#3A2E68', running = false, last = 0;
+  let w = 0, h = 0, color = '#3A2E68', running = false, last = 0, level = 1, ranges = null;
 
   function setup() {
     const dpr = DPR;
@@ -29,41 +32,41 @@ export function initSeam(el) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     color = getComputedStyle(el).getPropertyValue('--matte').trim() || color;
-    // one dot per grid point, every other row shifted half a step; each has its own speed and sway
-    dots = [];
-    const rows = Math.ceil(h / GAP) + 1, cols = Math.ceil(w / GAP) + 1;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      dots.push({ x: c * GAP + (r % 2) * GAP / 2, y: r * GAP + Math.random() * GAP * 0.6, v: RISE * (0.55 + Math.random() * 0.9), p: Math.random() * 6.3 });
-    }
     draw(0);
   }
 
-  // radius and opacity depend on height: full at the bottom, nothing at the top
+  // A regular halftone grid that drifts upwards as a whole: every row moves at the same speed,
+  // every other row is shifted half a step; a dot's size and opacity depend only on its height,
+  // so the dots shrink and fade as they rise and vanish at the top.
+  let shift = 0;
   function draw(dt) {
     ctx.clearRect(0, 0, w, h);
+    if (level <= 0.01) return;
+    ranges = cols ? cols() : null;
     ctx.fillStyle = color;
+    shift += RISE * dt;
+    const base = Math.floor(shift / GAP), frac = shift - base * GAP;
+    const rows = Math.ceil(h / GAP) + 2, colsN = Math.ceil(w / GAP) + 1;
     const buckets = [[], [], [], [], []];            // group by opacity so each group is one fill
-    for (const d of dots) {
-      d.y -= d.v * dt;
-      if (d.y < -GAP) { d.y += h + GAP; d.v = RISE * (0.55 + Math.random() * 0.9); }
-      const k = Math.min(1, Math.max(0, d.y / h));
-      const r = MAX_R * Math.pow(k, 1.35);
-      if (r < 0.35) continue;
-      buckets[Math.min(4, Math.floor(Math.min(1, k * 1.6) * 5))].push(d, r);
+    for (let r = 0; r < rows; r++) {
+      const y = r * GAP - frac + GAP / 2, k = Math.min(1, Math.max(0, y / h));
+      const rad = MAX_R * Math.pow(k, 1.5);
+      if (rad < 0.4) continue;
+      const off = ((r + base) % 2) * GAP / 2, bucket = buckets[Math.min(4, Math.floor(Math.min(1, k * 1.5) * 5))];
+      for (let c = 0; c < colsN; c++) {
+        const x = c * GAP + off;
+        if (ranges && !ranges.some(([a, b]) => x >= a && x <= b)) continue;
+        bucket.push(x, y, rad);
+      }
     }
     buckets.forEach((b, i) => {
       if (!b.length) return;
-      ctx.globalAlpha = (i + 1) / 5;
+      ctx.globalAlpha = (i + 1) / 5 * level;
       ctx.beginPath();
-      for (let j = 0; j < b.length; j += 2) {
-        const d = b[j], r = b[j + 1], x = d.x + Math.sin(d.p + d.y * 0.03) * 1.5;
-        ctx.moveTo(x + r, d.y);
-        ctx.arc(x, d.y, r, 0, 6.2832);
-      }
+      for (let j = 0; j < b.length; j += 3) { ctx.moveTo(b[j] + b[j + 2], b[j + 1]); ctx.arc(b[j], b[j + 1], b[j + 2], 0, 6.2832); }
       ctx.fill();
     });
     ctx.globalAlpha = 1;
-    ctx.fillRect(0, h - 3, w, 3);                    // a closed edge where the purple screen starts
   }
 
   function frame(now) {
@@ -76,10 +79,12 @@ export function initSeam(el) {
   }
 
   setup();
+  const api = { setLevel(v) { level = v; if (!running) draw(0); } };
   addEventListener('resize', () => { if (Math.abs(el.clientWidth - w) > 2 || Math.abs(el.clientHeight - h) > 2) setup(); });
-  if (reducedMotion) return;
+  if (reducedMotion) return api;
   new IntersectionObserver(([en]) => {
     if (en.isIntersecting && !running) { running = true; last = 0; requestAnimationFrame(frame); }
     if (!en.isIntersecting) running = false;
   }).observe(el);
+  return api;
 }

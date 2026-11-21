@@ -9,20 +9,26 @@
 /* lvh: the screen is as tall as the largest viewport, so when a phone's browser bar slides away
    nothing shows through below it; the controls at the bottom are lifted by the bar's height (dvh) */
 .sides.sx-on { --seg: 85svh; --bar: calc(100lvh - 100dvh); position: relative; height: calc(var(--seg) * var(--segs, 7) + 100lvh); padding: 0; }
-.sx-on .sx-screen { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: var(--matte); }
+.sx-on .sx-screen { position: sticky; top: 0; height: 100lvh; overflow: hidden; }   /* no fill: the night scene stays behind the screens */
 
-/* ---------- Matte with halftone shading: dots get stronger towards the edges ---------- */
-.sx-dots { position: absolute; inset: 0;
-  background-image: radial-gradient(rgb(var(--moonlit-rgb) / 0.14) 1.1px, transparent 1.7px); background-size: 7px 7px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 25%, #000 100%);
-          mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 25%, #000 100%); }
-
-/* ---------- Prism: four panels, each a different view of the same figure ---------- */
-.sx-prism { position: absolute; inset: 0; display: flex; }
-.sx-pane { position: relative; flex: 1; overflow: hidden; border-left: 2px solid var(--matte-deep); }
-.sx-pane:first-child { border-left: 0; }
-/* the inner layer is as wide as the whole screen and shifted, so the four panels line up */
-.sx-pane > div { position: absolute; top: 0; height: 100%; width: 400%; left: calc(var(--i) * -100%); transform-origin: 50% 50%; will-change: transform; }
+/* ---------- Four screens (an LED wall with gaps), each a different view of the same figure ----------
+   Off: dark glass with a faint frame. On: matte purple with halftone dots and scanlines,
+   switched on with a flicker (js/sides.js adds .on as the section rises). */
+.sides.sx-on { --panel-top: clamp(112px, 15vh, 150px); --panel-bottom: 13vh; --seam-h: 40px; }
+.sx-prism { position: absolute; left: var(--gutter); right: var(--gutter); top: var(--panel-top); bottom: calc(var(--panel-bottom) + var(--bar));
+  display: flex; gap: clamp(8px, 1.1vw, 16px); }
+.sx-pane { position: relative; flex: 1; overflow: hidden; border-radius: 6px; isolation: isolate;
+  background: rgb(var(--abyss-rgb) / 0.55); box-shadow: inset 0 0 0 1px rgb(var(--moonlit-rgb) / 0.08); transition: box-shadow 0.3s; }
+.sx-pane::before, .sx-pane::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+/* the lit surface: matte purple with a fine dot screen */
+.sx-pane::before { z-index: -1; background: radial-gradient(rgb(var(--moonlit-rgb) / 0.14) 1.1px, transparent 1.7px) 0 0 / 7px 7px, var(--matte); }
+/* scanlines on top, very faint */
+.sx-pane::after { background: repeating-linear-gradient(0deg, rgb(var(--abyss-rgb) / 0.16) 0 1px, transparent 1px 4px); }
+.sx-pane > div { position: absolute; transform-origin: 50% 50%; will-change: transform; opacity: 0; }   /* placed by js/sides.js to cover the whole screen */
+.sx-pane.on { box-shadow: inset 0 0 0 1px rgb(var(--moonlit-rgb) / 0.16), 0 0 40px rgb(var(--kitsune-rgb) / 0.12); }
+.sx-pane.on::before, .sx-pane.on::after, .sx-pane.on > div { animation: sx-power 0.55s steps(1, end) forwards; }
+@keyframes sx-power { 0% { opacity: 0.85; } 10% { opacity: 0; } 22% { opacity: 1; } 30% { opacity: 0.2; } 42% { opacity: 0.9; } 50% { opacity: 0.35; } 62%, 100% { opacity: 1; } }
+.sx-pane:not(.on)::before, .sx-pane:not(.on)::after, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
 .sx-pane svg { position: absolute; left: 50%; top: 50%; width: min(112vmin, 1050px); height: auto; transform: translate(-50%, -50%); overflow: visible; opacity: 0.5; }
 #sx-dots circle { fill: var(--moonlit); }
 #sx-dots-b circle { fill: var(--bloom); }
@@ -39,7 +45,7 @@
 .sx-row span { padding-right: 0.35em; }
 
 /* ---------- Head (screen-reader heading + how-to), the cube's spot, open button, rail ---------- */
-.sx-on .sx-head { position: absolute; top: 22px; left: 0; right: 0; z-index: 2; }
+.sx-on .sx-head { position: absolute; top: 18px; left: 0; right: 0; z-index: 2; }
 .sx-on .sx-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sx-on .sx-head .hint { margin: 0; max-width: 46ch; color: rgb(var(--moonlit-rgb) / 0.8); text-shadow: none; }
 .sx-on .stage-slot { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }
@@ -69,10 +75,9 @@
 .sx-outline p { color: transparent; -webkit-text-stroke: 1.5px var(--moonlit); }
 
 /* while the screen covers everything, the night scene behind it stops drawing */
-body.sx-covered .backdrop { visibility: hidden; }
 
 @media (max-width: 720px) {
-  .sides.sx-on { --seg: 70svh; }
+  .sides.sx-on { --seg: 70svh; --panel-top: 116px; --panel-bottom: 17vh; --seam-h: 34px; }
   .sx-l1 { top: 14%; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; }   /* long names wrap instead of running off the left edge */
   .sx-l2 { top: 70%; max-width: none; right: var(--gutter); font-size: 6vw; }
   .sx-open { bottom: calc(74px + var(--bar)); left: var(--gutter); right: var(--gutter); }
@@ -84,13 +89,13 @@ body.sx-covered .backdrop { visibility: hidden; }
 }
 
 /* ---------- The way in ----------
-   Seam: above the screen the purple dissolves into the night as halftone dots that float
-   upwards, shrink and disappear (js/seam.js). The section keeps room for it. */
-.sides.sx-on { --seam: clamp(180px, 30vh, 320px); margin-top: var(--seam); }
-.sx-seam { position: absolute; left: 0; right: 0; top: calc(-1 * var(--seam)); height: var(--seam); pointer-events: none; }
+   Seam: a slim band of dots rising from the top edges of the lit screens, and from the
+   purple contact area at the bottom of the page (js/seam.js). */
+.sx-seam { position: absolute; pointer-events: none; }
 .sx-seam canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* the night scene takes on the purple while the screen rises over it */
-.backdrop::after { content: ""; position: absolute; inset: 0; background: var(--matte); opacity: calc(var(--sx-rise, 0) * 0.55); pointer-events: none; }
+.sx-screen .sx-seam { left: var(--gutter); right: var(--gutter); bottom: calc(100% - var(--panel-top)); height: var(--seam-h); }
+.finale-seam { left: 0; right: 0; bottom: 100%; height: 40px; }
+.sides.sx-on .sx-screen { z-index: 1; }   /* the screens (and their rail) stay above the contact area's dot band */
 
 /* Flash: the moment the screen locks in place */
 #sx-flash { position: fixed; inset: 0; z-index: 34; pointer-events: none; opacity: 0;

@@ -1,8 +1,9 @@
 /**
  * sides.js: the "side introduction" on the projects stage.
  *
- * Styled after a concert's band-member introduction: when you scroll into the projects,
- * a matte purple screen rises over the night scene and stays pinned while you scroll on.
+ * Styled after a concert's band-member introduction: when you scroll into the projects, four
+ * purple screens (an LED wall with gaps, the night scene stays visible behind and between them)
+ * rise, flicker on one after another, and stay pinned while you scroll on.
  * Every scroll step introduces one side of the cube:
  *   - the cube (middleground) turns to that side and sways slowly
  *   - the side's name rushes in, solid; where it crosses the cube it is only an outline,
@@ -13,9 +14,9 @@
  *     every panel follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
- * The way in: above the screen a halftone seam dissolves the night into the purple, the
- * night scene tints purple while the screen rises, and when it locks in place the screen
- * flashes. The first time, "Selected work" glitches in front of the cube and then
+ * The way in: the screens flicker on as they rise (and off again if you scroll back), a slim
+ * band of dots rises from the lit screens' top edges, and when everything locks in place
+ * the screens flash. The first time, "Selected work" glitches in front of the cube and then
  * sinks back into the outline rows behind it (the first row says the same).
  * The opener's two lines come from data-opener="line 1|line 2" on the section.
  *
@@ -40,7 +41,8 @@ const PRISM = [
   { rest: [-2, 1.1, 1.5, -2.5], turn: 1.25, slide: 18 },
   { rest: [5, 0.94, -2.5, 1], turn: 0.9, slide: 30 },
 ];
-const GLITCH_MS = 1900;                // how long the first-arrival glitch title plays
+const GLITCH_MS = 1900;
+const SWITCH_ON = [0.3, 0.52, 0.4, 0.62];   // how far the screen must have risen (0..1) for each panel to switch on                // how long the first-arrival glitch title plays
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
@@ -63,14 +65,15 @@ export function initSides({ section, articles, cube, open }) {
 
   /* ---- layers inside the pinned screen, back to front ---- */
   screen.insertAdjacentHTML('afterbegin', `
-    <div class="sx-dots" aria-hidden="true"></div>
-    <div class="sx-prism" aria-hidden="true">${[0, 1, 2, 3].map(i => `<div class="sx-pane"><div style="--i:${i}"><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
+    <div class="sx-prism" aria-hidden="true">${[0, 1, 2, 3].map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
+    <div class="sx-seam" aria-hidden="true"></div>
     <div class="sx-marquee" aria-hidden="true">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`);
   screen.insertAdjacentHTML('beforeend', `
     <button type="button" class="btn go sx-open" hidden></button>
     <nav class="sx-rail" aria-label="Sides of the cube">${articles.map((a, i) =>
       `<button type="button" data-i="${i}">${a.dataset.title}</button>`).join('')}</nav>`);
-  const panes = [...screen.querySelectorAll('.sx-pane > div')];
+  const screens = [...screen.querySelectorAll('.sx-pane')];
+  const panes = screens.map(s => s.firstElementChild);
   const figs = panes.map(p => p.firstElementChild);
   const rows = [...screen.querySelectorAll('.sx-row')];
   const openBtn = screen.querySelector('.sx-open');
@@ -91,11 +94,19 @@ export function initSides({ section, articles, cube, open }) {
   }
 
   /* ---- the way in: halftone seam above the screen, flash and glitch layers ---- */
-  const seam = document.createElement('div');
-  seam.className = 'sx-seam';
-  seam.setAttribute('aria-hidden', 'true');
-  section.prepend(seam);
-  initSeam(seam);   // dots floating up out of the purple (js/seam.js)
+  // dots rising from the top edges of the lit screens (js/seam.js), and from the purple contact area at the bottom
+  const seamEl = screen.querySelector('.sx-seam');
+  const seam = initSeam(seamEl, {
+    cols: () => { const o = seamEl.getBoundingClientRect().left; return screens.filter(s => s.classList.contains('on')).map(s => { const r = s.getBoundingClientRect(); return [r.left - o, r.right - o]; }); },
+  });
+  const finale = document.querySelector('.finale');
+  if (finale) {
+    const fs = document.createElement('div');
+    fs.className = 'sx-seam finale-seam';
+    fs.setAttribute('aria-hidden', 'true');
+    finale.prepend(fs);
+    initSeam(fs);
+  }
   const flash = document.createElement('div');
   flash.id = 'sx-flash';
   const glitch = document.createElement('div');
@@ -129,6 +140,11 @@ export function initSides({ section, articles, cube, open }) {
     front.style.setProperty('--cx', `${r.left - s.left + r.width / 2}px`);
     front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
     front.style.setProperty('--cr', `${r.width * 0.54}px`);
+    // each panel's inner layer covers the whole screen, shifted back by the panel's position
+    screens.forEach((p, i) => {
+      const pr = p.getBoundingClientRect();
+      Object.assign(panes[i].style, { left: `${s.left - pr.left}px`, top: `${s.top - pr.top}px`, width: `${s.width}px`, height: `${s.height}px` });
+    });
     fillRows();
   }
 
@@ -201,8 +217,16 @@ export function initSides({ section, articles, cube, open }) {
     if (prevTop > 0.5 && sTop <= 0.5) arrive();
     prevTop = sTop;
     // the night scene tints purple while the screen rises over it
-    put('tint', clamp(1 - sTop / innerHeight, 0, 1).toFixed(2), v => document.documentElement.style.setProperty('--sx-rise', v));
-    put('cover', sTop <= 0 && sTop + screen.offsetHeight >= innerHeight ? '1' : '0', v => document.body.classList.toggle('sx-covered', v === '1'));
+    // the screens switch on one by one while rising, and off again (a little lower) when you scroll back
+    const risen = clamp(1 - sTop / innerHeight, 0, 1);
+    let lit = 0;
+    screens.forEach((p, i) => {
+      const on = p.classList.contains('on');
+      if (!on && risen >= SWITCH_ON[i]) p.classList.add('on');
+      if (on && risen < SWITCH_ON[i] - 0.06) p.classList.remove('on');
+      if (p.classList.contains('on')) lit++;
+    });
+    put('lit', lit, v => seam.setLevel(v / 4));
 
     // the cube sways slowly during a step
     cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);
@@ -231,7 +255,7 @@ export function initSides({ section, articles, cube, open }) {
   new IntersectionObserver(([en]) => {
     const on = en.isIntersecting;
     if (on && !running) { running = true; measure(); requestAnimationFrame(frame); }
-    if (!on) { running = false; front.classList.remove('on'); document.body.classList.remove('sx-covered'); cube.setYaw(0); }
+    if (!on) { running = false; front.classList.remove('on'); cube.setYaw(0); }
   }, { rootMargin: '100px 0px' }).observe(section);
   addEventListener('resize', () => running && measure());
   document.fonts && document.fonts.ready.then(() => running && measure());
