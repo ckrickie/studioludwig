@@ -32,7 +32,7 @@
  * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
  * rolls the cube in the screen plane, like turning a dial; a flick keeps it rolling.
  */
-import { reducedMotion, scrollToEl } from './fx.js';
+import { reducedMotion, scrollToEl, view } from './fx.js';
 import { ICONS, DEEP_SKY } from './icons.js';
 
 /* ---------- quaternion helpers (w, x, y, z), CSS axes: x right, y down, z towards you ---------- */
@@ -200,20 +200,30 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   const JUMP_MS = reducedMotion ? 0 : 450;
   let scale = 0.16, spot = null, jump = null, cur = null;
   const rectSpot = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / BASE / 1.25 });
+  // Where the spots are. Read only when something can have moved (scroll, resize, layout change),
+  // never inside the animation loop: reading positions right after writing styles forces the
+  // browser to lay the page out again in the middle of a frame, which was the main cost on phones.
+  let geo = null;
+  function readGeo() {
+    geo = {
+      st: slot.getBoundingClientRect(),
+      h: heroSlot && heroSlot.offsetWidth ? heroSlot.getBoundingClientRect() : null,
+      corner: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cube-corner')) || 64,
+    };
+  }
+  addEventListener('scroll', readGeo, { passive: true });
+  addEventListener('resize', readGeo);
+  new ResizeObserver(() => readGeo()).observe(document.body);
+  readGeo();
   function pickSpot() {
-    const st = slot.getBoundingClientRect();
-    if (st.top < innerHeight * 0.62) return 'stage';                       // projects reached
-    if (heroSlot && heroSlot.offsetWidth) {
-      const h = heroSlot.getBoundingClientRect();
-      if (h.bottom > innerHeight * 0.35) return 'hero';                     // intro still in view
-    }
+    if (geo.st.top < view.h * 0.62) return 'stage';                   // projects reached
+    if (geo.h && geo.h.bottom > view.h * 0.35) return 'hero';          // intro still in view
     return 'corner';
   }
   function target(name) {
-    if (name === 'stage') return rectSpot(slot.getBoundingClientRect());
-    if (name === 'hero') return rectSpot(heroSlot.getBoundingClientRect());
-    const corner = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cube-corner')) || 64;
-    return { x: innerWidth - 20 - corner / 2, y: 18 + corner / 2, s: corner / BASE / 1.25 };
+    if (name === 'stage') return rectSpot(geo.st);
+    if (name === 'hero' && geo.h) return rectSpot(geo.h);
+    return { x: view.w - 20 - geo.corner / 2, y: 18 + geo.corner / 2, s: geo.corner / BASE / 1.25 };
   }
   function place(now) {
     const want = pickSpot();
@@ -225,7 +235,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
       if (t >= 1) jump = null;
     }
     // loader: hold the cube in the middle, then blend back
-    const mid = { x: innerWidth / 2, y: innerHeight / 2, s: Math.min(innerWidth, innerHeight) * 0.62 / BASE / 1.25 };
+    const mid = { x: view.w / 2, y: view.h / 2, s: Math.min(view.w, view.h) * 0.62 / BASE / 1.25 };
     if (introBlend > 0) { const k = introBlend; x += (mid.x - x) * k; y += (mid.y - y) * k; s += (mid.s - s) * k; }
     cur = { x, y, s };
     p = spot === 'corner' ? 0 : 1;
@@ -305,7 +315,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     pos = place(now);
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
-    const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
+    const scrollTurn = qAxis([0.35, 1, 0.15], view.y * 0.004 * (1 - p));
     const total = qMul(scrollTurn, qMul(qAxis(Y, yaw), q)).map(v => +v.toFixed(5));
     lastTotal = total;   // yaw: slow sway set from outside (js/sides.js)
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
@@ -321,6 +331,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   return {
     el,
     // turn side i to the front, keeping the showcase tilt so the cube still reads as 3D
+    // swap the vector sky in every face for a baked image of it (js/bake.js): cheaper to draw
+    setSkyImage(url) { skies.forEach(s => { const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = url; s.replaceChildren(img); }); },
     showcase() { settled = true; tween = { from: q, to: SHOWCASE, t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
     setYaw(rad) { yaw = rad; },
     view(i) { return faceView(lastTotal, i); },              // how side i lies on screen right now

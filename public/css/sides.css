@@ -48,7 +48,7 @@
 .sx-pane.on::before, .sx-pane.on::after, .sx-pane.on > div { animation: sx-power 0.55s steps(1, end) forwards; }
 @keyframes sx-power { 0% { opacity: 0.85; } 10% { opacity: 0; } 22% { opacity: 1; } 30% { opacity: 0.2; } 42% { opacity: 0.9; } 50% { opacity: 0.35; } 62%, 100% { opacity: 1; } }
 .sx-pane:not(.on)::before, .sx-pane:not(.on)::after, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
-.sx-pane svg { position: absolute; left: 50%; top: 50%; width: min(112vmin, 1050px); height: auto; transform: translate(-50%, -50%); overflow: visible; opacity: 0.5; }
+.sx-pane svg, .sx-pane img { position: absolute; left: 50%; top: 50%; width: min(112vmin, 1050px); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; opacity: 0.5; }
 #sx-dots circle { fill: var(--moonlit); }
 #sx-dots-b circle { fill: var(--bloom); }
 .ht-ln { fill: none; stroke: url(#sx-dots); stroke-width: 4.4; stroke-linecap: round; }

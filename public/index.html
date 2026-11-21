@@ -127,8 +127,13 @@
   <div class="bd-frame">
     <div class="bd-moon"><div class="bd-moon-surface"></div></div>
     <img class="bd-haze" src="/assets/haze.svg" alt="">
-    <!-- phones get a still sea: the animated one is redrawn every frame -->
-    <picture><source media="(max-width: 720px)" srcset="/assets/sea-still.svg"><img class="bd-sea" src="/assets/sea.svg" alt=""></picture>
+    <!-- The sea, baked: still water below, six wave strips that only slide sideways and four
+         reflection groups that only fade (both done by the graphics card, nothing is redrawn).
+         Phones show one still picture instead. -->
+    <div class="bd-sea">
+      <picture><source media="(max-width: 720px)" srcset="/assets/sea-still.svg"><img src="/assets/sea-base.svg" alt=""></picture>
+      <div class="sea-move"><i class="wv w0"></i><i class="wv w1"></i><i class="wv w2"></i><i class="wv w3"></i><i class="wv w4"></i><i class="wv w5"></i><i class="sh r0"></i><i class="sh r1"></i><i class="sh r2"></i><i class="sh r3"></i></div>
+    </div>
   </div>
   <div class="bd-stars"></div>
   <div class="bd-shade"></div>

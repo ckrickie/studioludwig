@@ -1,7 +1,7 @@
 /* ==========================================================================
    backdrop.css: the animated night scene behind the homepage.
    Layers (back to front): sky gradient, moon (turns slowly), haze (stars,
-   comet, nebula, mist), sea (waves + reflection, animated inside sea.svg),
+   comet, nebula, mist), sea (still water + wave strips that slide + reflection that fades: all moved by the graphics card),
    shade (gets darker as you scroll so the scene never competes with text).
    Remove the .backdrop block in index.html and this file to drop it.
    ========================================================================== */
@@ -10,7 +10,22 @@
 /* The scene is composed on a 16:10 frame that always covers the screen, anchored at the bottom */
 .bd-frame { position: absolute; left: 50%; bottom: 0; width: max(100vw, 160vh); aspect-ratio: 16 / 10; transform: translateX(-50%); }
 .bd-haze { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bd-sea { position: absolute; left: 0; bottom: 0; width: 100%; height: 13.2%; }
+.bd-sea { position: absolute; left: 0; bottom: 0; width: 100%; height: 13.2%; overflow: hidden; }
+.bd-sea img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* waves: each strip is two wave lengths wide and slides by one, so it repeats seamlessly */
+.wv { position: absolute; left: 0; top: 0; width: 200%; height: 100%; background: 0 0 / 100% 100% no-repeat; will-change: transform;
+  animation: sea-drift linear infinite; }
+@keyframes sea-drift { to { transform: translate3d(-50%, 0, 0); } }
+.w0 { background-image: url(/assets/sea-w0.svg); animation-duration: 60s; } .w1 { background-image: url(/assets/sea-w1.svg); animation-duration: 48s; }
+.w2 { background-image: url(/assets/sea-w2.svg); animation-duration: 38s; } .w3 { background-image: url(/assets/sea-w3.svg); animation-duration: 30s; }
+.w4 { background-image: url(/assets/sea-w4.svg); animation-duration: 24s; } .w5 { background-image: url(/assets/sea-w5.svg); animation-duration: 19s; }
+/* the moon's reflection shimmers: four groups fading in and out, out of step */
+.sh { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; opacity: 0.15; will-change: opacity; animation: sea-shimmer 3.2s ease-in-out infinite; }
+@keyframes sea-shimmer { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.75; } }
+.sh.r0 { background-image: url(/assets/sea-r0.svg); } .sh.r1 { background-image: url(/assets/sea-r1.svg); animation-delay: -0.8s; }
+.sh.r2 { background-image: url(/assets/sea-r2.svg); animation-delay: -1.6s; } .sh.r3 { background-image: url(/assets/sea-r3.svg); animation-delay: -2.4s; }
+@media (max-width: 720px) { .sea-move { display: none; } }   /* phones: the still picture already has waves and reflection */
+@media (prefers-reduced-motion: reduce) { .wv, .sh { animation: none; } }
 
 /* The moon turns around its vertical axis: a seamless surface strip slides sideways
    behind a round window, and a shading layer on top makes the disc read as a sphere. */

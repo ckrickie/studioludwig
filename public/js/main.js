@@ -34,13 +34,15 @@ let unfold;
 const cube = createCube({ faces, slot, heroSlot: document.querySelector('.hero-slot'), onOpen: i => unfold.open(i) });
 unfold = createUnfold({ panel, articles, cube, stage: slot });
 
-initSides({ section: document.getElementById('projects'), articles, cube, open: i => unfold.open(i) });
+const sides = initSides({ section: document.getElementById('projects'), articles, cube, open: i => unfold.open(i) });
 
 initContactForm(document.getElementById('contact-form'));
 initReveal();
 const backdrop = initBackdrop(document.querySelector('.backdrop'));
 
-runLoader(cube).then(() => {
+const booting = document.documentElement.classList.contains('booting');
+runLoader(cube, booting && sides ? sides.tasks : []).then(() => {
+  if (sides && !booting) sides.bakeWhenIdle();   // no loading screen this visit: bake when the browser is idle
   backdrop && backdrop.settle();   // dim the scene over the first seconds
   startInstruments();
   const i = articles.findIndex(a => '#' + a.id === location.hash);

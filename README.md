@@ -16,7 +16,9 @@ public/                     everything the browser loads
   _headers, _redirects      Cloudflare headers and old-URL redirects
   assets/fox.svg            the fox mask: header icon and favicon only
   assets/moon-texture.webp  seamless moon surface; slides sideways behind a round window so the moon turns
-  assets/haze.svg, sea.svg  night scene layers: stars, comet and mist; animated sea
+  assets/haze.svg           night scene: stars, comet and mist
+  assets/sea-*.svg          the sea, baked: still water (sea-base), six wave strips (sea-w0..5) and four reflection groups (sea-r0..3)
+                            that the graphics card slides and fades; sea-still.svg is the whole sea as one picture for phones
   fonts/                    Unbounded (headings), Unbounded Line (merged-contour 700/800 for outline text) and Archivo (text), self-hosted, SIL Open Font License
   css/tokens.css            ALL colours, fonts and sizes. Change the look here.
   css/base.css              layout and typography
@@ -32,6 +34,7 @@ public/                     everything the browser loads
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
   js/sides.js               the screens behind the page and the side introduction: pinned, one side per scroll step (texts, speeds at the top)
+  js/bake.js                draws vector pictures once into images (halftone figures, the cube's sky) during loading
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
@@ -45,7 +48,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | I want to… | Do this |
 |---|---|
 | change colours or fonts | edit `public/css/tokens.css` |
-| change the background | edit `public/assets/haze.svg`, `sea.svg` or the moon texture or remove the `.backdrop` block in `index.html` |
+| change the background | edit `public/assets/haze.svg`, the `sea-*.svg` files or the moon texture, or remove the `.backdrop` block in `index.html` |
 | add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |

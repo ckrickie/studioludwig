@@ -83,6 +83,11 @@ Rules:
 - Interactions answer quickly: cube jumps 450 ms, unfold 850 ms, fold 450 ms; easing `cubic-bezier(.7, 0, .2, 1)`.
 - `prefers-reduced-motion` turns all of it off except instant state changes.
 - Phones get the cheaper version: no blur filters on the cube, a still sea, fewer stars.
+- Performance rules (the reasons are in the code comments):
+  - Animate with transforms and opacity only, on separate layers; never animate inside an SVG that is shown as an image (the old sea redrew itself every frame). The sea is baked into strips that slide and groups that fade.
+  - Expensive vector pictures (the halftone figures, the cube's far sky) are baked into images while the loading screen shows, or when the browser is idle.
+  - Animation loops never read layout (getBoundingClientRect, offsetHeight, innerWidth/innerHeight, scrollY): positions are read on scroll and resize, everything else is computed from them (fx.js `view`).
+  - Loops only run while their part of the page is on screen.
 
 ## Imagery
 

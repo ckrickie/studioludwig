@@ -141,3 +141,16 @@ function deepSky() {
   return `<g class="sky-dust">${dust}</g><path class="sky-ln" d="${figs.map(f => f.d).join('')}"/><g class="sky-st">${figs.map(f => f.dots).join('')}</g>`;
 }
 export const DEEP_SKY = deepSky();
+
+/* ---------- Self-contained versions for baking into images (js/bake.js) ----------
+   An SVG drawn as an image cannot see the page's CSS, so these carry their own colours. */
+export function halftoneSvg(name, c) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>
+    <pattern id="d" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.4" fill="${c.moonlit}"/></pattern>
+    <pattern id="b" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.42" fill="${c.bloom}"/></pattern></defs>
+    <style>.ht-ln{fill:none;stroke:url(#d);stroke-width:4.4;stroke-linecap:round}.ht-st{fill:url(#d)}.ht-st.al{fill:url(#b)}</style>${halftoneFigure(name)}</svg>`;
+}
+export function deepSkySvg(c) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 -600 1200 1200">
+    <style>.sky-dust circle{fill:${c.haze};opacity:.4}.sky-st circle{fill:${c.moonlight};opacity:.55}.sky-ln{fill:none;stroke:${c.kitsune};stroke-width:1.2;stroke-linecap:round;opacity:.22}</style>${DEEP_SKY}</svg>`;
+}

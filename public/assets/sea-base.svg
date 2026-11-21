@@ -1,0 +1,9 @@
+<!-- The sea, still part: water and the moon glow (js-free, see css/backdrop.css for the moving parts). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 132" preserveAspectRatio="none"><defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B1C48"/><stop offset="0.35" stop-color="#0E0E2A"/><stop offset="1" stop-color="#04040A"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9D3FF" stop-opacity="0.35"/><stop offset="1" stop-color="#C9D3FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs><rect width="1600" height="132" fill="url(#water)"/><path d="M700 0 L900 0 L1180 132 L420 132 Z" fill="url(#glow)" opacity="0.35"/></svg>

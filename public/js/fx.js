@@ -6,6 +6,9 @@
  *   scrollToY(top)         scroll there: smoothly if it is close, as an instant jump if it is far
  *   scrollToEl(el, block)  the same for an element ('start' or 'center')
  *   isJumping()            true for a moment after such a jump
+ *   view                   {w, h, y}: window size and scroll position, updated on resize and scroll.
+ *                          Animation loops read these instead of innerWidth/innerHeight/scrollY:
+ *                          reading those right after styles changed forces a layout mid-frame.
  *
  * Why jumps: scrolling smoothly across the whole page after a click would fire every scroll-
  * driven effect on the way (screens switching, flash, glitch, names rushing past) in two seconds.
@@ -14,6 +17,10 @@
  */
 
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export const view = { w: innerWidth, h: innerHeight, y: scrollY };
+addEventListener('scroll', () => { view.y = scrollY; }, { passive: true });
+addEventListener('resize', () => { view.w = innerWidth; view.h = innerHeight; view.y = scrollY; });
 
 let jumpingUntil = 0;
 export const isJumping = () => performance.now() < jumpingUntil;

@@ -10,7 +10,9 @@
  * When everything is in, the current spin finishes and the cube glides to its place.
  * It plays once per browser session (same rule as the <head> script).
  *
- * runLoader(cube) returns a Promise that resolves when the page is ready to use.
+ * runLoader(cube, extra) returns a Promise that resolves when the page is ready to use.
+ * extra: more tasks in the same form ({label, kb, done}), e.g. the pictures js/sides.js bakes,
+ * so they are drawn while the loading screen shows and not later while you scroll.
  * To remove the loader: delete its call in main.js and the #loader block + <head> script in index.html.
  */
 import { wave, reducedMotion } from './fx.js';
@@ -27,7 +29,9 @@ const TASKS = [
   { label: 'Typefaces', kb: 22, done: () => font('800 1em "Unbounded Line"') },
   { label: 'Night scene', kb: 72, done: () => image('/assets/moon-texture.webp') },
   { label: 'Night scene', kb: 10, done: () => image('/assets/haze.svg') },
-  { label: 'Night scene', kb: 26, done: () => image(phone ? '/assets/sea-still.svg' : '/assets/sea.svg') },
+  ...(phone ? ['sea-still'] : ['sea-base', 'sea-w0', 'sea-w1', 'sea-w2', 'sea-w3', 'sea-w4', 'sea-w5', 'sea-r0', 'sea-r1', 'sea-r2', 'sea-r3'])
+    .map(f => ({ label: 'Night scene', kb: phone ? 26 : 3, done: () => image(`/assets/${f}.svg`) })),
+  { label: 'Interface', kb: 5, done: () => image('/assets/fox.svg') },
   { label: 'Page', kb: 40, done: () => (document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }))) },
 ];
 function font(spec) { return document.fonts ? document.fonts.load(spec) : Promise.resolve(); }
@@ -35,7 +39,7 @@ function image(src) {
   return new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = src; });
 }
 
-export function runLoader(cube) {
+export function runLoader(cube, extra = []) {
   const root = document.documentElement;
   const overlay = document.getElementById('loader');
   if (!overlay || !root.classList.contains('booting')) { cube.setGlow(0.6); overlay && overlay.remove(); return Promise.resolve(); }
@@ -43,10 +47,14 @@ export function runLoader(cube) {
   const pct = overlay.querySelector('.pct'), what = overlay.querySelector('.what'), bar = overlay.querySelector('.bar i');
   cube.setIntro(true);
 
-  const total = TASKS.reduce((s, t) => s + t.kb, 0);
+  const all = [...TASKS, ...extra];
+  const total = all.reduce((s, t) => s + t.kb, 0);
   let loaded = 0;
-  const pending = new Set(TASKS);
+  const pending = new Set(all);
+  // files load in parallel; the baking waits for the fonts and runs one picture after another
   TASKS.forEach(t => t.done().catch(() => {}).then(() => { loaded += t.kb; pending.delete(t); }));
+  extra.reduce((prev, t) => prev.then(() => t.done().catch(() => {})).then(() => { loaded += t.kb; pending.delete(t); }),
+    document.fonts ? document.fonts.ready : Promise.resolve());
 
   return new Promise(resolve => {
     const t0 = performance.now();

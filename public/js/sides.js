@@ -25,8 +25,9 @@
  * Layout and look: css/sides.css. Scroll length per side: --seg there.
  * Without JavaScript the section is just its heading; reduced motion keeps the text still.
  */
-import { halftoneFigure } from './icons.js';
-import { reducedMotion, isJumping } from './fx.js';
+import { halftoneFigure, halftoneSvg, deepSkySvg } from './icons.js';
+import { bake, colour, whenIdle } from './bake.js';
+import { reducedMotion, isJumping, view } from './fx.js';
 import { playGlitch } from './glitch.js';
 
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
@@ -85,7 +86,23 @@ export function initSides({ section, articles, cube, open }) {
       `<button type="button" data-i="${i}">${a.dataset.title}</button>`).join('')}</nav>`);
   const screens = [...wall.querySelectorAll('.sx-pane')];
   const panes = screens.map(s => s.firstElementChild);
-  const figs = panes.map(p => p.firstElementChild);
+  const figs = panes;   // each screen's picture layer: holds the figure (baked image, or SVG until it is baked)
+
+  /* ---- geometry, computed instead of measured ----
+     Positions are read only on resize and layout changes. In between, everything follows from
+     view.y: reading positions inside the animation loop forces the browser to lay the page out
+     again mid-frame, which was the biggest cost on phones. */
+  let secTop = 0, secH = 1, screenH = 1;
+  function readGeo() {
+    secTop = section.getBoundingClientRect().top + view.y;
+    secH = section.offsetHeight;
+    screenH = screen.offsetHeight;
+  }
+  // where the pinned screen's top is right now (sticky: follows the page, holds at 0, then leaves)
+  const screenTop = () => { const st = secTop - view.y; return st > 0 ? st : Math.min(0, secTop + secH - screenH - view.y); };
+  readGeo();
+  new ResizeObserver(readGeo).observe(document.body);
+  addEventListener('resize', readGeo);
   const rows = [...wall.querySelectorAll('.sx-row')];
   const openBtn = screen.querySelector('.sx-open');
   const rail = [...screen.querySelectorAll('.sx-rail button')];
@@ -100,14 +117,14 @@ export function initSides({ section, articles, cube, open }) {
   let tubeLast = '', queued = false, lastY = null;
   function wallState() {
     queued = false;
-    const sr = screen.getBoundingClientRect();
-    const v = clamp(scrollY / Math.max(1, sr.top + scrollY), 0, 1);
+    const sTopNow = screenTop();
+    const v = clamp(view.y / Math.max(1, secTop), 0, 1);
     const t = (v * v * (3 - 2 * v)).toFixed(3);
     if (t !== tubeLast) { tubeLast = t; wall.style.setProperty('--tube', t); }
     wall.classList.toggle('dim', !!(unfoldPanel && unfoldPanel.classList.contains('open')));
-    const quiet = reducedMotion || isJumping() || lastY === null || Math.abs(scrollY - lastY) > innerHeight * 0.75;
-    lastY = scrollY;
-    const risen = clamp(1 - sr.top / innerHeight, 0, 1);
+    const quiet = reducedMotion || isJumping() || lastY === null || Math.abs(view.y - lastY) > view.h * 0.75;
+    lastY = view.y;
+    const risen = clamp(1 - sTopNow / view.h, 0, 1);
     let lit = 0;
     screens.forEach((p, i) => {
       const on = p.classList.contains('on');
@@ -128,7 +145,7 @@ export function initSides({ section, articles, cube, open }) {
       r.innerHTML = '';
       r.appendChild(one);
       const w = one.getBoundingClientRect().width || 400;
-      const copies = Math.ceil((innerWidth * 2) / w) + 1;
+      const copies = Math.ceil((view.w * 2) / w) + 1;
       for (let c = 1; c < copies; c++) r.appendChild(one.cloneNode(true));
       return w;
     });
@@ -187,7 +204,8 @@ export function initSides({ section, articles, cube, open }) {
     const t2 = a ? (a.dataset.intro || a.dataset.tag) : (open2 || '');   // under the name: what came out of it
     l1.forEach(e => (e.textContent = t1));
     l2.forEach(e => (e.textContent = t2));
-    const art = a ? halftoneFigure(a.dataset.icon) : '';
+    const url = a && baked.get(a.dataset.icon);
+    const art = !a ? '' : url ? `<img src="${url}" alt="" decoding="async">` : `<svg viewBox="0 0 100 100">${halftoneFigure(a.dataset.icon)}</svg>`;
     figs.forEach(f => (f.innerHTML = art));
     openBtn.hidden = !a;
     if (a) openBtn.textContent = a.dataset.cta || `Open ${a.dataset.title}`;   // says what happens; the name is already huge above it
@@ -206,8 +224,8 @@ export function initSides({ section, articles, cube, open }) {
 
   // jump to a side: scroll to the middle of its step
   const scrollToSide = i => {
-    const top = section.getBoundingClientRect().top + scrollY;
-    const seg = (section.offsetHeight - innerHeight) / (n + 1);
+    const top = secTop;
+    const seg = (secH - view.h) / (n + 1);
     scrollTo({ top: top + seg * (i + 1.35), behavior: reducedMotion ? 'auto' : 'smooth' });
   };
   rail.forEach((b, i) => b.addEventListener('click', () => scrollToSide(i)));
@@ -224,8 +242,8 @@ export function initSides({ section, articles, cube, open }) {
   const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
   function frame(now) {
     if (!running) return;
-    const r = section.getBoundingClientRect();
-    const travel = section.offsetHeight - innerHeight;
+    const r = { top: secTop - view.y };
+    const travel = secH - view.h;
     const t = clamp(-r.top / travel, 0, 0.99999);
     const f = t * (n + 1), k = Math.floor(f), u = f - k;
     if (k !== step) setStep(k);
@@ -241,22 +259,22 @@ export function initSides({ section, articles, cube, open }) {
     put('x', x.toFixed(4), v => { front.style.setProperty('--x1', v * 110); front.style.setProperty('--x2', -v * 110); });
 
     // the front layer follows the screen while it rises and leaves
-    const sTop = screen.getBoundingClientRect().top;
+    const sTop = screenTop();
     put('top', Math.round(sTop), v => (front.style.transform = `translate3d(0, ${v}px, 0)`));
-    put('vis', Math.abs(sTop) < innerHeight ? '1' : '0', v => front.classList.toggle('on', v === '1'));
+    put('vis', Math.abs(sTop) < view.h ? '1' : '0', v => front.classList.toggle('on', v === '1'));
     // reaching the threshold by scrolling down: flash (and the first time, the glitch title).
     // Not on the first frame (a reload in the middle of the page), not after a jump (a click
     // elsewhere) and not when the page moved too far in one frame (scroll restoration).
-    if (prevTop !== null && prevTop > 0.5 && sTop <= 0.5 && prevTop - sTop < innerHeight * 0.75 && !isJumping()) arrive();
+    if (prevTop !== null && prevTop > 0.5 && sTop <= 0.5 && prevTop - sTop < view.h * 0.75 && !isJumping()) arrive();
     prevTop = sTop;
 
     // the cube sways slowly during a step
     cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);
 
     // outline rows stream past: driven by scrolling, plus a slow drift of their own
-    if (!reducedMotion) rows.forEach((row, i) => {
+    if (!reducedMotion && wall.classList.contains('live')) rows.forEach((row, i) => {   // only while the rows are shown
       const w = rowW[i] || 1;
-      const d = scrollY * ROW_SPEED[i] + now * ROW_DRIFT * Math.sign(ROW_SPEED[i]);
+      const d = view.y * ROW_SPEED[i] + now * ROW_DRIFT * Math.sign(ROW_SPEED[i]);
       const off = ((d % w) + w) % w;
       row.style.transform = `translate3d(${(-off).toFixed(1)}px, 0, 0)`;
     });
@@ -278,7 +296,23 @@ export function initSides({ section, articles, cube, open }) {
     const on = en.isIntersecting;
     if (on && !running) { running = true; prevTop = null; measure(); requestAnimationFrame(frame); }
     if (!on) { running = false; front.classList.remove('on'); cube.setYaw(0); }
-  }, { rootMargin: '100px 0px' }).observe(section);
+  }).observe(section);
   addEventListener('resize', () => running && measure());
   document.fonts && document.fonts.ready.then(() => running && measure());
+
+  /* ---- baking (js/bake.js): the six halftone figures and the cube's far sky become images ----
+     The loading screen runs these as tasks (js/main.js passes them on); without it they run
+     when the browser is idle. Until a figure is baked, the screens show it as SVG. */
+  const baked = new Map();
+  const size = Math.round(Math.min(Math.min(view.w, view.h) * 1.12, 1050) * Math.min(devicePixelRatio || 1, 1.5));
+  const cols = () => ({ moonlit: colour('moonlit'), bloom: colour('bloom'), haze: colour('haze'), moonlight: colour('moonlight'), kitsune: colour('kitsune') });
+  const icons = [...new Set(articles.map(a => a.dataset.icon))];
+  const tasks = [
+    ...icons.map(icon => ({ label: 'Showcase', kb: 30, done: () => baked.has(icon) ? Promise.resolve()
+      : bake(halftoneSvg(icon, cols()), size).then(url => { baked.set(icon, url); if (articles[side] && articles[side].dataset.icon === icon) setStep(step); }) })),
+    { label: 'Cube', kb: 40, done: () => bake(deepSkySvg(cols()), 1500).then(url => cube.setSkyImage(url)) },
+  ];
+  let started = false;
+  const runAll = () => { if (started) return; started = true; tasks.reduce((p, t) => p.then(() => t.done().catch(() => {})), Promise.resolve()); };
+  return { tasks, bakeWhenIdle: () => whenIdle(runAll), markBaking: () => (started = true) };
 }
