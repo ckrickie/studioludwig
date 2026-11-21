@@ -1,22 +1,21 @@
 /**
  * sides.js: the "side introduction" on the projects stage.
  *
- * Styled after a concert's band-member introduction: when you scroll into the projects, four
- * purple screens (an LED wall with gaps, the night scene stays visible behind and between them)
- * rise, flicker on one after another, and stay pinned while you scroll on.
+ * Styled after a concert's band-member introduction: when you scroll into the projects, a wall
+ * of purple screens covering the whole background rises, its screens flicker on in a scattered
+ * order, and it stays pinned while you scroll on.
  * Every scroll step introduces one side of the cube:
  *   - the cube (middleground) turns to that side and sways slowly
  *   - the side's name rushes in, solid; where it crosses the cube it is only an outline,
  *     so you see the cube through it and can still read it
  *   - huge outline text streams past behind the cube
  *   - the side's constellation, blown up in halftone dots, sits behind everything,
- *     cut into 4 panels that each show it from a slightly different angle (the "prism");
- *     every panel follows the cube: turn the cube and the pieces turn and slide with it
+ *     cut into the wall's screens that each show it from a slightly different angle (the "prism");
+ *     every screen follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
- * The way in: the screens flicker on as they rise (and off again if you scroll back), a slim
- * band of dots rises from the lit screens' top edges, and when everything locks in place
- * the screens flash. The first time, "Selected work" glitches in front of the cube and then
+ * The way in: the screens flicker on as the wall rises (and off again if you scroll back),
+ * and when everything locks in place the wall flashes. The first time, "Selected work" glitches in front of the cube and then
  * sinks back into the outline rows behind it (the first row says the same).
  * The opener's two lines come from data-opener="line 1|line 2" on the section.
  *
@@ -26,23 +25,26 @@
 import { halftoneFigure } from './icons.js';
 import { reducedMotion } from './fx.js';
 import { playGlitch } from './glitch.js';
-import { initSeam } from './seam.js';
 
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
 const GLITCH = ['Selected', 'work'];                                         // the title that glitches in on first arrival, then sinks into the rows
 const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
 const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
-// Prism panels. Each has its own resting angle (turn deg, scale, shift x/y in vmin) and follows the
-// cube with its own strength: turn = how much of the cube's in-plane turn it copies, slide = how far
-// (vmin) it moves when the side faces away. Different values per panel make the pieces split apart.
-const PRISM = [
-  { rest: [-5, 1.06, 2, -1.5], turn: 1.0, slide: 26 },
-  { rest: [4, 0.97, -1.5, 1.5], turn: 0.75, slide: 36 },
-  { rest: [-2, 1.1, 1.5, -2.5], turn: 1.25, slide: 18 },
-  { rest: [5, 0.94, -2.5, 1], turn: 0.9, slide: 30 },
-];
-const GLITCH_MS = 1900;
-const SWITCH_ON = [0.3, 0.52, 0.4, 0.62];   // how far the screen must have risen (0..1) for each panel to switch on                // how long the first-arrival glitch title plays
+// The wall: a grid of screens covering the whole background (4 x 3, phones 3 x 4).
+// Each screen shows the side's figure from its own angle and follows the cube with its own
+// strength: rest = [turn deg, scale, shift x vmin, shift y vmin], turn = how much of the cube's
+// in-plane turn it copies, slide = how far (vmin) it moves when the side faces away.
+// The values come from a fixed seed, so the wall looks the same on every visit.
+const TILES = 12;
+const GLITCH_MS = 1900;            // how long the first-arrival glitch title plays
+const seeded = (seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646)(97);
+const PRISM = Array.from({ length: TILES }, () => ({
+  rest: [(seeded() - 0.5) * 14, 0.92 + seeded() * 0.2, (seeded() - 0.5) * 6, (seeded() - 0.5) * 6],
+  turn: 0.7 + seeded() * 0.6,
+  slide: 16 + seeded() * 24,
+}));
+// how far the wall must have risen (0..1) for each screen to switch on: scattered, not in order
+const SWITCH_ON = Array.from({ length: TILES }, () => 0.22 + seeded() * 0.5);
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
@@ -65,8 +67,7 @@ export function initSides({ section, articles, cube, open }) {
 
   /* ---- layers inside the pinned screen, back to front ---- */
   screen.insertAdjacentHTML('afterbegin', `
-    <div class="sx-prism" aria-hidden="true">${[0, 1, 2, 3].map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
-    <div class="sx-seam" aria-hidden="true"></div>
+    <div class="sx-prism" aria-hidden="true">${PRISM.map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
     <div class="sx-marquee" aria-hidden="true">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`);
   screen.insertAdjacentHTML('beforeend', `
     <button type="button" class="btn go sx-open" hidden></button>
@@ -93,20 +94,7 @@ export function initSides({ section, articles, cube, open }) {
     });
   }
 
-  /* ---- the way in: halftone seam above the screen, flash and glitch layers ---- */
-  // dots rising from the top edges of the lit screens (js/seam.js), and from the purple contact area at the bottom
-  const seamEl = screen.querySelector('.sx-seam');
-  const seam = initSeam(seamEl, {
-    cols: () => { const o = seamEl.getBoundingClientRect().left; return screens.filter(s => s.classList.contains('on')).map(s => { const r = s.getBoundingClientRect(); return [r.left - o, r.right - o]; }); },
-  });
-  const finale = document.querySelector('.finale');
-  if (finale) {
-    const fs = document.createElement('div');
-    fs.className = 'sx-seam finale-seam';
-    fs.setAttribute('aria-hidden', 'true');
-    finale.prepend(fs);
-    initSeam(fs);
-  }
+  /* ---- the way in: flash and glitch layers ---- */
   const flash = document.createElement('div');
   flash.id = 'sx-flash';
   const glitch = document.createElement('div');
@@ -140,11 +128,17 @@ export function initSides({ section, articles, cube, open }) {
     front.style.setProperty('--cx', `${r.left - s.left + r.width / 2}px`);
     front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
     front.style.setProperty('--cr', `${r.width * 0.54}px`);
-    // each panel's inner layer covers the whole screen, shifted back by the panel's position
+    // each screen's inner layer covers the whole wall, shifted back by the screen's position;
+    // the screens' glass areas also become a mask, so text only shows on the screens (not on the bezels)
+    let rects = '';
     screens.forEach((p, i) => {
       const pr = p.getBoundingClientRect();
-      Object.assign(panes[i].style, { left: `${s.left - pr.left}px`, top: `${s.top - pr.top}px`, width: `${s.width}px`, height: `${s.height}px` });
+      const x = pr.left - s.left + p.clientLeft, y = pr.top - s.top + p.clientTop;
+      Object.assign(panes[i].style, { left: `${-x}px`, top: `${-y}px`, width: `${s.width}px`, height: `${s.height}px` });
+      rects += `<rect x='${x.toFixed(1)}' y='${y.toFixed(1)}' width='${p.clientWidth}' height='${p.clientHeight}' rx='7'/>`;
     });
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(s.width)}' height='${Math.round(s.height)}'>${rects}</svg>`;
+    document.documentElement.style.setProperty('--wall-mask', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
     fillRows();
   }
 
@@ -219,14 +213,11 @@ export function initSides({ section, articles, cube, open }) {
     // the night scene tints purple while the screen rises over it
     // the screens switch on one by one while rising, and off again (a little lower) when you scroll back
     const risen = clamp(1 - sTop / innerHeight, 0, 1);
-    let lit = 0;
     screens.forEach((p, i) => {
       const on = p.classList.contains('on');
       if (!on && risen >= SWITCH_ON[i]) p.classList.add('on');
       if (on && risen < SWITCH_ON[i] - 0.06) p.classList.remove('on');
-      if (p.classList.contains('on')) lit++;
     });
-    put('lit', lit, v => seam.setLevel(v / 4));
 
     // the cube sways slowly during a step
     cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);

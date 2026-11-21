@@ -39,9 +39,9 @@
   --haze: #A49EB9;               /* secondary text: mist over the water */
   --moonlight: #BFD9EE;          /* accent A: cold silver-blue of the moon's rim */
   --kitsune: #C4A8FD;            /* accent B: the lavender of the fox mask (logo colour) */
-  --bloom: #E8A3D8;
-  --matte: #3A2E68;              /* the side introduction's screen: flat, matte purple */
-  --matte-deep: #241C45;         /* seams between its panels, text on light buttons there */              /* rare third accent: the one brightest star in each constellation */
+  --bloom: #E8A3D8;              /* rare third accent: the one brightest star in each constellation */
+  --matte: #3A2E68;              /* the side introduction's screens: flat, matte purple */
+  --matte-deep: #241C45;         /* text on light buttons on those screens */
   --moonlight-rgb: 191 217 238;  /* same colours as channels, for see-through variants */
   --kitsune-rgb: 196 168 253;
   --bloom-rgb: 232 163 216;
