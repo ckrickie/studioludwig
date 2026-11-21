@@ -10,9 +10,12 @@
  */
 import { reducedMotion } from './fx.js';
 
-const GAP = 11;          // dot spacing, px
-const RISE = 16;         // average upward speed, px per second
-const MAX_R = GAP * 0.74; // radius at the bottom: dots touch and close up
+const phone = matchMedia('(max-width: 720px)').matches;
+const GAP = phone ? 13 : 11;   // dot spacing, px
+const RISE = 16;               // average upward speed, px per second
+const MAX_R = GAP * 0.74;      // radius at the bottom: dots touch and close up
+const FRAME_MS = 33;           // redraw at most ~30 times a second: the dots move slowly, this halves the work
+const DPR = phone ? 1 : Math.min(2, devicePixelRatio || 1);   // phones: soft dots at 1x are plenty, 4x fewer pixels
 
 export function initSeam(el) {
   const canvas = document.createElement('canvas');
@@ -21,7 +24,7 @@ export function initSeam(el) {
   let w = 0, h = 0, dots = [], color = '#3A2E68', running = false, last = 0;
 
   function setup() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = DPR;
     w = el.clientWidth; h = el.clientHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -65,7 +68,8 @@ export function initSeam(el) {
 
   function frame(now) {
     if (!running) return;
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    if (last && now - last < FRAME_MS) return requestAnimationFrame(frame);
+    const dt = last ? Math.min(0.08, (now - last) / 1000) : 0;
     last = now;
     draw(dt);
     requestAnimationFrame(frame);
