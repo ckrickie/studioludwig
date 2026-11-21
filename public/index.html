@@ -112,6 +112,7 @@
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/cube.css">
 <link rel="stylesheet" href="/css/backdrop.css">
+<link rel="stylesheet" href="/css/sides.css">
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -173,17 +174,17 @@
     </div>
   </section>
 
-  <!-- ===================== Stage: the cube lands here =====================
-       Left: the cube with its dial. Right: an index of its sides, filled in by js/main.js. -->
-  <section class="section" id="projects">
-    <div class="wrap stage-grid">
-      <div class="stage-head">
+  <!-- ===================== Stage: the side introduction =====================
+       With JavaScript this becomes a pinned, scroll-driven sequence (js/sides.js, css/sides.css):
+       a matte purple screen rises over the night scene and the cube is introduced side by side.
+       Without JavaScript it is just the heading; the articles follow below. -->
+  <section class="section sides" id="projects">
+    <div class="sx-screen">
+      <div class="wrap sx-head">
         <h2>Three projects and what came out of them</h2>
-        <p class="hint"><span class="for-mouse">Drag the cube to turn it, or the ring around it to roll it. Click a side to open it.</span><span class="for-touch">Swipe the cube sideways to turn it, slide along the ring to roll it. Tap a side to open it.</span></p>
+        <p class="hint"><span class="for-mouse">Scroll to meet each side. Drag the cube or the ring around it to turn it; click a side to open it.</span><span class="for-touch">Scroll to meet each side. Swipe the cube or slide along its ring to turn it; tap a side to open it.</span></p>
       </div>
       <div class="stage-slot" aria-hidden="true"></div>
-      <nav class="side-index" aria-label="Sides of the cube"></nav>
-      <p class="hint no-js-only">All sides are listed below.</p>
     </div>
   </section>
 

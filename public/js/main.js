@@ -8,7 +8,7 @@
  *   unfold.js       a clicked side folds open into the full project below
  *   loader.js       loading screen with the spinning cube
  *   instruments.js  the interactive charts inside the projects
- *   side index      the list of sides next to the stage (below)
+ *   sides.js        the side introduction: pinned purple screen, one side per scroll step
  *   reveal.js       text comes in as you scroll down
  */
 import { createCube } from './cube.js';
@@ -18,6 +18,7 @@ import { startInstruments } from './instruments.js';
 import { initContactForm } from './contact.js';
 import { initBackdrop } from './backdrop.js';
 import { initReveal } from './reveal.js';
+import { initSides } from './sides.js';
 
 document.documentElement.classList.add('js');
 
@@ -32,20 +33,7 @@ let unfold;
 const cube = createCube({ faces, slot, heroSlot: document.querySelector('.hero-slot'), onOpen: i => unfold.open(i) });
 unfold = createUnfold({ panel, articles, cube, stage: slot });
 
-// Side index next to the stage: pointing at an entry turns the cube to it, clicking opens it.
-// The entry for the side facing you is highlighted while you turn the cube.
-const index = document.querySelector('.side-index');
-if (index) {
-  index.innerHTML = articles.map((a, i) =>
-    `<button type="button" data-i="${i}"><b>${a.dataset.title}</b><span>${a.dataset.tag}</span></button>`).join('');
-  const rows = [...index.children];
-  rows.forEach((row, i) => {
-    row.addEventListener('pointerenter', e => e.pointerType === 'mouse' && cube.goTo(i));
-    row.addEventListener('focus', () => cube.goTo(i));
-    row.addEventListener('click', () => unfold.open(i));
-  });
-  cube.el.addEventListener('frontchange', e => rows.forEach((r, i) => r.setAttribute('aria-current', String(i === e.detail))));
-}
+initSides({ section: document.getElementById('projects'), articles, cube, open: i => unfold.open(i) });
 
 initContactForm(document.getElementById('contact-form'));
 initReveal();

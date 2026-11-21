@@ -12,8 +12,6 @@ import { reducedMotion } from './fx.js';
 
 const SELECTOR = [
   '.about .bio',
-  '.stage-head > *',
-  '.side-index button',
   '.project > h2', '.project > h3', '.project > p', '.project > ul', '.project > .facts',
   '.project .instrument', '.project .table-scroll', '.timeline li', '.contact-form',
 ].join(',');

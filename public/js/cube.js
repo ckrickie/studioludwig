@@ -24,6 +24,8 @@
  *   setGlow(v)        edge brightness 0..1 (the loader raises it with the loading progress)
  *   flash()           brief bright flare
  *   center()          {x, y} of the cube on screen (for waves)
+ *   showcase()        back to the default three-quarter pose
+ *   setYaw(rad)       extra turn around the vertical axis, on top of everything (for a slow sway)
  *   el fires 'frontchange' (detail = index of the side facing you) while big
  *
  * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
@@ -105,6 +107,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   document.body.appendChild(dial);
   const dialTurn = dial.querySelector('.dial-turn'), dialHit = dial.querySelector('.dial-hit');
   let roll = 0, rollDrag = null;      // roll: how far the dial has been turned (radians), for the ticks
+  let yaw = 0;                        // extra turn around the vertical axis (see setYaw)
   el.style.setProperty('--h', BASE / 2 + 'px');
   // Write a style only when its value changes. Re-setting CSS variables every frame makes the
   // browser repaint all six faces (and their glow filters) every frame, which made phones stutter.
@@ -296,7 +299,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
-    const total = qMul(scrollTurn, q).map(v => +v.toFixed(5));
+    const total = qMul(scrollTurn, qMul(qAxis(Y, yaw), q)).map(v => +v.toFixed(5));   // yaw: slow sway set from outside (js/sides.js)
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
     if (!intro) windowFrame(total);
     put('roll', roll.toFixed(3), v => (dialTurn.style.transform = `rotate(${v}rad)`));
@@ -310,6 +313,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   return {
     el,
     // turn side i to the front, keeping the showcase tilt so the cube still reads as 3D
+    showcase() { settled = true; tween = { from: q, to: SHOWCASE, t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
+    setYaw(rad) { yaw = rad; },
     goTo(i) { settled = true; tween = { from: q, to: qNorm(qMul(SHOWCASE, SIDES[i].front)), t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
     spin(done) {
       const rnd = Math.random;

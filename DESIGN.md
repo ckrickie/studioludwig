@@ -28,6 +28,8 @@ Own colours, picked from the moon scene and the fox logo, not from a framework s
 | Haze | `#A49EB9` | secondary text, captions, placeholders |
 | Moonlight | `#BFD9EE` | accent A: links, buttons, "tested" values, the cube's edges |
 | Kitsune | `#C4A8FD` | accent B: the fox mask's lavender; highlights, "claimed" values |
+| Matte | `#3A2E68` | the side introduction's screen: flat purple, no gradient |
+| Matte deep | `#241C45` | seams between its prism panels |
 | Bloom | `#E8A3D8` | rare third accent: the one brightest star of each constellation |
 
 Rules:
@@ -64,13 +66,14 @@ Rules:
 - **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B), never a glow.
 - **Call to action**: one primary button per screen (Moonlight fill), at most one outline button next to it.
 - **Intro**: the name is split around the cube, "Studio [cube] Ludwig" on one centred line wider than the text column; on phones the cube drops below the name.
-- **Side index**: next to the stage, one row per side (name in Unbounded, tag in Haze). Pointing at a row turns the cube to it, clicking opens it; the side facing you is marked with a Moonlight bar.
+- **Side introduction** (the projects stage, after a concert's band-member introduction): a matte purple screen rises over the night scene and stays pinned; each scroll step introduces one side. Back to front: matte with halftone dots at the edges; the side's constellation blown up in halftone, cut into four panels that each show it from a slightly different angle (prism); three rows of huge outline caps streaming sideways with the scroll; the cube in the middle, swaying slowly; the side's name in huge caps rushing in from the right and its tag from the left, solid everywhere but outline-only where it crosses the cube. A rail of the six sides at the bottom, "Open …" bottom left. Caps are allowed here and only here: it is the one loud moment after the intro.
 - **Unfold bar**: sticky, one row; on phones the side buttons scroll sideways.
 
 ## Motion
 
 - The loading screen is the one big moment: wild cube spins, a wave across the screen after each spin, edges that brighten with real loading progress. No logos while loading.
 - After that: slow and ambient. The moon turns once in 20 minutes, stars twinkle, the sea rolls, the backdrop dims over 3 seconds and further on scroll.
+- The side introduction: names rush in over the first 20 % of a step, drift for 60 %, rush out over the last 20 %; outline rows move with the scroll plus a slow drift.
 - Text comes in as you scroll: each block rises 18 px and sharpens out of a soft blur (0.9 s), neighbours follow 80 ms apart; once only, never on the first screen.
 - Interactions answer quickly: cube jumps 450 ms, unfold 850 ms, fold 450 ms; easing `cubic-bezier(.7, 0, .2, 1)`.
 - `prefers-reduced-motion` turns all of it off except instant state changes.

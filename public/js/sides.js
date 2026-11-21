@@ -1,0 +1,182 @@
+/**
+ * sides.js: the "side introduction" on the projects stage.
+ *
+ * Styled after a concert's band-member introduction: when you scroll into the projects,
+ * a matte purple screen rises over the night scene and stays pinned while you scroll on.
+ * Every scroll step introduces one side of the cube:
+ *   - the cube (middleground) turns to that side and sways slowly
+ *   - the side's name rushes in, solid; where it crosses the cube it is only an outline,
+ *     so you see the cube through it and can still read it
+ *   - huge outline text streams past behind the cube
+ *   - the side's constellation, blown up in halftone dots, sits behind everything,
+ *     cut into 4 panels that each show it from a slightly different angle (the "prism")
+ * A rail at the bottom jumps to a side; "Open" unfolds its article.
+ *
+ * Layout and look: css/sides.css. Scroll length per side: --seg there.
+ * Without JavaScript the section is just its heading; reduced motion keeps the text still.
+ */
+import { halftoneFigure } from './icons.js';
+import { reducedMotion } from './fx.js';
+
+const ROWS = ['Side introduction', 'Studio Ludwig', 'Side introduction'];   // outline text streaming behind the cube
+const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
+const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
+const PRISM = [                        // per panel: [turn deg, scale, shift x %, shift y %] at the start and the end of a side
+  [[-7, 1.08, 3, -2], [-3, 1.02, -2, 1]],
+  [[3, 0.96, -2, 2], [6, 1.04, 2, -1]],
+  [[-4, 1.12, 2, -3], [1, 1.0, -3, 2]],
+  [[6, 0.92, -3, 1], [2, 1.06, 1, -2]],
+];
+const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeIn = t => t * t * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+export function initSides({ section, articles, cube, open }) {
+  if (!section) return;
+  const screen = section.querySelector('.sx-screen');
+  const slot = section.querySelector('.stage-slot');
+  const heading = section.querySelector('h2').textContent;
+  const n = articles.length;
+  section.classList.add('sx-on');
+  section.style.setProperty('--segs', n + 1);   // the opener plus one step per side
+
+  // the dot screen used by the halftone figures (one pattern for all panels)
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <pattern id="sx-dots" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.4"/></pattern>
+    <pattern id="sx-dots-b" width="1.15" height="1.15" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="0.575" cy="0.575" r="0.42"/></pattern></defs></svg>`);
+
+  /* ---- layers inside the pinned screen, back to front ---- */
+  screen.insertAdjacentHTML('afterbegin', `
+    <div class="sx-dots" aria-hidden="true"></div>
+    <div class="sx-prism" aria-hidden="true">${[0, 1, 2, 3].map(i => `<div class="sx-pane"><div style="--i:${i}"><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
+    <div class="sx-marquee" aria-hidden="true">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`);
+  screen.insertAdjacentHTML('beforeend', `
+    <button type="button" class="btn go sx-open" hidden></button>
+    <nav class="sx-rail" aria-label="Sides of the cube">${articles.map((a, i) =>
+      `<button type="button" data-i="${i}">${a.dataset.title}</button>`).join('')}</nav>`);
+  const panes = [...screen.querySelectorAll('.sx-pane > div')];
+  const figs = panes.map(p => p.firstElementChild);
+  const rows = [...screen.querySelectorAll('.sx-row')];
+  const openBtn = screen.querySelector('.sx-open');
+  const rail = [...screen.querySelectorAll('.sx-rail button')];
+
+  // fill each marquee row with enough copies to cover twice the screen width
+  let rowW = [];
+  function fillRows() {
+    rowW = rows.map((r, i) => {
+      const one = r.firstElementChild;
+      r.innerHTML = '';
+      r.appendChild(one);
+      const w = one.getBoundingClientRect().width || 400;
+      const copies = Math.ceil((innerWidth * 2) / w) + 1;
+      for (let c = 1; c < copies; c++) r.appendChild(one.cloneNode(true));
+      return w;
+    });
+  }
+
+  /* ---- the name in front of the cube: a fixed layer above the cube (z-index), moved with the screen ---- */
+  const front = document.createElement('div');
+  front.id = 'sx-front';
+  front.setAttribute('aria-hidden', 'true');
+  front.innerHTML = ['solid', 'outline'].map(k => `<div class="sx-${k}"><p class="sx-l1"></p><p class="sx-l2"></p></div>`).join('');
+  document.body.appendChild(front);
+  const l1 = [...front.querySelectorAll('.sx-l1')], l2 = [...front.querySelectorAll('.sx-l2')];
+
+  // where the cube sits inside the screen: the outline copy shows inside this circle, the solid one outside
+  function measure() {
+    const s = screen.getBoundingClientRect(), r = slot.getBoundingClientRect();
+    front.style.setProperty('--cx', `${r.left - s.left + r.width / 2}px`);
+    front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
+    front.style.setProperty('--cr', `${r.width * 0.54}px`);
+    fillRows();
+  }
+
+  /* ---- what is on screen for step k (0 = opener, 1..n = sides) ---- */
+  let step = -1, side = -1;
+  function setStep(k) {
+    step = k; side = k - 1;
+    const a = articles[side];
+    const t1 = a ? a.dataset.title : heading.split(' and ')[0];
+    const t2 = a ? a.dataset.tag : 'and ' + heading.split(' and ').slice(1).join(' and ');
+    l1.forEach(e => (e.textContent = t1));
+    l2.forEach(e => (e.textContent = t2));
+    const art = a ? halftoneFigure(a.dataset.icon) : '';
+    figs.forEach(f => (f.innerHTML = art));
+    openBtn.hidden = !a;
+    if (a) openBtn.textContent = `Open ${a.dataset.title}`;
+    rail.forEach((b, i) => b.setAttribute('aria-current', String(i === side)));
+    aim();
+  }
+  // turn the cube to the step's side once it has landed on the stage
+  let aimed = null;
+  function aim() {
+    if (cube.el.dataset.spot !== 'stage') { aimed = null; return; }
+    if (aimed === step) return;
+    aimed = step;
+    side >= 0 ? cube.goTo(side) : cube.showcase();
+  }
+
+  // jump to a side: scroll to the middle of its step
+  const scrollToSide = i => {
+    const top = section.getBoundingClientRect().top + scrollY;
+    const seg = (section.offsetHeight - innerHeight) / (n + 1);
+    scrollTo({ top: top + seg * (i + 1.35), behavior: reducedMotion ? 'auto' : 'smooth' });
+  };
+  rail.forEach((b, i) => b.addEventListener('click', () => scrollToSide(i)));
+  openBtn.addEventListener('click', () => side >= 0 && open(side));
+
+  /* ---- every frame while the section is near the screen ---- */
+  let running = false, last = {};
+  const put = (k, v, f) => { if (last[k] !== v) { last[k] = v; f(v); } };
+  function frame(now) {
+    if (!running) return;
+    const r = section.getBoundingClientRect();
+    const travel = section.offsetHeight - innerHeight;
+    const t = clamp(-r.top / travel, 0, 0.99999);
+    const f = t * (n + 1), k = Math.floor(f), u = f - k;
+    if (k !== step) setStep(k);
+    aim();
+
+    // the name: rushes in from the sides, drifts a little, rushes out (not after the last side)
+    let x;
+    if (k === 0 && r.top > 0) x = 1 - easeOut(clamp(1 - r.top / (innerHeight * 0.7), 0, 1));   // while the screen rises
+    else if (u < 0.2 && k > 0) x = 1 - easeOut(u / 0.2);
+    else if (u < 0.8 || k === n) x = -0.05 * clamp((u - 0.2) / 0.6, 0, 1);
+    else x = -0.05 - 1.1 * easeIn((u - 0.8) / 0.2);
+    if (reducedMotion) x = 0;
+    put('x', x.toFixed(4), v => { front.style.setProperty('--x1', v * 110); front.style.setProperty('--x2', -v * 110); });
+
+    // the front layer follows the screen while it rises and leaves
+    const sTop = screen.getBoundingClientRect().top;
+    put('top', Math.round(sTop), v => (front.style.transform = `translate3d(0, ${v}px, 0)`));
+    put('vis', Math.abs(sTop) < innerHeight ? '1' : '0', v => front.classList.toggle('on', v === '1'));
+    put('cover', sTop <= 0 && sTop + screen.offsetHeight >= innerHeight ? '1' : '0', v => document.body.classList.toggle('sx-covered', v === '1'));
+
+    // the cube sways slowly during a step
+    cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);
+
+    // outline rows stream past: driven by scrolling, plus a slow drift of their own
+    if (!reducedMotion) rows.forEach((row, i) => {
+      const w = rowW[i] || 1;
+      const d = scrollY * ROW_SPEED[i] + now * ROW_DRIFT * Math.sign(ROW_SPEED[i]);
+      const off = ((d % w) + w) % w;
+      row.style.transform = `translate3d(${(-off).toFixed(1)}px, 0, 0)`;
+    });
+
+    // prism: each panel shows the figure from its own angle, moving between two poses during a step
+    const e = ease(u);
+    panes.forEach((p, i) => {
+      const [a, b] = PRISM[i], m = j => a[j] + (b[j] - a[j]) * e;
+      put('p' + i, `translate(${m(2).toFixed(2)}%, ${m(3).toFixed(2)}%) rotate(${m(0).toFixed(2)}deg) scale(${m(1).toFixed(3)})`, v => (p.style.transform = v));
+    });
+    requestAnimationFrame(frame);
+  }
+  new IntersectionObserver(([en]) => {
+    const on = en.isIntersecting;
+    if (on && !running) { running = true; measure(); requestAnimationFrame(frame); }
+    if (!on) { running = false; front.classList.remove('on'); document.body.classList.remove('sx-covered'); cube.setYaw(0); }
+  }, { rootMargin: '100px 0px' }).observe(section);
+  addEventListener('resize', () => running && measure());
+  document.fonts && document.fonts.ready.then(() => running && measure());
+}

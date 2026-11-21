@@ -31,9 +31,10 @@ function constellation({ stars, lines, alpha, dust = [], guide = '' }) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g class="gd">${guide}</g>${specks}<path class="ln" pathLength="1" d="${d}"/>${dots}</svg>`;
 }
 
-export const ICONS = {
+// The figures: data only. ICONS (small, on the cube) and halftoneFigure (big, js/sides.js) draw them.
+const FIG = {
   // Backtest Lab: a rising run of stars that breaks after the dashed "unseen data" line
-  chart: constellation({
+  chart: ({
     stars: { a: [12, 74, 1], b: [24, 64, 2], c: [35, 68, 2], d: [47, 50, 2], e: [59, 36, 3], f: [74, 54, 2], g: [84, 50, 1], h: [90, 76, 2] },
     lines: ['a b c d e f g h'],
     alpha: 'e',
@@ -41,7 +42,7 @@ export const ICONS = {
     guide: '<path d="M66 16 V88"/>' }),
 
   // Racing model: a horse's head (ears, face, jaw, neck, mane), the eye is the bright star
-  horse: constellation({
+  horse: ({
     stars: { wither: [16, 88, 2], crest: [24, 52, 2], poll: [36, 24, 1], ear: [42, 8, 2], fore: [54, 24, 2], nose: [78, 46, 2],
              muzzle: [84, 60, 2], chin: [72, 64, 1], cheek: [54, 56, 2], throat: [50, 70, 1], chest: [60, 90, 2], eye: [54, 37, 3] },
     lines: ['wither crest poll ear fore nose muzzle chin cheek throat chest'],
@@ -49,7 +50,7 @@ export const ICONS = {
     dust: [[14, 22], [86, 18], [84, 84], [12, 60]] }),
 
   // Plasma probe: a bright sphere inside a ring of glow, on a thin shaft
-  plasma: constellation({
+  plasma: ({
     stars: { c: [50, 42, 3], r1: [24, 42, 2], r2: [33, 28, 1], r3: [50, 23, 2], r4: [67, 28, 1], r5: [76, 42, 2], r6: [67, 56, 1], r7: [50, 61, 2], r8: [33, 56, 1],
              foot: [50, 88, 2] },
     lines: ['r1 r2 r3 r4 r5 r6 r7 r8 r1', 'r7 foot'],
@@ -57,26 +58,49 @@ export const ICONS = {
     dust: [[14, 16], [88, 14], [86, 78], [16, 80]] }),
 
   // Experience: a staircase of stars, one step per stage so far
-  timeline: constellation({
+  timeline: ({
     stars: { a: [14, 84, 1], b: [34, 84, 2], c: [34, 64, 1], d: [54, 64, 2], e: [54, 44, 1], f: [74, 44, 2], g: [74, 24, 1], h: [90, 24, 3] },
     lines: ['a b c d e f g h'],
     alpha: 'h',
     dust: [[20, 30], [46, 16], [86, 70], [62, 88]] }),
 
   // Skills: Circinus, the drafting compass (a real constellation, and an engineer's tool)
-  compass: constellation({
+  compass: ({
     stars: { top: [50, 8, 1], hinge: [50, 22, 3], l1: [41, 52, 2], l2: [32, 86, 2], r1: [59, 52, 2], r2: [68, 86, 2] },
     lines: ['top hinge l1 l2', 'hinge r1 r2', 'l1 r1'],
     alpha: 'hinge',
     dust: [[16, 24], [84, 30], [14, 70], [88, 64]] }),
 
   // Contact: an envelope of stars, the bright one where the flap closes
-  mail: constellation({
+  mail: ({
     stars: { tl: [16, 30, 2], tr: [84, 30, 2], br: [84, 74, 2], bl: [16, 74, 2], flap: [50, 54, 3] },
     lines: ['tl tr br bl tl', 'tl flap tr'],
     alpha: 'flap',
     dust: [[30, 14], [72, 12], [50, 88], [92, 52]] }),
 };
+
+export const ICONS = Object.fromEntries(Object.entries(FIG).map(([k, f]) => [k, constellation(f)]));
+
+/* ---------- The same figures, big and in halftone (for the side introduction) ----------
+   Thick lines and large stars filled with a dot screen (pattern #sx-dots, defined in
+   js/sides.js), like a print photo blown up on an LED wall. */
+export function halftoneFigure(name) {
+  const f = FIG[name];
+  if (!f) return '';
+  let d = '';
+  for (const chain of f.lines) {
+    const n = chain.split(' ');
+    for (let i = 0; i < n.length - 1; i++) {
+      const [x1, y1, s1] = f.stars[n[i]], [x2, y2, s2] = f.stars[n[i + 1]];
+      const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+      const a = R[s1] * 1.9 + 3, b = R[s2] * 1.9 + 3;
+      d += `M${(x1 + ux * a).toFixed(1)} ${(y1 + uy * a).toFixed(1)}L${(x2 - ux * b).toFixed(1)} ${(y2 - uy * b).toFixed(1)}`;
+    }
+  }
+  const dots = Object.entries(f.stars).map(([n, [x, y, s]]) =>
+    `<circle cx="${x}" cy="${y}" r="${(R[s] * 1.9).toFixed(1)}" class="ht-st${n === f.alpha ? ' al' : ''}"/>`).join('');
+  return `<path class="ht-ln" d="${d}"/>${dots}`;
+}
 
 /* ---------- The hidden sky behind the faces ----------
    One star map, fixed to the screen. Each face of the cube is a window onto it: when the

@@ -67,20 +67,6 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 .bio:first-child { color: var(--text); font-size: 1.1rem; }
 .about .bio { text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 22px rgb(var(--abyss-rgb) / 0.9); }
 
-/* ---------- Stage: cube and dial left, index of the sides right ---------- */
-.stage-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); grid-template-areas: "head head" "slot index"; column-gap: clamp(24px, 4vw, 64px); align-items: center; }
-.stage-head { grid-area: head; }
-.stage-grid .stage-slot { grid-area: slot; }
-.side-index { grid-area: index; display: grid; gap: 4px; }
-.side-index button { all: unset; box-sizing: border-box; display: grid; gap: 2px; padding: 12px 16px 12px 18px; border-left: 2px solid var(--line); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-.side-index b { font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; color: var(--text); transition: color 0.2s; }
-.side-index span { color: var(--muted); font-size: 0.95rem; }
-.side-index button:hover, .side-index button:focus-visible { background: rgb(var(--moonlit-rgb) / 0.04); }
-.side-index button:focus-visible { outline: 2px solid var(--neon-a); outline-offset: 2px; }
-.side-index button[aria-current="true"] { border-color: var(--neon-a); }
-.side-index button[aria-current="true"] b { color: var(--neon-a); }
-.no-js .side-index, .side-index:empty { display: none; }
-
 /* Contact form */
 .contact-form { display: grid; gap: 14px; max-width: 620px; margin: 20px 0 28px; }
 .contact-form label { display: grid; gap: 6px; font-weight: 600; }
@@ -166,15 +152,11 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
 .legal h2 { font-size: 1.2rem; margin-top: 32px; }
 .legal address { font-style: normal; margin-bottom: 1em; }
 
-@media (max-width: 960px) {
-  .stage-grid { grid-template-columns: 1fr; grid-template-areas: "head" "slot" "index"; }
-  .side-index { grid-template-columns: 1fr 1fr; }
-}
 @media (max-width: 720px) {
   /* Phones: just the name, then straight to the cube. The full text stays in the page
      (search engines, screen readers) and on the cube's Experience side. */
   .intro { padding: 92px 0 24px; text-align: left; }
-  .intro-text .lede, .intro-text .cta, .about, .side-index { display: none; }
+  .intro-text .lede, .intro-text .cta, .about { display: none; }
   /* name on two lines, the cube below it; the S is nudged back so it lines up by eye */
   .title { grid-template-columns: 1fr; margin: 0 0 0 -0.055em; }
   .title .w:first-child, .title .w:last-child { justify-self: start; }

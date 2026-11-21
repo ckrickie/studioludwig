@@ -22,6 +22,7 @@ public/                     everything the browser loads
   css/base.css              layout and typography
   css/cube.css              cube, unfold panel, loader, waves
   css/backdrop.css          the animated night scene behind the homepage
+  css/sides.css             the side introduction: matte purple screen, prism, outline rows, names
   js/main.js                wires the modules together (one line per gimmick)
   js/cube.js                3D cube: jumps hero / corner / stage, drag or flick to turn (keeps floating), click a side
   js/unfold.js              a clicked side folds open downwards into the full article
@@ -30,6 +31,7 @@ public/                     everything the browser loads
   js/icons.js               the constellations on the cube's sides and the hidden sky behind them
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
+  js/sides.js               the side introduction: pinned, one side per scroll step (texts, speeds at the top)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
 src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
