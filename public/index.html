@@ -7,7 +7,7 @@
      Shown once per browser session; js/loader.js takes it over. The timeout is a safety net
      in case the scripts fail. -->
 <style>#loader{display:none}html.booting{overflow:hidden}html.booting #loader{display:block;position:fixed;inset:0;z-index:25;background:#07060F}</style>
-<script>try{if(sessionStorage.getItem('sl-seen')!=='1'){document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting')},12000)}}catch(e){}</script>
+<script src="/js/boot.js"></script>
 <title>Christopher Ludwig – Studio Ludwig | RWTH Aachen</title>
 <meta name="description" content="Christopher Ludwig: industrial engineering student at RWTH Aachen and research assistant at the Surface Engineering Institute (IOT). Plasma diagnostics, quantitative trading research and a horse-racing prediction model, all tested out of sample.">
 <meta name="author" content="Christopher Ludwig">
@@ -191,9 +191,9 @@
        Without JavaScript it is just the heading; the articles follow below. -->
   <!-- Screen video (optional, swap at will): a muted video that plays faintly on the screens behind
        the figures while they show the showcase. Black in the video stays invisible, light parts
-       glow on the screens. To use one: put the file in public/media/ and set data-screen-video to
-       its path (MP4 or WebM, no sound needed, small file). data-screen-video-credit is printed in the
-       footer when the video is used, for licences that ask for a credit. Leave both empty to switch it off. -->
+       glow on the screens. Normally set in the admin panel (studioludwig.de/admin): upload, credit,
+       flip for dark silhouettes. Fallback without the panel: put the file in public/media/ and set
+       data-screen-video to its path; data-screen-video-credit is printed in the footer. -->
   <section class="section sides" id="projects" data-opener="Three projects|Methods, results and limits" data-screen-video="" data-screen-video-credit="">
     <div class="sx-screen">
       <div class="wrap sx-head">

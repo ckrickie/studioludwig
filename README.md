@@ -13,6 +13,8 @@ public/                     everything the browser loads
   impressum.html            legal notice
   datenschutz.html          privacy policy
   404.html                  not-found page
+  admin/                    admin panel (studioludwig.de/admin): swap the screen video, its credit and look
+  media/                    fallback place for a screen video if the admin panel is not used
   _headers, _redirects      Cloudflare headers and old-URL redirects
   assets/fox.svg            the fox mask: header icon and favicon only
   assets/moon-texture.webp  seamless moon surface; slides sideways behind a round window so the moon turns
@@ -26,6 +28,7 @@ public/                     everything the browser loads
   css/backdrop.css          the animated night scene behind the homepage
   css/sides.css             the screens behind the page (tube look fades in) and the side introduction on them
   js/main.js                wires the modules together (one line per gimmick)
+  js/boot.js                runs before the first paint: covers the page with the loading screen on a first visit
   js/cube.js                3D cube: jumps hero / corner / stage, drag or flick to turn (keeps floating), click a side
   js/unfold.js              a clicked side folds open downwards into the full article
   js/loader.js              loading screen with the spinning, glowing cube
@@ -40,7 +43,8 @@ public/                     everything the browser loads
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
-src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
+src/worker.js               front door: www -> apex redirect, noindex on preview hosts, contact form, routes below
+src/admin.js                admin panel back end: sign-in, video upload to R2, /api/screen-video, /media/screen/*
 wrangler.jsonc              Cloudflare config; "name" must match the connected Worker
 public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: what to crawl and a plain-text profile
 ```
@@ -52,14 +56,38 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | change colours or fonts | edit `public/css/tokens.css` |
 | change the background | edit `public/assets/haze.svg`, the `sea-*.svg` files or the moon texture, or remove the `.backdrop` block in `index.html` |
 | add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
-| show a video on the screens | put the file in `public/media/`, set `data-screen-video` (path) and, if the licence asks for it, `data-screen-video-credit` on the `#projects` section in `index.html`; empty = off |
+| show a video on the screens | studioludwig.de/admin: upload, credit, flip for dark silhouettes (setup below). Without the panel: file in `public/media/` + `data-screen-video` on `#projects` |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
-| turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and the small loader `<script>` in `index.html` |
+| turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and `js/boot.js` in `index.html` |
 | turn off the cube | remove the cube/unfold lines in `js/main.js` and `css/cube.css`; the articles then show as normal sections |
 | change what search engines / AI assistants read | `<head>` of `index.html` (title, description, JSON-LD profile) and `public/llms.txt` |
 
 Everything also works without JavaScript: the articles are then shown one after another.
+
+## Admin panel
+
+studioludwig.de/admin changes the video on the screen wall without touching code. One-time setup in the Cloudflare dashboard:
+
+1. **R2** (left menu: R2 Object Storage) → enable it (free tier: 10 GB). Then the bucket `studioludwig-media` is created
+   and the `r2_buckets` lines in `wrangler.jsonc` are switched on.
+2. **Workers → studioludwig → Settings → Variables and Secrets** → add a **Secret** `ADMIN_PASSWORD`, at least 16 characters
+   (a password-manager password). Changing it later signs every session out.
+
+Until both exist, /admin says it is not set up and the site shows no video. What protects it:
+
+- No secret ever reaches the browser; the page is static HTML with no inline script, under a strict Content-Security-Policy
+  (only files from this domain run, nothing can frame it, no form can post elsewhere). Search engines are told to skip it.
+- Panel and API answer only on studioludwig.de (preview hosts get 404) and never allow other sites to call them (no CORS).
+- Sign-in: constant-time password check; 5 wrong tries lock that address for 15 minutes (doubling up to a day),
+  200 wrong tries an hour lock the sign-in for everyone for an hour.
+- Session: HttpOnly, Secure, SameSite=Strict cookie (`__Host-` prefix), signed with a random key from storage, 4 hours.
+  Signing out replaces the key, which ends every session everywhere.
+- Every change needs the session plus this site's exact Origin plus a custom header that cross-site forms and images cannot send.
+- Uploads: only MP4/WebM, checked by their first bytes, not the file name; exact declared size, max 95 MB; stored under a random
+  name the server picks. Videos are served with `nosniff` and a sandboxing CSP, so even a disguised file cannot run as a page.
+- The credit is stored as plain text (control, zero-width, direction-override characters and `<` `>` removed) and the site
+  only inserts it as text.
 
 ## Run locally
 
@@ -67,8 +95,12 @@ Everything also works without JavaScript: the articles are then shown one after 
 cd public && python3 -m http.server 8000
 ```
 Open http://localhost:8000. (`_headers`, `_redirects` and the worker only apply on Cloudflare.)
+To try the worker and the admin panel too: `npx wrangler dev` with a `.dev.vars` file holding `ADMIN_PASSWORD="…"`
+(never committed) and the R2 lines in `wrangler.jsonc` switched on; wrangler simulates R2 locally. The admin routes only
+answer on the real domain, so for a local test change `SITE` in `src/worker.js` and `ORIGIN` in `src/admin.js` to `http://localhost:8787`.
 
 ## Data and privacy
 
-No cookies, no tracking, no third-party requests: fonts, scripts and images are served from this domain.
+No cookies for visitors, no tracking, no third-party requests: fonts, scripts and images are served from this domain.
+The only cookie is the admin session, set on /admin sign-in and never for visitors.
 The charts are computed in the browser; numbers in the articles come from the project reports.

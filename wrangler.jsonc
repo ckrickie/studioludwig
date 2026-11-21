@@ -10,5 +10,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
-  "observability": { "enabled": false }    // no request logs are stored
+  "observability": { "enabled": false },   // no request logs are stored
+  // Storage for the admin panel's screen video (see README, "Admin panel"). Switch on only once R2 is
+  // enabled and the bucket exists, otherwise the deploy fails:
+  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "studioludwig-media" }]
 }

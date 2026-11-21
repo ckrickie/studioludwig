@@ -3,6 +3,9 @@
  * - www.studioludwig.de  -> studioludwig.de (301)
  * - POST /api/contact     -> sends the contact form to my inbox (see sendContact)
  * - preview hosts (*.workers.dev) get a noindex header so search engines skip them
+ * - /admin, /api/admin/*  -> admin panel for the screen video (see src/admin.js), real domain only
+ * - /api/screen-video     -> which video the screen wall shows (public, read only)
+ * - /media/screen/*       -> the uploaded video itself, from R2
  * Everything else is served straight from the static files.
  *
  * Contact form setup (Cloudflare dashboard -> Worker "studioludwig" -> Settings -> Variables and Secrets):
@@ -11,6 +14,10 @@
  *   CONTACT_FROM    (text)    optional sender, e.g. "Studio Ludwig <form@studioludwig.de>" once the domain is verified at Resend;
  *                             without it Resend's test sender is used, which can only deliver to the Resend account's own address.
  */
+import { adminApi, screenVideo, media, ADMIN_PAGE_HEADERS } from './admin.js';
+
+const SITE = 'https://studioludwig.de';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -19,6 +26,18 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/api/contact') return sendContact(request, env);
+    if (url.pathname === '/api/screen-video') return screenVideo(request, env);
+    if (url.pathname.startsWith('/api/admin/')) return adminApi(request, env, url);
+    if (url.pathname.startsWith('/media/')) return media(request, env, url);
+
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+      // The panel exists only on the real domain: preview hosts and look-alike hosts get a plain 404.
+      if (url.origin !== SITE) return new Response('Not found', { status: 404 });
+      const res = await env.ASSETS.fetch(request);
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(ADMIN_PAGE_HEADERS)) out.headers.set(k, v);
+      return out;
+    }
 
     const res = await env.ASSETS.fetch(request);
     if (!url.hostname.endsWith('.workers.dev')) return res;
