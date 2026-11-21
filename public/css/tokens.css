@@ -20,6 +20,11 @@
   src: url(/fonts/unbounded.woff2) format("woff2");
 }
 
+/* Unbounded at fixed weights with its overlapping contours merged: the variable font draws
+   inner seams when only its outline is shown (-webkit-text-stroke). Used for outline text. */
+@font-face { font-family: "Unbounded Line"; font-weight: 700; font-display: swap; src: url(/fonts/unbounded-700-line.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded Line"; font-weight: 800; font-display: swap; src: url(/fonts/unbounded-800-line.woff2) format("woff2"); }
+
 :root {
   color-scheme: dark;
 
@@ -60,6 +65,7 @@
   /* Type */
   --display: "Unbounded", "Archivo", system-ui, sans-serif;
   --body: "Archivo", system-ui, sans-serif;
+  --display-line: "Unbounded Line", "Unbounded", system-ui, sans-serif;   /* for outline text only */
 
   /* Layout */
   --gutter: clamp(16px, 4vw, 48px);

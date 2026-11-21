@@ -48,6 +48,7 @@ Rules:
 - The title "Studio Ludwig" is one solid weight; no outline or per-word effects.
 - Body text is max. 64 characters per line.
 - Both fonts are self-hosted (SIL Open Font License); no font CDNs.
+- Outline text (text-stroke) uses **Unbounded Line**: fixed 700/800 instances with merged contours (`--display-line`). The variable Unbounded draws inner seams when only its outline shows.
 
 ## Space and shape
 
@@ -67,6 +68,7 @@ Rules:
 - **Call to action**: one primary button per screen (Moonlight fill), at most one outline button next to it.
 - **Intro**: the name is split around the cube, "Studio [cube] Ludwig" on one centred line wider than the text column; on phones the cube drops below the name.
 - **Side introduction** (the projects stage, after a concert's band-member introduction): a matte purple screen rises over the night scene and stays pinned; each scroll step introduces one side. Back to front: matte with halftone dots at the edges; the side's constellation blown up in halftone, cut into four panels that each show it from a slightly different angle (prism); three rows of huge outline caps streaming sideways with the scroll; the cube in the middle, swaying slowly; the side's name in huge caps rushing in from the right and its tag from the left, solid everywhere but outline-only where it crosses the cube. A rail of the six sides at the bottom, "Open …" bottom left. Caps are allowed here and only here: it is the one loud moment after the intro.
+- **The way in**: above the purple screen a halftone seam dissolves the night into the matte (dots shrinking upwards); the night scene tints purple while the screen rises; when it locks in place the screen flashes. On the first arrival "Side introduction" glitches in front of the cube (split Bloom/Moonlight slices, jitter), turns into an outline and sinks back into the rows.
 - **Unfold bar**: sticky, one row; on phones the side buttons scroll sideways.
 
 ## Motion

@@ -12,6 +12,11 @@
  *     cut into 4 panels that each show it from a slightly different angle (the "prism")
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
+ * The way in: above the screen a halftone seam dissolves the night into the purple, the
+ * night scene tints purple while the screen rises, and when it locks in place the screen
+ * flashes. The first time, "Side introduction" glitches in front of the cube and then
+ * glitches back into the outline rows behind it.
+ *
  * Layout and look: css/sides.css. Scroll length per side: --seg there.
  * Without JavaScript the section is just its heading; reduced motion keeps the text still.
  */
@@ -27,6 +32,8 @@ const PRISM = [                        // per panel: [turn deg, scale, shift x %
   [[-4, 1.12, 2, -3], [1, 1.0, -3, 2]],
   [[6, 0.92, -3, 1], [2, 1.06, 1, -2]],
 ];
+const SEAM_DOT = 11;                   // halftone seam: dot spacing in px
+const GLITCH_MS = 1700;                // how long the first-arrival glitch title plays
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
@@ -75,6 +82,42 @@ export function initSides({ section, articles, cube, open }) {
     });
   }
 
+  /* ---- the way in: halftone seam above the screen, flash and glitch layers ---- */
+  const seam = document.createElement('div');
+  seam.className = 'sx-seam';
+  seam.setAttribute('aria-hidden', 'true');
+  section.prepend(seam);
+  // one row of dots per mask layer, each row's dots a little bigger, until they close up
+  function buildSeam() {
+    const h = seam.offsetHeight || 260, rows = Math.ceil(h / SEAM_DOT), layers = [];
+    for (let i = 0; i < rows; i++) {
+      const k = i / (rows - 1), r = Math.min(SEAM_DOT * 0.75, 0.3 + Math.pow(k, 1.6) * SEAM_DOT * 0.78);
+      layers.push(`radial-gradient(circle, #000 ${r.toFixed(2)}px, transparent ${(r + 0.7).toFixed(2)}px) ${(i % 2) * SEAM_DOT / 2}px ${i * SEAM_DOT}px / ${SEAM_DOT}px ${SEAM_DOT}px repeat-x`);
+    }
+    seam.style.webkitMaskImage = seam.style.maskImage = 'none';
+    const m = layers.join(',');
+    seam.style.setProperty('-webkit-mask', m);
+    seam.style.setProperty('mask', m);
+  }
+  const flash = document.createElement('div');
+  flash.id = 'sx-flash';
+  const glitch = document.createElement('div');
+  glitch.id = 'sx-glitch';
+  glitch.setAttribute('aria-hidden', 'true');
+  glitch.innerHTML = '<p data-t="Side">Side</p><p data-t="introduction">introduction</p>';
+  document.body.append(flash, glitch);
+  let glitched = false, prevTop = Infinity;
+  function arrive() {
+    if (reducedMotion) return;
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    if (glitched) return;
+    glitched = true;
+    glitch.classList.add('go');
+    front.classList.add('hold');                 // the side names wait until the title is gone
+    setTimeout(() => screen.classList.add('absorb'), GLITCH_MS * 0.72);   // rows light up as the title sinks into them
+    setTimeout(() => { glitch.classList.remove('go'); front.classList.remove('hold'); screen.classList.remove('absorb'); }, GLITCH_MS);
+  }
+
   /* ---- the name in front of the cube: a fixed layer above the cube (z-index), moved with the screen ---- */
   const front = document.createElement('div');
   front.id = 'sx-front';
@@ -90,6 +133,7 @@ export function initSides({ section, articles, cube, open }) {
     front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
     front.style.setProperty('--cr', `${r.width * 0.54}px`);
     fillRows();
+    buildSeam();
   }
 
   /* ---- what is on screen for step k (0 = opener, 1..n = sides) ---- */
@@ -140,8 +184,8 @@ export function initSides({ section, articles, cube, open }) {
 
     // the name: rushes in from the sides, drifts a little, rushes out (not after the last side)
     let x;
-    if (k === 0 && r.top > 0) x = 1 - easeOut(clamp(1 - r.top / (innerHeight * 0.7), 0, 1));   // while the screen rises
-    else if (u < 0.2 && k > 0) x = 1 - easeOut(u / 0.2);
+    if (r.top > 0) x = 1;                                   // nothing in front while the screen rises
+    else if (u < 0.2) x = 1 - easeOut(u / 0.2);
     else if (u < 0.8 || k === n) x = -0.05 * clamp((u - 0.2) / 0.6, 0, 1);
     else x = -0.05 - 1.1 * easeIn((u - 0.8) / 0.2);
     if (reducedMotion) x = 0;
@@ -151,6 +195,11 @@ export function initSides({ section, articles, cube, open }) {
     const sTop = screen.getBoundingClientRect().top;
     put('top', Math.round(sTop), v => (front.style.transform = `translate3d(0, ${v}px, 0)`));
     put('vis', Math.abs(sTop) < innerHeight ? '1' : '0', v => front.classList.toggle('on', v === '1'));
+    // reaching the threshold from above: flash (and the first time, the glitch title)
+    if (prevTop > 0.5 && sTop <= 0.5) arrive();
+    prevTop = sTop;
+    // the night scene tints purple while the screen rises over it
+    put('tint', clamp(1 - sTop / innerHeight, 0, 1).toFixed(2), v => document.documentElement.style.setProperty('--sx-rise', v));
     put('cover', sTop <= 0 && sTop + screen.offsetHeight >= innerHeight ? '1' : '0', v => document.body.classList.toggle('sx-covered', v === '1'));
 
     // the cube sways slowly during a step

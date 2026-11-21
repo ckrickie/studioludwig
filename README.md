@@ -17,7 +17,7 @@ public/                     everything the browser loads
   assets/fox.svg            the fox mask: header icon and favicon only
   assets/moon-texture.webp  seamless moon surface; slides sideways behind a round window so the moon turns
   assets/haze.svg, sea.svg  night scene layers: stars, comet and mist; animated sea
-  fonts/                    Unbounded (headings) and Archivo (text), self-hosted, SIL Open Font License
+  fonts/                    Unbounded (headings), Unbounded Line (merged-contour 700/800 for outline text) and Archivo (text), self-hosted, SIL Open Font License
   css/tokens.css            ALL colours, fonts and sizes. Change the look here.
   css/base.css              layout and typography
   css/cube.css              cube, unfold panel, loader, waves
