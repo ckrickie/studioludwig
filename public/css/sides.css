@@ -67,7 +67,8 @@
 
 /* ---------- Head (screen-reader heading + how-to), the cube's spot, open button, rail ---------- */
 /* the how-to sits on the wall like an on-screen display: a small dark label, not text on the screens */
-.sx-on .sx-head { position: absolute; top: 16px; left: 16px; right: auto; z-index: 2; margin: 0; padding: 0; max-width: min(420px, calc(100% - 32px)); }
+.sx-on .sx-head { position: absolute; top: 16px; left: 16px; right: auto; z-index: 2; margin: 0; padding: 0; max-width: min(420px, calc(100% - 32px)); transition: opacity 0.4s; }
+.hint-off .sx-head { opacity: 0; pointer-events: none; }
 .sx-on .sx-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sx-on .sx-head .hint { margin: 0; padding: 8px 12px; border-radius: 8px; background: rgb(var(--abyss-rgb) / 0.78); box-shadow: 0 0 0 1px rgb(var(--moonlit-rgb) / 0.1);
   font-size: 0.85rem; line-height: 1.45; color: rgb(var(--moonlit-rgb) / 0.85); text-shadow: none; }
@@ -95,7 +96,7 @@
 .sx-l1 { right: var(--gutter); top: max(16.67%, 132px); font-weight: 800; font-size: clamp(2.6rem, 8.4vw, 10.5rem); text-transform: uppercase; white-space: nowrap;
   transform: translate3d(calc(var(--x1, 0) * 1vw), -50%, 0); }
 /* the result line hangs above the open button (bottom-anchored, moves with the browser bar like the button) */
-.sx-l2 { left: var(--gutter); bottom: calc(144px + var(--bar)); max-width: 82vw; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 4rem);
+.sx-l2 { text-wrap: balance; left: var(--gutter); bottom: calc(144px + var(--bar)); max-width: 82vw; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 4rem);
   transform: translate3d(calc(var(--x2, 0) * 1vw), 0, 0); }
 .sx-solid p { color: var(--moonlit); }
 .sx-outline p { color: transparent; -webkit-text-stroke: 1.5px var(--moonlit); }
@@ -162,7 +163,9 @@ html.sx-snapping { scroll-snap-type: y proximity; }
 /* ---------- The bottom of the page: contact and legal links on the same purple ---------- */
 .finale { background: var(--matte); padding: clamp(48px, 9vh, 104px) 0 clamp(48px, 8vh, 96px); position: relative; }
 .js .finale .project { display: block; }
-.finale .project > h2 { font-size: clamp(2.4rem, 6vw, 5rem); text-transform: uppercase; letter-spacing: -0.03em; }
+/* big caps: no halo behind them, and pulled left by the L's side bearing so the edge lines up with the text by eye */
+.finale .project > h2 { max-width: 18ch; margin-left: -0.05em; font-size: clamp(2rem, 4.6vw, 4rem); text-transform: uppercase; letter-spacing: -0.03em; text-shadow: none; }
+.finale .note { color: rgb(var(--moonlit-rgb) / 0.8); }   /* the default muted grey is too faint on the purple */
 .finale .project > p { color: rgb(var(--moonlit-rgb) / 0.85); text-shadow: none; }
 .finale .contact-form input, .finale .contact-form textarea { background: rgb(var(--abyss-rgb) / 0.35); border-color: rgb(var(--moonlit-rgb) / 0.25); }
 .site-footer.on-matte { background: var(--matte); border-top: 1px solid rgb(var(--moonlit-rgb) / 0.18); margin-top: 0; }

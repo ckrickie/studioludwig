@@ -196,11 +196,11 @@
 
   <!-- ===================== Unfold panel =====================
        One <article class="project"> per side of the cube (max. 6).
-       data-title is printed on the cube, data-intro (what came out of it) shows under the name in the side introduction, data-tag is the short subtitle; the order here is the order on the cube. -->
+       data-title is printed on the cube, data-cta labels its open button, data-intro (what came out of it) shows under the name in the side introduction, data-tag is the short subtitle; the order here is the order on the cube. -->
   <div id="unfold">
     <div class="wrap">
 
-      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-intro="No edge over random rules after transaction costs" data-tag="Trading research engine in Rust">
+      <article class="project" id="backtest-lab" data-cta="Read the full project" data-icon="chart" data-title="Backtest Lab" data-intro="No edge over random rules after transaction costs" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
         <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
         <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
@@ -224,7 +224,7 @@
           <div class="stat"><b>22</b><span>Regression tests added for those fixes</span></div>
           <div class="stat a"><b>−0.16</b><span>Best walk-forward Sharpe versus buy-and-hold (worst −0.20)</span></div>
         </div>
-        <h3>What it does</h3>
+        <h3>Thousands of rules, one locked holdout</h3>
         <ul>
           <li>Timing strategies on single assets, stock picking across a portfolio, pairs trading, and intraday setups such as opening-range breakouts and VWAP rules.</li>
           <li>Mass search over thousands of parameter sets, next to random baselines that show what luck alone produces.</li>
@@ -233,12 +233,12 @@
         </ul>
         <h3>What went wrong, and how it was fixed</h3>
         <p>An independent audit found three accounting bugs that made results look better than they were: phantom rebalancing, exposure caps that did not hold, and fills that used prices from the future. I rebuilt the execution core as one shared kernel; 22 regression tests pin the fixes down, and the results were cross-checked against a second, independent implementation.</p>
-        <h3>What I tested</h3>
+        <h3>Five ideas, no edge after costs</h3>
         <p>Price gaps between share classes of the same company, holding index funds only overnight, the drift before Federal Reserve meetings, trend following across 25 markets, and exits based on risk multiples. None kept a profitable edge out of sample once realistic costs were in.</p>
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-intro="Slightly more accurate than market odds; not profitable to bet" data-tag="2,465 German races vs. the market">
+      <article class="project" id="racing-model" data-cta="Read the full project" data-icon="horse" data-title="Racing model" data-intro="Slightly more accurate than market odds; not profitable to bet" data-tag="2,465 German races vs. the market">
         <h2>Racing model</h2>
         <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
         <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
@@ -287,7 +287,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density measured via microwave resonance" data-tag="Electron density in coating plasmas">
+      <article class="project" id="plasma-probe" data-cta="Read the full project" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density measured via microwave resonance" data-tag="Electron density in coating plasmas">
         <h2>Plasma probe</h2>
         <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
         <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
@@ -314,8 +314,8 @@
         <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
-      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Research, production, startups">
-        <h2>Experience</h2>
+      <article class="project" id="experience" data-cta="See the timeline" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Research, production, startups">
+        <h2>Four jobs and a degree since 2023</h2>
         <ol class="timeline">
           <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
           <li><time>Oct 2025 – now</time><span><strong>B.Sc. Industrial Engineering and Management</strong>, RWTH Aachen</span></li>
@@ -325,8 +325,8 @@
         </ol>
       </article>
 
-      <article class="project" id="skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, walk-forward evaluation, Python" data-tag="Languages and tools">
-        <h2>Skills</h2>
+      <article class="project" id="skills" data-cta="See all skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, walk-forward evaluation, Python" data-tag="Languages and tools">
+        <h2>Four languages, Python, out-of-sample testing</h2>
         <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
         <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
         <p><strong>Methods:</strong> out-of-sample testing, walk-forward evaluation, market and competitor analysis.</p>
@@ -338,8 +338,8 @@
        The cube's last side. It is always shown here instead of unfolding. -->
   <section class="finale" id="contact-end">
     <div class="wrap">
-      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-intro="Open to internships, research positions and project work" data-tag="Internships, research, projects">
-        <h2>Get in touch</h2>
+      <article class="project" id="contact" data-cta="Write a message" data-icon="mail" data-title="Contact" data-intro="Open to internships, research positions and project work" data-tag="Internships, research, projects">
+        <h2>Looking for an intern or a research assistant?</h2>
         <p>Internships, research positions, project work. Write here, or email <a href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a>.</p>
         <!-- Sent by src/worker.js (/api/contact). Works without JavaScript too. -->
         <form id="contact-form" class="contact-form" action="/api/contact" method="post">

@@ -190,7 +190,8 @@ export function initSides({ section, articles, cube, open }) {
     const art = a ? halftoneFigure(a.dataset.icon) : '';
     figs.forEach(f => (f.innerHTML = art));
     openBtn.hidden = !a;
-    if (a) openBtn.textContent = `Open ${a.dataset.title}`;
+    if (a) openBtn.textContent = a.dataset.cta || `Open ${a.dataset.title}`;   // says what happens; the name is already huge above it
+    screen.classList.toggle('hint-off', k > 1);   // the how-to label is only needed at the start
     rail.forEach((b, i) => b.setAttribute('aria-current', String(i === side)));
     aim();
   }

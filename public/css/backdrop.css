@@ -28,7 +28,7 @@
 
 /* Twinkling stars (positions set by js/backdrop.js; each one jumps to a new place after it fades) */
 .bd-stars { position: absolute; inset: 0; }
-.tw { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #FFF; opacity: 0;
+.tw { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: var(--moonlit); opacity: 0;
   box-shadow: 0 0 6px 1px rgba(205, 215, 255, 0.85); animation: twinkle var(--d, 5s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
 .tw.big { width: 3px; height: 3px; }
 .tw.big::before, .tw.big::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgba(230, 236, 255, 0.85); transform: translate(-50%, -50%); }
