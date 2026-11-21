@@ -57,6 +57,8 @@ export function mount(root, { api, upload, state: first, signOut }) {
   const pixelVal = h('output.r-t', { for: 'r-pixel' });
   const glitch = h('input.r-zoom#r-glitch', { type: 'range', min: '0', max: '1', step: '0.01' });
   const glitchVal = h('output.r-t', { for: 'r-glitch' });
+  const clear = h('input.r-zoom#r-clear', { type: 'range', min: '0', max: '0.95', step: '0.01' });
+  const clearVal = h('output.r-t', { for: 'r-clear' });
 
   const go = h('button.r-go', { type: 'button', text: 'Put it live' });
   const bar = h('progress.r-bar', { max: '100', value: '0', hidden: true });
@@ -86,7 +88,8 @@ export function mount(root, { api, upload, state: first, signOut }) {
     ]),
     h('div.r-row', {}, [
       h('label.r-zoomwrap', { for: 'r-pixel' }, [h('span', { text: 'Pixels' }), pixel, pixelVal]),
-      h('label.r-zoomwrap', { for: 'r-glitch' }, [h('span', { text: 'Glitches' }), glitch, glitchVal])
+      h('label.r-zoomwrap', { for: 'r-glitch' }, [h('span', { text: 'Glitches' }), glitch, glitchVal]),
+      h('label.r-zoomwrap', { for: 'r-clear' }, [h('span', { text: 'Transparency' }), clear, clearVal])
     ]),
     h('div.r-row.r-actions', {}, [go, dirty, bar]),
     goMsg
@@ -122,7 +125,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   const sameCut = (a, b) => a.mode === b.mode && Math.abs(a.start - b.start) < 0.01 &&
     ((a.end == null && b.end == null) || (a.end != null && b.end != null && Math.abs(a.end - b.end) < 0.01));
   const sameLook = (a, b) => Math.abs(a.scale - b.scale) < 0.001 && Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01 &&
-    a.pixel === b.pixel && Math.abs(a.glitch - b.glitch) < 0.001;
+    a.pixel === b.pixel && Math.abs(a.glitch - b.glitch) < 0.001 && Math.abs(a.opacity - b.opacity) < 0.001;
 
   /* the preview runs through the same screen filter as the site */
   const fx = createScreenFx({ video, panes: [...stage.querySelectorAll('.r-pane')], host: stage, canvasClass: 'r-vc' });
@@ -141,6 +144,9 @@ export function mount(root, { api, upload, state: first, signOut }) {
     pixelVal.textContent = edit.pixel === 1 ? 'sharp' : edit.pixel + ' px';
     glitch.value = String(edit.glitch);
     glitchVal.textContent = Math.round(edit.glitch * 100) + '%';
+    clear.value = String(1 - edit.opacity);
+    clearVal.textContent = Math.round((1 - edit.opacity) * 100) + '%';
+    stage.style.setProperty('--vc-op', String(edit.opacity));   // preview at the same strength as the site
   }
 
   function drawTimeline() {
@@ -256,6 +262,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   resetPos.addEventListener('click', () => { edit.scale = 1; edit.x = 0; edit.y = 0; applyTransform(); drawTimeline(); });
   pixel.addEventListener('input', () => { edit.pixel = clamp(Math.round(Number(pixel.value)), 1, 24); applyTransform(); drawTimeline(); });
   glitch.addEventListener('input', () => { edit.glitch = clamp(Number(glitch.value), 0, 1); applyTransform(); drawTimeline(); });
+  clear.addEventListener('input', () => { edit.opacity = clamp(Math.round((1 - Number(clear.value)) * 100) / 100, 0.05, 1); applyTransform(); drawTimeline(); });
 
   let pan = null;
   stage.addEventListener('pointerdown', e => {

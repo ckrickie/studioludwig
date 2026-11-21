@@ -40,11 +40,11 @@
 /* Optional screen video (admin panel, or data-screen-video): the <video> only decodes, invisibly;
    js/screenfx.js draws it into a small canvas inside every screen, under the screen's scanlines and
    vignette (::after), blown up pixelated. Dark parts turn see-through, light parts glow.
-   Strength: the opacity of .sx-vc while live. */
+   Strength: --vc-op on #wall (admin panel, Transparency), 0.5 if unset. */
 .sx-video { position: absolute; left: 0; bottom: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; }
 .sx-vc { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated;
   opacity: 0; transition: opacity 0.6s; pointer-events: none; }
-#wall.live .sx-vc { opacity: 0.5; }
+#wall.live .sx-vc { opacity: var(--vc-op, 0.5); }   /* set from the admin panel's Transparency */
 /* the text rows show once all four screens have switched */
 .sx-marquee { opacity: 0; transition: opacity 0.35s; }
 #wall.live .sx-marquee { opacity: 1; }

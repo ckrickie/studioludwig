@@ -279,7 +279,7 @@ async function storeUpload(request, env, kind) {
 
 /* ---------- state ---------- */
 
-const DEFAULT_EDIT = { start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35 };
+const DEFAULT_EDIT = { start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35, opacity: 0.5 };
 
 async function loadConfig(env) {
   const config = await getJson(env, CONFIG_KEY, {});
@@ -300,9 +300,10 @@ function cleanEdit(e) {
     x: num(e.x, -100, 100),
     y: num(e.y, -100, 100),
     pixel: num(e.pixel, 1, 24),
-    glitch: num(e.glitch, 0, 1)
+    glitch: num(e.glitch, 0, 1),
+    opacity: num(e.opacity, 0.05, 1)
   };
-  if ([out.start, out.scale, out.x, out.y, out.pixel, out.glitch].some(Number.isNaN) || Number.isNaN(out.end) || !out.mode) return null;
+  if ([out.start, out.scale, out.x, out.y, out.pixel, out.glitch, out.opacity].some(Number.isNaN) || Number.isNaN(out.end) || !out.mode) return null;
   if (out.end !== null && out.end <= out.start + 0.2) return null;
   return out;
 }
@@ -316,7 +317,7 @@ function publicState(config, admin = false) {
     src: mediaSrc(live),
     credit: config.credit || '',
     invert: config.invert === true,
-    scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch
+    scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, opacity: edit.opacity
   };
   if (admin) {
     const info = v => (v ? { src: mediaSrc(v), type: v.type, size: v.size, uploaded: v.uploaded } : null);

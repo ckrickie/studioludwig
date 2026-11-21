@@ -328,6 +328,7 @@ export function initSides({ section, articles, cube, open }) {
     wall.append(video);
     fx = createScreenFx({ video, panes: screens, host: wall, reduced: reducedMotion });
     fx.set(wanted);
+    wall.style.setProperty('--vc-op', String(wanted.opacity ?? 0.5));   // strength set in the admin panel
     if (wall.classList.contains('live')) { video.play().catch(() => {}); fx.start(); }
   };
   const fallback = () => {
@@ -342,7 +343,7 @@ export function initSides({ section, articles, cube, open }) {
       if (!ok) return fallback();
       const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
       wanted = { src: cfg.src, invert: cfg.invert === true, scale: num(cfg.scale, 0.3, 4, 1), x: num(cfg.x, -100, 100, 0), y: num(cfg.y, -100, 100, 0),
-        pixel: num(cfg.pixel, 1, 24, 6), glitch: num(cfg.glitch, 0, 1, 0.35) };
+        pixel: num(cfg.pixel, 1, 24, 6), glitch: num(cfg.glitch, 0, 1, 0.35), opacity: num(cfg.opacity, 0.05, 1, 0.5) };
       setCredit(cfg.credit);
     })
     .catch(fallback)
