@@ -37,18 +37,21 @@
 .sx-pane:not(.on)::before, .sx-pane:not(.on) > div { transition: opacity 0.15s; }
 /* switched quietly (after a jump, a reload mid-page or a very fast scroll): no flicker */
 .sx-pane.on.quiet::before, .sx-pane.on.quiet > div { animation: none; opacity: 1; }
-/* Optional screen video (data-screen-video): dark parts vanish (screen blend), light parts glow faintly.
-   Position and strength: change left / height / opacity here. */
-.sx-video { position: absolute; left: 2%; bottom: 0; height: 92%; width: auto; max-width: 60%; object-fit: contain;
-  mix-blend-mode: screen; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
-#wall.live .sx-video { opacity: 0.28; }
-.sx-video.inv { filter: invert(1); }   /* dark silhouettes on light: flipped so they glow like light ones */
-@media (max-width: 720px) { .sx-video { height: 52%; max-width: 70%; left: -6%; } }
+/* Optional screen video (admin panel, or data-screen-video): the <video> only decodes, invisibly;
+   js/screenfx.js draws it into a small canvas inside every screen, under the screen's scanlines and
+   vignette (::after), blown up pixelated. Dark parts turn see-through, light parts glow.
+   Strength: the opacity of .sx-vc while live. */
+.sx-video { position: absolute; left: 0; bottom: 0; width: 4px; height: 4px; opacity: 0.01; pointer-events: none; }
+.sx-vc { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated;
+  opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+#wall.live .sx-vc { opacity: 0.5; }
 /* the text rows show once all four screens have switched */
 .sx-marquee { opacity: 0; transition: opacity 0.35s; }
 #wall.live .sx-marquee { opacity: 1; }
 /* the whole wall flickers ever so slightly, like old tubes */
 .sx-prism { animation: sx-crt 6s steps(1, end) infinite; }
+/* slow device (js/perf.js): no tube flicker */
+.perf-min .sx-prism { animation: none; }
 @keyframes sx-crt { 0%, 100% { opacity: 1; } 31% { opacity: 0.965; } 32% { opacity: 1; } 67% { opacity: 0.98; } 68% { opacity: 1; } 84% { opacity: 0.97; } 85% { opacity: 1; } }
 
 

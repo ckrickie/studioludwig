@@ -65,3 +65,7 @@
   .bd-post { background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(3, 2, 10, 0.75) 100%); mix-blend-mode: normal; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-moon-surface, .tw { animation: none; } .tw { opacity: 0.6; } }
+
+/* Slow device (js/perf.js, html.perf-min): the sea and the stars hold still. */
+.perf-min .wv, .perf-min .sh, .perf-min .bd-moon-surface, .perf-min .tw { animation: none; }
+.perf-min .tw { opacity: 0.6; }

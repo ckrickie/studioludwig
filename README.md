@@ -13,7 +13,9 @@ public/                     everything the browser loads
   impressum.html            legal notice
   datenschutz.html          privacy policy
   404.html                  not-found page
-  admin/                    admin panel (studioludwig.de/admin): swap the screen video, its credit and look
+  admin/                    admin gate (studioludwig.de/admin): sign-in only; gate.js draws the dark backdrop and the mark
+  admin/_p/                 the panel itself (editor, baking): the server hands these out only to a signed-in session
+  admin/_p/vendor/          mp4-muxer and webm-muxer by Vanilagy (MIT, licence files next to them), unchanged
   media/                    fallback place for a screen video if the admin panel is not used
   _headers, _redirects      Cloudflare headers and old-URL redirects
   assets/fox.svg            the fox mask: header icon and favicon only
@@ -39,6 +41,8 @@ public/                     everything the browser loads
   js/sides.js               the screens behind the page and the side introduction: pinned, one side per scroll step (texts, speeds at the top)
   js/wipe.js                text uncovered line by line by a sliding block (elements with data-wipe)
   js/glow.js                soft light under the mouse
+  js/screenfx.js            shows the screen video through the wall's screens: mosaic, seams, glitches (also used by the editor)
+  js/perf.js                measures the device and connection while loading; switches effects off where it lags
   js/bake.js                draws vector pictures once into images (halftone figures, the cube's sky) during loading
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
@@ -59,6 +63,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | show a video on the screens | studioludwig.de/admin: upload, credit, flip for dark silhouettes (setup below). Without the panel: file in `public/media/` + `data-screen-video` on `#projects` |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
+| force or test the effect level | add `?perf=full`, `?perf=lite` or `?perf=min` to the address (`?perf=auto` to measure again); see js/perf.js |
 | turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and `js/boot.js` in `index.html` |
 | turn off the cube | remove the cube/unfold lines in `js/main.js` and `css/cube.css`; the articles then show as normal sections |
 | change what search engines / AI assistants read | `<head>` of `index.html` (title, description, JSON-LD profile) and `public/llms.txt` |
@@ -67,7 +72,13 @@ Everything also works without JavaScript: the articles are then shown one after 
 
 ## Admin panel
 
-studioludwig.de/admin changes the video on the screen wall without touching code. One-time setup in the Cloudflare dashboard:
+studioludwig.de/admin changes the video on the screen wall without touching code: load a source, cut it (start, end),
+choose Loop or Back and forth, set size, position (drag the figure), pixel size and glitches, then "Put it live".
+A cut is baked in your browser into a new clip (forward, and for Back and forth the same frames reversed, max. 30 s),
+so visitors only ever play a plain loop; the source stays stored for re-cutting. Size, position, pixels and glitches
+are applied live on the site and need no baking. Baking needs a current Chrome, Edge or Safari.
+
+One-time setup in the Cloudflare dashboard (done):
 
 1. **R2** (left menu: R2 Object Storage) → enable it (free tier: 10 GB). Done: bucket `studioludwig-media`, EU jurisdiction,
    private (no public r2.dev link), bound as `MEDIA` in `wrangler.jsonc`.
@@ -76,6 +87,8 @@ studioludwig.de/admin changes the video on the screen wall without touching code
 
 Until both exist, /admin says it is not set up and the site shows no video. What protects it:
 
+- /admin itself is only the gate. The panel's code (/admin/_p/) is served only to a signed-in session; to anyone else
+  it does not exist (404), also under encoded or differently cased paths.
 - No secret ever reaches the browser; the page is static HTML with no inline script, under a strict Content-Security-Policy
   (only files from this domain run, nothing can frame it, no form can post elsewhere). Search engines are told to skip it.
 - Panel and API answer only on studioludwig.de (preview hosts get 404) and never allow other sites to call them (no CORS).
@@ -86,6 +99,8 @@ Until both exist, /admin says it is not set up and the site shows no video. What
 - Every change needs the session plus this site's exact Origin plus a custom header that cross-site forms and images cannot send.
 - Uploads: only MP4/WebM, checked by their first bytes, not the file name; exact declared size, max 95 MB; stored under a random
   name the server picks. Videos are served with `nosniff` and a sandboxing CSP, so even a disguised file cannot run as a page.
+- Edit values (start, end, mode, size, position, pixels, glitches) are accepted only as numbers in fixed ranges and a mode
+  from a fixed list; anything else is refused.
 - The credit is stored as plain text (control, zero-width, direction-override characters and `<` `>` removed) and the site
   only inserts it as text.
 

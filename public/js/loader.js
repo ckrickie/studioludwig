@@ -10,12 +10,15 @@
  * When everything is in, the current spin finishes and the cube glides to its place.
  * It plays once per browser session (same rule as the <head> script).
  *
+ * At the end it measures frame times for a moment (js/perf.js) and picks how many effects run.
+ *
  * runLoader(cube, extra) returns a Promise that resolves when the page is ready to use.
  * extra: more tasks in the same form ({label, kb, done}), e.g. the pictures js/sides.js bakes,
  * so they are drawn while the loading screen shows and not later while you scroll.
  * To remove the loader: delete its call in main.js and the #loader block + <head> script in index.html.
  */
 import { wave, reducedMotion } from './fx.js';
+import { measureFrames, decide } from './perf.js';
 
 const MIN_MS = 700;      // shortest it shows, so a cached visit is a clean spin, not a blink
 const MAX_MS = 9000;     // give up waiting (slow network): show the page anyway
@@ -58,7 +61,7 @@ export function runLoader(cube, extra = []) {
 
   return new Promise(resolve => {
     const t0 = performance.now();
-    let shown = 0, finishing = false, ended = false;
+    let shown = 0, finishing = false, ended = false, measuring = false;
 
     const spinLoop = () => {
       if (reducedMotion) return;
@@ -79,11 +82,20 @@ export function runLoader(cube, extra = []) {
       pct.textContent = Math.round(shown * 100) + ' %';
       bar.style.transform = `scaleX(${shown.toFixed(3)})`;
       const next = [...pending][0];
-      what.textContent = shown < 1 ? (next ? next.label : 'Page') : 'Ready';
+      if (shown < 1) what.textContent = next ? next.label : 'Page';
       cube.setGlow(0.05 + shown * 0.8);
       if (shown < 1) return requestAnimationFrame(tick);
-      finishing = true;
-      if (reducedMotion) finish();
+      if (measuring) return;
+      // Benchmark: everything is in, so frame times now show what this device can do while the cube
+      // still spins (earlier, the baking blocks the page and would make every device look slow).
+      measuring = true;
+      what.textContent = 'Calibrating';
+      measureFrames(reducedMotion ? 300 : 600).then(frames => {
+        decide(frames);
+        what.textContent = 'Ready';
+        finishing = true;
+        if (reducedMotion) finish();
+      });
     };
     requestAnimationFrame(tick);
 

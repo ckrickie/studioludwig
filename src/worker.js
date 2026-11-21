@@ -14,7 +14,7 @@
  *   CONTACT_FROM    (text)    optional sender, e.g. "Studio Ludwig <form@studioludwig.de>" once the domain is verified at Resend;
  *                             without it Resend's test sender is used, which can only deliver to the Resend account's own address.
  */
-import { adminApi, screenVideo, media, ADMIN_PAGE_HEADERS } from './admin.js';
+import { adminApi, screenVideo, media, panelAllowed, ADMIN_PAGE_HEADERS } from './admin.js';
 
 const SITE = 'https://studioludwig.de';
 
@@ -30,9 +30,16 @@ export default {
     if (url.pathname.startsWith('/api/admin/')) return adminApi(request, env, url);
     if (url.pathname.startsWith('/media/')) return media(request, env, url);
 
-    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
+    // Decide on the decoded path: an encoded spelling (/%61dmin/%5Fp/…) must not slip past the admin rules.
+    let path;
+    try { path = decodeURIComponent(url.pathname).replace(/\/{2,}/g, '/').toLowerCase(); } catch { return new Response('Bad request', { status: 400 }); }
+    if (path !== url.pathname.toLowerCase() && path.startsWith('/admin')) return new Response('Not found', { status: 404 });
+
+    if (path === '/admin' || path.startsWith('/admin/')) {
       // The panel exists only on the real domain: preview hosts and look-alike hosts get a plain 404.
       if (url.origin !== SITE) return new Response('Not found', { status: 404 });
+      // the panel itself (/admin/_p/) only exists for a signed-in session; the gate is all anyone else gets
+      if (path.startsWith('/admin/_p') && !(await panelAllowed(request, env, url))) return new Response('Not found', { status: 404 });
       const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res);
       for (const [k, v] of Object.entries(ADMIN_PAGE_HEADERS)) out.headers.set(k, v);

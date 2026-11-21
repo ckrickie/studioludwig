@@ -31,6 +31,8 @@
 import { halftoneFigure, halftoneSvg, deepSkySvg } from './icons.js';
 import { bake, colour, whenIdle } from './bake.js';
 import { reducedMotion, isJumping, view } from './fx.js';
+import { createScreenFx } from './screenfx.js';
+import { videoAllowed, onPerfChange } from './perf.js';
 import { playGlitch } from './glitch.js';
 
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
@@ -315,19 +317,22 @@ export function initSides({ section, articles, cube, open }) {
     creditEl.textContent = t ? ' · ' + t : '';
     creditEl.hidden = !t;
   };
+  let fx = null;
   const mount = () => {
-    if (!wanted || video || !near || reducedMotion) return;
+    if (!wanted || video || !near || reducedMotion || !videoAllowed()) return;   // lagging device or slow connection: no video (js/perf.js)
+    // the video itself stays invisible; js/screenfx.js shows it through the screens
     video = document.createElement('video');
     Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', src: wanted.src, className: 'sx-video' });
-    video.classList.toggle('inv', wanted.invert);
     video.setAttribute('aria-hidden', 'true');
-    video.addEventListener('error', () => { video.remove(); });   // a missing or broken file simply shows nothing
-    wall.querySelector('.sx-prism').after(video);
-    if (wall.classList.contains('live')) video.play().catch(() => {});
+    video.addEventListener('error', () => { if (fx) fx.destroy(); fx = null; video.remove(); });   // a missing or broken file simply shows nothing
+    wall.append(video);
+    fx = createScreenFx({ video, panes: screens, host: wall, reduced: reducedMotion });
+    fx.set(wanted);
+    if (wall.classList.contains('live')) { video.play().catch(() => {}); fx.start(); }
   };
   const fallback = () => {
     const src = (section.dataset.screenVideo || '').trim();
-    if (src) wanted = { src, invert: false };
+    if (src) wanted = { src, invert: false, scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35 };
     setCredit((section.dataset.screenVideoCredit || '').trim());
   };
   fetch('/api/screen-video', { credentials: 'omit' })
@@ -335,16 +340,25 @@ export function initSides({ section, articles, cube, open }) {
     .then(cfg => {
       const ok = cfg && typeof cfg.src === 'string' && /^\/media\/screen\/[a-f0-9]{32}\.(mp4|webm)$/.test(cfg.src);
       if (!ok) return fallback();
-      wanted = { src: cfg.src, invert: cfg.invert === true };
+      const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
+      wanted = { src: cfg.src, invert: cfg.invert === true, scale: num(cfg.scale, 0.3, 4, 1), x: num(cfg.x, -100, 100, 0), y: num(cfg.y, -100, 100, 0),
+        pixel: num(cfg.pixel, 1, 24, 6), glitch: num(cfg.glitch, 0, 1, 0.35) };
       setCredit(cfg.credit);
     })
     .catch(fallback)
     .then(mount);
   // load when the projects are about one screen away; play only while the screens are switched over
   new IntersectionObserver(([en], io) => { if (en.isIntersecting) { near = true; mount(); io.disconnect(); } }, { rootMargin: '100% 0px' }).observe(section);
+  onPerfChange(() => {
+    if (videoAllowed() || !video) return;
+    if (fx) { fx.destroy(); fx = null; }
+    video.pause(); video.removeAttribute('src'); video.load(); video.remove(); video = null;
+    wanted = null;                                   // stays off for this visit
+  });
   new MutationObserver(() => {
     if (!video) return;
-    wall.classList.contains('live') ? video.play().catch(() => {}) : video.pause();
+    if (wall.classList.contains('live')) { video.play().catch(() => {}); fx && fx.start(); }
+    else { video.pause(); fx && fx.stop(); }
   }).observe(wall, { attributes: true, attributeFilter: ['class'] });
 
   /* ---- baking (js/bake.js): the six halftone figures and the cube's far sky become images ----

@@ -6,9 +6,11 @@
  * Only for a real mouse; touch screens and reduced motion leave it out. Styles: #glow in base.css.
  */
 import { reducedMotion } from './fx.js';
+import { perfLevel, onPerfChange } from './perf.js';
 
 export function initPointerGlow() {
   if (reducedMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (perfLevel() < 2) return;                      // lagging device: no light (js/perf.js)
   const glow = document.createElement('div');
   glow.id = 'glow';
   glow.setAttribute('aria-hidden', 'true');
@@ -19,4 +21,5 @@ export function initPointerGlow() {
     if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; glow.style.transform = `translate3d(${x}px, ${y}px, 0)`; glow.classList.add('on'); }); }
   }, { passive: true });
   document.addEventListener('pointerleave', () => glow.classList.remove('on'));
+  onPerfChange(l => { if (l < 2) glow.remove(); });
 }

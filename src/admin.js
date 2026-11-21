@@ -213,7 +213,7 @@ function detectVideo(head) {
   return null;
 }
 
-async function storeUpload(request, env) {
+async function storeUpload(request, env, kind) {
   const declared = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (declared !== 'video/mp4' && declared !== 'video/webm') return fail(415, 'Only MP4 or WebM videos can be used.');
   const len = Number(request.headers.get('content-length'));
@@ -257,24 +257,71 @@ async function storeUpload(request, env) {
     return fail(400, 'The upload broke off. Please try again.');
   }
 
-  const config = await getJson(env, CONFIG_KEY, {});
-  const old = config.video && config.video.key;
-  config.video = { key, type, size: len, uploaded: new Date().toISOString() };
+  const config = await loadConfig(env);
+  const entry = { key, type, size: len, uploaded: new Date().toISOString() };
+  const gone = [];
+  if (kind === 'original') {
+    // a new original makes the old one and any clip baked from it obsolete; the edit starts fresh
+    if (config.original) gone.push(config.original.key);
+    if (config.clip) gone.push(config.clip.key);
+    config.original = entry;
+    delete config.clip;
+    config.edit = { ...DEFAULT_EDIT };
+  } else {
+    if (!config.original) { await env.MEDIA.delete(key).catch(() => {}); return fail(409, 'Upload a video first.'); }
+    if (config.clip) gone.push(config.clip.key);
+    config.clip = entry;
+  }
   await putJson(env, CONFIG_KEY, config);
-  if (old && old !== key) await env.MEDIA.delete(old).catch(() => {});
+  await Promise.all(gone.filter(k => k !== key).map(k => env.MEDIA.delete(k).catch(() => {})));
   return json(publicState(config, true));
 }
 
 /* ---------- state ---------- */
 
-function publicState(config, admin = false) {
-  const v = config.video;
+const DEFAULT_EDIT = { start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35 };
+
+async function loadConfig(env) {
+  const config = await getJson(env, CONFIG_KEY, {});
+  if (config.video && !config.original) { config.original = config.video; delete config.video; }   // first version stored it as "video"
+  config.edit = { ...DEFAULT_EDIT, ...(config.edit || {}) };
+  return config;
+}
+
+/* Edit values from the browser: numbers in fixed ranges, the mode from a fixed list. Anything else is refused. */
+function cleanEdit(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 1000) / 1000 : NaN);
   const out = {
-    src: v ? '/media/' + v.key : null,
-    credit: config.credit || '',
-    invert: config.invert === true
+    start: num(e.start, 0, 36000),
+    end: e.end === null ? null : num(e.end, 0, 36000),
+    mode: e.mode === 'loop' || e.mode === 'bounce' ? e.mode : null,
+    scale: num(e.scale, 0.3, 4),
+    x: num(e.x, -100, 100),
+    y: num(e.y, -100, 100),
+    pixel: num(e.pixel, 1, 24),
+    glitch: num(e.glitch, 0, 1)
   };
-  if (admin) Object.assign(out, { type: v ? v.type : null, size: v ? v.size : 0, uploaded: v ? v.uploaded : null });
+  if ([out.start, out.scale, out.x, out.y, out.pixel, out.glitch].some(Number.isNaN) || Number.isNaN(out.end) || !out.mode) return null;
+  if (out.end !== null && out.end <= out.start + 0.2) return null;
+  return out;
+}
+
+const mediaSrc = entry => (entry ? '/media/' + entry.key : null);
+
+function publicState(config, admin = false) {
+  const live = config.clip || config.original;
+  const edit = config.edit || DEFAULT_EDIT;
+  const out = {
+    src: mediaSrc(live),
+    credit: config.credit || '',
+    invert: config.invert === true,
+    scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch
+  };
+  if (admin) {
+    const info = v => (v ? { src: mediaSrc(v), type: v.type, size: v.size, uploaded: v.uploaded } : null);
+    Object.assign(out, { original: info(config.original), clip: info(config.clip), edit });
+  }
   return out;
 }
 
@@ -283,8 +330,7 @@ function publicState(config, admin = false) {
 export async function screenVideo(request, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, 'Method not allowed.');
   if (!env.MEDIA) return json({ src: null, credit: '', invert: false }, 200, { 'cache-control': 'public, max-age=60' });
-  const config = await getJson(env, CONFIG_KEY, {});
-  return json(publicState(config), 200, { 'cache-control': 'public, max-age=30' });
+  return json(publicState(await loadConfig(env)), 200, { 'cache-control': 'public, max-age=30' });
 }
 
 export async function media(request, env, url) {
@@ -359,33 +405,58 @@ export async function adminApi(request, env, url) {
   }
 
   if (route === 'state' && method === 'GET') {
-    return json(publicState(await getJson(env, CONFIG_KEY, {}), true));
+    return json(publicState(await loadConfig(env), true));
   }
 
   if (route === 'settings' && method === 'POST') {
     const body = await readJson(request);
     if (!body) return fail(400, 'Could not read the settings.');
-    const config = await getJson(env, CONFIG_KEY, {});
+    const config = await loadConfig(env);
     if ('credit' in body) config.credit = cleanText(body.credit, 160);
     if ('invert' in body) {
       if (typeof body.invert !== 'boolean') return fail(400, 'Could not read the settings.');
       config.invert = body.invert;
     }
+    if ('edit' in body) {
+      const edit = cleanEdit(body.edit);
+      if (!edit) return fail(400, 'Could not read the edit.');
+      config.edit = edit;
+    }
     await putJson(env, CONFIG_KEY, config);
     return json(publicState(config, true));
   }
 
-  if (route === 'video' && method === 'PUT') return storeUpload(request, env);
+  if (route === 'video' && method === 'PUT') return storeUpload(request, env, 'original');
+  if (route === 'clip' && method === 'PUT') return storeUpload(request, env, 'clip');
+
+  if (route === 'clip' && method === 'DELETE') {
+    const config = await loadConfig(env);
+    if (config.clip) await env.MEDIA.delete(config.clip.key).catch(() => {});
+    delete config.clip;
+    await putJson(env, CONFIG_KEY, config);
+    return json(publicState(config, true));
+  }
 
   if (route === 'video' && method === 'DELETE') {
-    const config = await getJson(env, CONFIG_KEY, {});
-    if (config.video) await env.MEDIA.delete(config.video.key).catch(() => {});
-    delete config.video;
+    const config = await loadConfig(env);
+    await Promise.all([config.original, config.clip].filter(Boolean).map(v => env.MEDIA.delete(v.key).catch(() => {})));
+    delete config.original; delete config.clip;
+    config.edit = { ...DEFAULT_EDIT };
     await putJson(env, CONFIG_KEY, config);
     return json(publicState(config, true));
   }
 
   return fail(404, 'Not found.');
+}
+
+/* The panel's own files (/admin/_p/*) are only handed out with a valid session: without one the
+   panel does not exist as far as the outside can tell (404, same as any missing file). */
+export async function panelAllowed(request, env, url) {
+  if (url.origin !== ORIGIN || !passwordOk(env) || !env.MEDIA) return false;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return false;
+  return session(request, env);
 }
 
 /* Headers for the admin page itself (served from /public/admin). */

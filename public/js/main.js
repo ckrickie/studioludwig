@@ -12,6 +12,7 @@
  *   reveal.js       text comes in as you scroll down
  *   wipe.js         some text is uncovered by a sliding block, line by line
  *   glow.js         the background lights up a little under the mouse
+ *   perf.js         measures the device during loading; fewer effects where it lags or the connection is slow
  */
 import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
@@ -21,7 +22,8 @@ import { initContactForm } from './contact.js';
 import { initBackdrop } from './backdrop.js';
 import { initReveal } from './reveal.js';
 import { initSides } from './sides.js';
-import { scrollToEl } from './fx.js';
+import { scrollToEl, isJumping } from './fx.js';
+import { startWatchdog } from './perf.js';
 import { initWipe } from './wipe.js';
 import { initPointerGlow } from './glow.js';
 
@@ -52,6 +54,7 @@ loaded.then(() => {
   if (sides && !booting) sides.bakeWhenIdle();   // no loading screen this visit: bake when the browser is idle
   backdrop && backdrop.settle();   // dim the scene over the first seconds
   startInstruments();
+  startWatchdog(isJumping);   // keeps lagging? switch effects off step by step (js/perf.js)
   const i = articles.findIndex(a => '#' + a.id === location.hash);
   if (i >= 0) unfold.open(i);
 });

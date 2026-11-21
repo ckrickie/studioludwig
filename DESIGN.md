@@ -90,12 +90,26 @@ Rules:
   - Expensive vector pictures (the halftone figures, the cube's far sky) are baked into images while the loading screen shows, or when the browser is idle.
   - Animation loops never read layout (getBoundingClientRect, offsetHeight, innerWidth/innerHeight, scrollY): positions are read on scroll and resize, everything else is computed from them (fx.js `view`).
   - Loops only run while their part of the page is on screen.
+  - The device decides how much runs (js/perf.js): at the end of the loading screen ("Calibrating") frame times are
+    measured while the cube spins, and the connection is read from what just downloaded. Three levels: full;
+    lite (no screen video, no mouse light; also on 2-core / 2 GB devices); min (also still sea, still stars,
+    no tube flicker). A slow connection (data saver, 2G/3G, under 1.5 Mbit/s) means no video on any level.
+    While browsing, a watchdog steps down a level after 6 s of mostly late frames, never back up in that visit.
+    `?perf=full|lite|min` forces a level for the session, `?perf=auto` lets it decide again.
+- Screen video (js/screenfx.js): never laid over the wall. Every screen draws its own part of the video into a
+  small canvas under its scanlines and vignette, at mosaic resolution (pixel size set in the admin panel), blown up
+  pixelated; brightness becomes opacity, so black is see-through. Each screen is slightly off from its neighbours
+  (a pixel or two, its own brightness and tint), so the picture breaks at the seams like a real video wall.
+  Glitches hit one screen at a time (tear, colour split, freeze, dropout to static, block shift, vertical roll),
+  rarely all at once; their rate is the "Glitches" setting. Phones draw it 20 times a second, others 30.
 
 ## Imagery
 
 - Drawn, not photographed: SVG and generated textures only.
 - Night palette only; the brightest pixel on screen should be the moon's rim or the cube.
 - No stock photos, no emoji, no third-party embeds on page load.
+- The admin gate (/admin) is the one place the night turns hostile: near-black, a weathered fox mark, a breathing
+  dot field, one field that shows nothing of what is typed. Wrong: it shakes and flares pink. Locked: it goes dead.
 
 ## Words
 
