@@ -34,6 +34,9 @@ public/                     everything the browser loads
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
   js/sides.js               the screens behind the page and the side introduction: pinned, one side per scroll step (texts, speeds at the top)
+  js/dancer.js              an original fox-masked shadow dancer, baked into a sprite strip during loading
+  js/wipe.js                text uncovered line by line by a sliding block (elements with data-wipe)
+  js/glow.js                soft light under the mouse
   js/bake.js                draws vector pictures once into images (halftone figures, the cube's sky) during loading
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down

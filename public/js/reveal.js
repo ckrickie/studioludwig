@@ -11,7 +11,6 @@
 import { reducedMotion } from './fx.js';
 
 const SELECTOR = [
-  '.about .bio',
   '.project > h2', '.project > h3', '.project > p', '.project > ul', '.project > .facts',
   '.project .instrument', '.project .table-scroll', '.timeline li', '.contact-form',
 ].join(',');
@@ -20,7 +19,7 @@ const MAX_STAGGER = 6;   // after this many, the rest come in together
 
 export function initReveal(root = document) {
   if (reducedMotion || !('IntersectionObserver' in window)) return;
-  const els = [...root.querySelectorAll(SELECTOR)];
+  const els = [...root.querySelectorAll(SELECTOR)].filter(el => !el.hasAttribute('data-wipe'));   // those are uncovered by js/wipe.js
   const io = new IntersectionObserver(entries => {
     // number the blocks that arrive in the same moment, per parent, for the wave
     const count = new Map();

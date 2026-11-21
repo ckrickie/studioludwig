@@ -10,6 +10,9 @@
  *   instruments.js  the interactive charts inside the projects
  *   sides.js        the side introduction: pinned purple screen, one side per scroll step
  *   reveal.js       text comes in as you scroll down
+ *   wipe.js         some text is uncovered by a sliding block, line by line
+ *   glow.js         the background lights up a little under the mouse
+ *   dancer.js       an original shadow dancer, baked into a sprite strip, on the screens
  */
 import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
@@ -20,6 +23,8 @@ import { initBackdrop } from './backdrop.js';
 import { initReveal } from './reveal.js';
 import { initSides } from './sides.js';
 import { scrollToEl } from './fx.js';
+import { initWipe } from './wipe.js';
+import { initPointerGlow } from './glow.js';
 
 document.documentElement.classList.add('js');
 
@@ -41,7 +46,10 @@ initReveal();
 const backdrop = initBackdrop(document.querySelector('.backdrop'));
 
 const booting = document.documentElement.classList.contains('booting');
-runLoader(cube, booting && sides ? sides.tasks : []).then(() => {
+const loaded = runLoader(cube, booting && sides ? sides.tasks : []);
+initWipe(loaded);          // text uncovered by a sliding block, once the loading screen is gone
+initPointerGlow();          // the background lights up a little under the mouse
+loaded.then(() => {
   if (sides && !booting) sides.bakeWhenIdle();   // no loading screen this visit: bake when the browser is idle
   backdrop && backdrop.settle();   // dim the scene over the first seconds
   startInstruments();

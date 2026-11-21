@@ -17,6 +17,9 @@
  *     every screen follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
+ * Behind the figures, two shadow dancers (js/dancer.js, an original fox-masked figure) dance
+ * on the screens once they show the showcase.
+ *
  * The way in: the screens switch to the showcase as the projects come up (and back to the
  * night if you scroll back), and when everything locks in place the wall flashes. The first time, "Selected work" glitches in front of the cube and then
  * sinks back into the outline rows behind it (the first row says the same).
@@ -27,6 +30,7 @@
  */
 import { halftoneFigure, halftoneSvg, deepSkySvg } from './icons.js';
 import { bake, colour, whenIdle } from './bake.js';
+import { bakeDancer } from './dancer.js';
 import { reducedMotion, isJumping, view } from './fx.js';
 import { playGlitch } from './glitch.js';
 
@@ -76,6 +80,7 @@ export function initSides({ section, articles, cube, open }) {
   wall.setAttribute('aria-hidden', 'true');
   wall.innerHTML = `
     <div class="sx-prism">${PRISM.map(() => `<div class="sx-pane"><div><svg viewBox="0 0 100 100"></svg></div></div>`).join('')}</div>
+    <div class="sx-dancers"><i class="sx-dancer"></i><i class="sx-dancer two"></i></div>
     <div class="sx-marquee">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`;
   (document.querySelector('.backdrop') || document.body.firstElementChild).after(wall);
 
@@ -311,6 +316,9 @@ export function initSides({ section, articles, cube, open }) {
     ...icons.map(icon => ({ label: 'Showcase', kb: 30, done: () => baked.has(icon) ? Promise.resolve()
       : bake(halftoneSvg(icon, cols()), size).then(url => { baked.set(icon, url); if (articles[side] && articles[side].dataset.icon === icon) setStep(step); }) })),
     { label: 'Cube', kb: 40, done: () => bake(deepSkySvg(cols()), 1500).then(url => cube.setSkyImage(url)) },
+    // the shadow dancers: drawn once into a sprite strip, then only played back (js/dancer.js)
+    { label: 'Showcase', kb: 30, done: () => bakeDancer(colour('matte-deep')).then(({ url, frames }) => {
+      wall.style.setProperty('--dancer', `url(${url})`); wall.style.setProperty('--dancer-frames', frames); wall.classList.add('dancing'); }) },
   ];
   let started = false;
   const runAll = () => { if (started) return; started = true; tasks.reduce((p, t) => p.then(() => t.done().catch(() => {})), Promise.resolve()); };
