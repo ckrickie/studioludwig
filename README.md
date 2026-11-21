@@ -69,8 +69,8 @@ Everything also works without JavaScript: the articles are then shown one after 
 
 studioludwig.de/admin changes the video on the screen wall without touching code. One-time setup in the Cloudflare dashboard:
 
-1. **R2** (left menu: R2 Object Storage) → enable it (free tier: 10 GB). Then the bucket `studioludwig-media` is created
-   and the `r2_buckets` lines in `wrangler.jsonc` are switched on.
+1. **R2** (left menu: R2 Object Storage) → enable it (free tier: 10 GB). Done: bucket `studioludwig-media`, EU jurisdiction,
+   private (no public r2.dev link), bound as `MEDIA` in `wrangler.jsonc`.
 2. **Workers → studioludwig → Settings → Variables and Secrets** → add a **Secret** `ADMIN_PASSWORD`, at least 16 characters
    (a password-manager password). Changing it later signs every session out.
 
