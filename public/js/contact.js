@@ -5,6 +5,25 @@
  */
 export function initContactForm(form) {
   if (!form) return;
+  // At the bottom of the page the form stays closed behind a button until someone asks for it:
+  // the button, or "Contact" anywhere on the page (the article then gets a 'reveal' event).
+  const article = form.closest('.project');
+  if (form.closest('.finale')) {
+    const opener = document.createElement('button');
+    opener.type = 'button';
+    opener.className = 'btn go contact-opener';
+    opener.textContent = 'Write a message';
+    form.before(opener);
+    form.classList.add('collapsed');
+    const reveal = focus => {
+      if (!form.classList.contains('collapsed')) return;
+      form.classList.remove('collapsed');
+      opener.remove();
+      if (focus) form.elements.name.focus({ preventScroll: true });
+    };
+    opener.addEventListener('click', () => reveal(true));
+    article && article.addEventListener('reveal', () => reveal(false));
+  }
   const status = form.querySelector('.form-status');
   const button = form.querySelector('button[type="submit"]');
   form.elements.t.value = Date.now();          // bots usually submit instantly; the worker checks this

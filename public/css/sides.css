@@ -51,11 +51,13 @@
 .ht-st.al { fill: url(#sx-dots-b); }
 
 /* ---------- Outline text streaming past behind the cube ---------- */
-.sx-marquee { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-around; padding: 6vh 0; pointer-events: none; }
+/* the rows run only through the middle row of screens, behind the cube, so they never cross the name
+   (top row) or the result line (bottom row); on phones through the two middle rows */
+.sx-marquee { position: absolute; left: 0; right: 0; top: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.5vh; padding: 33.4vh 0; pointer-events: none; }
 .sx-row { display: flex; width: max-content; white-space: nowrap; will-change: transform;
-  font: 800 clamp(3.4rem, 9.5vw, 10.5rem)/0.9 var(--display-line); letter-spacing: -0.02em; text-transform: uppercase;
+  font: 800 clamp(2.4rem, 5.6vw, 6.4rem)/0.9 var(--display-line); letter-spacing: -0.02em; text-transform: uppercase;
   color: transparent; -webkit-text-stroke: 1.5px rgb(var(--moonlit-rgb) / 0.32); }
-.sx-row:nth-child(2) { font-size: clamp(4.4rem, 13vw, 14rem); -webkit-text-stroke-color: rgb(var(--moonlit-rgb) / 0.22); }
+.sx-row:nth-child(2) { -webkit-text-stroke-color: rgb(var(--moonlit-rgb) / 0.22); }
 .sx-row span { padding-right: 0.35em; }
 
 /* ---------- Head (screen-reader heading + how-to), the cube's spot, open button, rail ---------- */
@@ -99,8 +101,12 @@
 @media (max-width: 720px) {
   .sides.sx-on { --seg: 70svh; }
   .sx-prism { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 4px; padding: 4px; }
-  .sx-l1 { top: 12.5%; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; }   /* long names wrap instead of running off the left edge */
-  .sx-l2 { top: calc(75% + 12px); max-width: none; right: var(--gutter); font-size: 6vw; }
+  /* top row: below the how-to label; long names wrap instead of running off the left edge */
+  .sx-l1 { top: 88px; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; transform: translate3d(calc(var(--x1, 0) * 1vw), 0, 0); }
+  /* bottom row: result line first, then the open button and the rail below it */
+  .sx-l2 { top: calc(75% + 10px); max-width: none; right: var(--gutter); font-size: 5.2vw; line-height: 1; }
+  .sx-marquee { padding: 25.5vh 0; gap: 3vh; }
+  .sx-row { font-size: 12vw; }
   .sx-open { bottom: calc(74px + var(--bar)); left: var(--gutter); right: var(--gutter); }
   .sx-rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; left: 0; right: 0; padding: 0 var(--gutter); }
   .sx-rail::-webkit-scrollbar { display: none; }
@@ -157,3 +163,7 @@ html.sx-snapping { scroll-snap-type: y proximity; }
 .finale .contact-form input, .finale .contact-form textarea { background: rgb(var(--abyss-rgb) / 0.35); border-color: rgb(var(--moonlit-rgb) / 0.25); }
 .site-footer.on-matte { background: var(--matte); border-top: 1px solid rgb(var(--moonlit-rgb) / 0.18); margin-top: 0; }
 .site-footer.on-matte, .site-footer.on-matte a { color: rgb(var(--moonlit-rgb) / 0.75); }
+
+/* the contact form at the bottom opens only when asked for (js/contact.js) */
+.js .finale .contact-form.collapsed { display: none; }
+.finale .contact-opener { margin: 8px 0 24px; }
