@@ -33,12 +33,13 @@ const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   /
 const GLITCH = ['Selected', 'work'];                                         // the title that glitches in on first arrival, then sinks into the rows
 const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
 const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
-// The wall: four tall screens side by side, covering the whole background with no gaps.
+// The wall: four tall screens side by side, covering the whole background with no gaps;
+// on phones eight, in a top and a bottom row (four tall ones would be too slim there).
 // Each screen shows the side's figure from its own angle and follows the cube with its own
 // strength: rest = [turn deg, scale, shift x vmin, shift y vmin], turn = how much of the cube's
 // in-plane turn it copies, slide = how far (vmin) it moves when the side faces away.
 // The values come from a fixed seed, so the wall looks the same on every visit.
-const TILES = 4;
+const TILES = matchMedia('(max-width: 720px)').matches ? 8 : 4;
 const GLITCH_MS = 1900;            // how long the first-arrival glitch title plays
 const seeded = (seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646)(97);
 const PRISM = Array.from({ length: TILES }, () => ({

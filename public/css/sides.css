@@ -101,6 +101,7 @@
 
 @media (max-width: 720px) {
   .sides.sx-on { --seg: 70svh; }
+  .sx-prism { grid-template-rows: repeat(2, 1fr); }   /* phones: 8 screens, 4 on top, 4 below */
   /* top row: below the how-to label; long names wrap instead of running off the left edge */
   .sx-l1 { top: 88px; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; transform: translate3d(calc(var(--x1, 0) * 1vw), 0, 0); }
   /* bottom row: result line first, then the open button and the rail below it */
