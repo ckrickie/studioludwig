@@ -6,8 +6,10 @@
    Only active with JavaScript (.sx-on); otherwise the section is a heading.
    ========================================================================== */
 
-.sides.sx-on { --seg: 85svh; position: relative; height: calc(var(--seg) * var(--segs, 7) + 100svh); padding: 0; }
-.sx-on .sx-screen { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--matte); }
+/* lvh: the screen is as tall as the largest viewport, so when a phone's browser bar slides away
+   nothing shows through below it; the controls at the bottom are lifted by the bar's height (dvh) */
+.sides.sx-on { --seg: 85svh; --bar: calc(100lvh - 100dvh); position: relative; height: calc(var(--seg) * var(--segs, 7) + 100lvh); padding: 0; }
+.sx-on .sx-screen { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: var(--matte); }
 
 /* ---------- Matte with halftone shading: dots get stronger towards the edges ---------- */
 .sx-dots { position: absolute; inset: 0;
@@ -41,16 +43,16 @@
 .sx-on .sx-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sx-on .sx-head .hint { margin: 0; max-width: 46ch; color: rgb(var(--moonlit-rgb) / 0.8); text-shadow: none; }
 .sx-on .stage-slot { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }
-.sx-open { position: absolute; left: var(--gutter); bottom: 78px; z-index: 2; }
+.sx-open { position: absolute; left: var(--gutter); bottom: calc(78px + var(--bar)); z-index: 2; }
 .sx-open[hidden] { display: none; }   /* .btn sets display, which would beat the hidden attribute */
-.sx-rail { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 22px; z-index: 2; display: flex; justify-content: center; gap: 6px; }
+.sx-rail { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(22px + var(--bar)); z-index: 2; display: flex; justify-content: center; gap: 6px; }
 .sx-rail button { padding: 8px 14px; font-size: 0.9rem; min-height: 40px; background: rgb(var(--abyss-rgb) / 0.25); border-color: rgb(var(--moonlit-rgb) / 0.35); }
 .sx-rail button[aria-current="true"] { background: var(--moonlit); color: var(--matte-deep); border-color: var(--moonlit); }
 
 /* ---------- The side's name, in front of the cube ----------
    Two copies: solid everywhere except over the cube, outline only over the cube
    (masks around --cx/--cy/--cr, set by js/sides.js), so the cube shows through. */
-#sx-front { position: fixed; left: 0; top: 0; width: 100%; height: 100svh; z-index: 32; pointer-events: none; visibility: hidden; }
+#sx-front { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: 32; pointer-events: none; visibility: hidden; }
 #sx-front.on { visibility: visible; }
 #sx-front > div { position: absolute; inset: 0; }
 .sx-solid { -webkit-mask-image: radial-gradient(circle var(--cr) at var(--cx) var(--cy), transparent 99.5%, #000 100%);
@@ -73,7 +75,7 @@ body.sx-covered .backdrop { visibility: hidden; }
   .sides.sx-on { --seg: 70svh; }
   .sx-l1 { top: 14%; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; }   /* long names wrap instead of running off the left edge */
   .sx-l2 { top: 70%; max-width: none; right: var(--gutter); font-size: 6vw; }
-  .sx-open { bottom: 74px; left: var(--gutter); right: var(--gutter); }
+  .sx-open { bottom: calc(74px + var(--bar)); left: var(--gutter); right: var(--gutter); }
   .sx-rail { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; left: 0; right: 0; padding: 0 var(--gutter); }
   .sx-rail::-webkit-scrollbar { display: none; }
   .sx-rail button { flex: none; }
@@ -91,46 +93,45 @@ body.sx-covered .backdrop { visibility: hidden; }
 
 /* Flash: the moment the screen locks in place */
 #sx-flash { position: fixed; inset: 0; z-index: 34; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse at 50% 50%, rgb(var(--moonlit-rgb) / 0.85), rgb(var(--kitsune-rgb) / 0.75) 35%, var(--matte) 80%); }
-#sx-flash.go { animation: sx-flash 0.75s cubic-bezier(.2, .7, .2, 1); }
-@keyframes sx-flash { 0% { opacity: 0; } 12% { opacity: 0.9; } 100% { opacity: 0; } }
+  background: radial-gradient(ellipse at 50% 50%, rgb(var(--kitsune-rgb) / 0.9), var(--matte) 75%); }   /* a pulse of the screen's own colour */
+#sx-flash.go { animation: sx-flash 0.6s cubic-bezier(.2, .7, .2, 1); }
+@keyframes sx-flash { 0% { opacity: 0; } 10% { opacity: 0.45; } 22% { opacity: 0.1; } 30% { opacity: 0.3; } 100% { opacity: 0; } }
 
-/* Glitch title: first arrival only. It jumps in front of the cube in solid caps with
-   split colour slices, then breaks up, turns into an outline and sinks into the rows. */
+/* Glitch title: first arrival only (js/glitch.js). Slices of the same caps jump on their own,
+   two split-colour copies flicker, scanlines and blocks come and go; then the title turns into an
+   outline and is pulled apart sideways into the rows. */
 #sx-glitch { position: fixed; inset: 0; z-index: 33; pointer-events: none; display: none;
   flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-#sx-glitch.go { display: flex; animation: sx-gl-life 1.7s steps(1, end) forwards; }
-#sx-glitch p { position: relative; margin: 0; font: 800 clamp(2.2rem, 8.4vw, 10.5rem)/0.88 var(--display-line);   /* sized so "introduction" fits the width */ letter-spacing: -0.03em;
-  text-transform: uppercase; color: var(--moonlit); -webkit-text-stroke: 0 transparent; }
-#sx-glitch.go p { animation: sx-gl-text 1.7s steps(1, end) forwards; }
-#sx-glitch.go p:nth-child(2) { animation-delay: -0.05s; }
-#sx-glitch p::before, #sx-glitch p::after { content: attr(data-t); position: absolute; inset: 0; }
-#sx-glitch p::before { color: var(--bloom); }
-#sx-glitch p::after { color: var(--moonlight); }
-#sx-glitch.go p::before { animation: sx-gl-a 1.7s steps(1, end) forwards; }
-#sx-glitch.go p::after { animation: sx-gl-b 1.7s steps(1, end) forwards; }
-@keyframes sx-gl-life { 0% { opacity: 0; } 3% { opacity: 1; } 6% { opacity: 0.15; } 9% { opacity: 1; } 62% { opacity: 1; } 65% { opacity: 0.3; } 68% { opacity: 1; }
-  84% { opacity: 0.7; } 88% { opacity: 0.25; } 92% { opacity: 0.5; } 96%, 100% { opacity: 0; } }
-@keyframes sx-gl-text {
-  0% { transform: translate(-14px, 0) skewX(-8deg); } 6% { transform: translate(10px, 2px); } 12% { transform: none; }
-  30% { transform: translate(-3px, 0); } 32% { transform: none; } 50% { transform: translate(4px, -1px); } 52% { transform: none; }
-  62% { transform: translate(-18px, 0) skewX(10deg); } 66% { transform: translate(12px, 0); }
-  70% { transform: translate(0, 0) scale(1.02); color: transparent; -webkit-text-stroke: 1.5px var(--moonlit); }
-  76% { transform: translate(-8px, 0) scale(1.05); color: transparent; -webkit-text-stroke: 1.5px rgb(var(--moonlit-rgb) / 0.6); }
-  84% { transform: translate(6px, 0) scale(1.1); color: transparent; -webkit-text-stroke: 1.5px rgb(var(--moonlit-rgb) / 0.4); }
-  92%, 100% { transform: scale(1.16); color: transparent; -webkit-text-stroke: 1.5px rgb(var(--moonlit-rgb) / 0.3); } }
-@keyframes sx-gl-a {
-  0% { clip-path: inset(10% 0 62% 0); transform: translate(-16px, 0); } 6% { clip-path: inset(55% 0 20% 0); transform: translate(12px, 0); }
-  12% { clip-path: inset(0 0 100% 0); } 30% { clip-path: inset(40% 0 44% 0); transform: translate(-7px, 0); } 33% { clip-path: inset(0 0 100% 0); }
-  62% { clip-path: inset(20% 0 50% 0); transform: translate(-20px, 0); } 66% { clip-path: inset(66% 0 8% 0); transform: translate(14px, 0); }
-  70%, 100% { clip-path: inset(0 0 100% 0); } }
-@keyframes sx-gl-b {
-  0% { clip-path: inset(60% 0 12% 0); transform: translate(14px, 0); } 6% { clip-path: inset(18% 0 58% 0); transform: translate(-10px, 0); }
-  12% { clip-path: inset(0 0 100% 0); } 50% { clip-path: inset(28% 0 52% 0); transform: translate(8px, 0); } 53% { clip-path: inset(0 0 100% 0); }
-  62% { clip-path: inset(48% 0 26% 0); transform: translate(18px, 0); } 66% { clip-path: inset(8% 0 70% 0); transform: translate(-12px, 0); }
-  70%, 100% { clip-path: inset(0 0 100% 0); } }
+#sx-glitch.go { display: flex; }
+.gl-line { position: relative; font: 800 clamp(2.2rem, 8.4vw, 10.5rem)/0.88 var(--display-line); letter-spacing: -0.03em; text-transform: uppercase; white-space: nowrap; }
+.gl-base { visibility: hidden; }
+.gl-s, .gl-c { position: absolute; inset: 0; will-change: transform; }
+.gl-s { color: var(--moonlit); }
+.gl-c { opacity: 0; mix-blend-mode: screen; }
+.gl-a { color: var(--bloom); }
+.gl-b { color: var(--moonlight); }
+#sx-glitch.outline .gl-s { color: transparent; -webkit-text-stroke: 1.5px var(--moonlit); }
+#sx-glitch.outline .gl-c { display: none; }
+.gl-scan { position: absolute; inset: 0; opacity: 0; background: repeating-linear-gradient(0deg, rgb(var(--abyss-rgb) / 0.55) 0 2px, transparent 2px 5px); }
+.gl-blk { position: absolute; opacity: 0; background: var(--moonlit); mix-blend-mode: difference; }
+.gl-blk:nth-of-type(2n) { background: var(--bloom); }
+@media (max-width: 720px) { .gl-c, .gl-blk { mix-blend-mode: normal; } }
+
 /* the rows behind the cube light up as the title sinks into them */
 .sx-screen.absorb .sx-row { animation: sx-absorb 0.6s ease-out; }
 @keyframes sx-absorb { 0% { -webkit-text-stroke-color: rgb(var(--moonlit-rgb) / 0.95); } 100% { -webkit-text-stroke-color: rgb(var(--moonlit-rgb) / 0.32); } }
 #sx-front.hold { opacity: 0; }
 #sx-front { transition: opacity 0.25s; }
+
+/* Touch screens: snap points in the middle of each step (js/sides.js adds them) */
+html.sx-snapping { scroll-snap-type: y proximity; }
+.sx-snap { position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--seg) * (var(--k) + 0.5)); scroll-snap-align: start; pointer-events: none; }
+
+/* ---------- The bottom of the page: contact and legal links on the same purple ---------- */
+.finale { background: var(--matte); padding: clamp(48px, 9vh, 104px) 0 clamp(48px, 8vh, 96px); position: relative; }
+.js .finale .project { display: block; }
+.finale .project > h2 { font-size: clamp(2.4rem, 6vw, 5rem); text-transform: uppercase; letter-spacing: -0.03em; }
+.finale .project > p { color: rgb(var(--moonlit-rgb) / 0.85); text-shadow: none; }
+.finale .contact-form input, .finale .contact-form textarea { background: rgb(var(--abyss-rgb) / 0.35); border-color: rgb(var(--moonlit-rgb) / 0.25); }
+.site-footer.on-matte { background: var(--matte); border-top: 1px solid rgb(var(--moonlit-rgb) / 0.18); margin-top: 0; }
+.site-footer.on-matte, .site-footer.on-matte a { color: rgb(var(--moonlit-rgb) / 0.75); }

@@ -182,7 +182,7 @@
     <div class="sx-screen">
       <div class="wrap sx-head">
         <h2>Three projects and what came out of them</h2>
-        <p class="hint"><span class="for-mouse">Scroll to meet each side. Drag the cube or the ring around it to turn it; click a side to open it.</span><span class="for-touch">Scroll to meet each side. Swipe the cube or slide along its ring to turn it; tap a side to open it.</span></p>
+        <p class="hint"><span class="for-mouse">Keep scrolling for the next side. Drag the cube or its ring to turn it; click a side to open it.</span><span class="for-touch">Keep scrolling for the next side. Swipe the cube or slide along its ring to turn it; tap a side to open it.</span></p>
       </div>
       <div class="stage-slot" aria-hidden="true"></div>
     </div>
@@ -190,11 +190,11 @@
 
   <!-- ===================== Unfold panel =====================
        One <article class="project"> per side of the cube (max. 6).
-       data-title and data-tag are printed on the cube; the order here is the order on the cube. -->
+       data-title is printed on the cube, data-intro (what came out of it) shows under the name in the side introduction, data-tag is the short subtitle; the order here is the order on the cube. -->
   <div id="unfold">
     <div class="wrap">
 
-      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-tag="Trading research engine in Rust">
+      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-intro="After costs, no edge over buy-and-hold" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
         <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
         <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
@@ -232,7 +232,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-tag="2,465 German races vs. the market">
+      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-intro="A hair better than the market, still unprofitable" data-tag="2,465 German races vs. the market">
         <h2>Racing model</h2>
         <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
         <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
@@ -281,7 +281,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-tag="Electron density in coating plasmas">
+      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density, read from a microwave resonance" data-tag="Electron density in coating plasmas">
         <h2>Plasma probe</h2>
         <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
         <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
@@ -308,7 +308,7 @@
         <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
-      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-tag="Research, production, startups">
+      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-intro="Research at RWTH, production, business development" data-tag="Research, production, startups">
         <h2>Experience</h2>
         <ol class="timeline">
           <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
@@ -319,14 +319,20 @@
         </ol>
       </article>
 
-      <article class="project" id="skills" data-icon="compass" data-title="Skills" data-tag="Languages and tools">
+      <article class="project" id="skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, Python, four languages" data-tag="Languages and tools">
         <h2>Skills</h2>
         <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
         <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
         <p><strong>Methods:</strong> out-of-sample testing, walk-forward evaluation, market and competitor analysis.</p>
       </article>
 
-      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-tag="Internships, research, projects">
+    </div>
+  </div>
+  <!-- ===================== Bottom of the page: contact on the purple =====================
+       The cube's last side. It is always shown here instead of unfolding. -->
+  <section class="finale" id="contact-end">
+    <div class="wrap">
+      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-intro="Internships, research positions, project work" data-tag="Internships, research, projects">
         <h2>Get in touch</h2>
         <p>Internships, research positions, project work. Write here, or email <a href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a>.</p>
         <!-- Sent by src/worker.js (/api/contact). Works without JavaScript too. -->
@@ -342,12 +348,11 @@
         </form>
         <p>Or on <a href="https://www.linkedin.com/in/christopher-ludwig-09a753270">LinkedIn</a>.</p>
       </article>
-
     </div>
-  </div>
+  </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer on-matte">
   <div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div>
 </footer>
 </body>

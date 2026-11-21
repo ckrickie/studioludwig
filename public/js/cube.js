@@ -26,6 +26,7 @@
  *   center()          {x, y} of the cube on screen (for waves)
  *   showcase()        back to the default three-quarter pose
  *   setYaw(rad)       extra turn around the vertical axis, on top of everything (for a slow sway)
+ *   view(i)           {roll, nx, ny}: how side i lies on screen now; restView() in the showcase pose
  *   el fires 'frontchange' (detail = index of the side facing you) while big
  *
  * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
@@ -108,6 +109,12 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   const dialTurn = dial.querySelector('.dial-turn'), dialHit = dial.querySelector('.dial-hit');
   let roll = 0, rollDrag = null;      // roll: how far the dial has been turned (radians), for the ticks
   let yaw = 0;                        // extra turn around the vertical axis (see setYaw)
+  let lastTotal = [1, 0, 0, 0];       // the cube's full turn in the last frame
+  // how side i lies on screen for a given turn: its in-plane angle and where its face points (x, y)
+  const faceView = (t, i) => {
+    const [w, x, y, z] = qMul(t, qConj(SIDES[i].front));
+    return { roll: Math.atan2(2 * (x * y + w * z), 1 - 2 * (y * y + z * z)), nx: 2 * (x * z + w * y), ny: 2 * (y * z - w * x) };
+  };
   el.style.setProperty('--h', BASE / 2 + 'px');
   // Write a style only when its value changes. Re-setting CSS variables every frame makes the
   // browser repaint all six faces (and their glow filters) every frame, which made phones stutter.
@@ -299,7 +306,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     if (p < 0.5) settled = false;
     if (p > 0.97 && !settled && !drag && !spinState && !intro) { settled = true; tween = { from: q, to: SHOWCASE, t0: now, dur: 900 }; }
     const scrollTurn = qAxis([0.35, 1, 0.15], scrollY * 0.004 * (1 - p));
-    const total = qMul(scrollTurn, qMul(qAxis(Y, yaw), q)).map(v => +v.toFixed(5));   // yaw: slow sway set from outside (js/sides.js)
+    const total = qMul(scrollTurn, qMul(qAxis(Y, yaw), q)).map(v => +v.toFixed(5));
+    lastTotal = total;   // yaw: slow sway set from outside (js/sides.js)
     put('rot', `translateZ(${-BASE / 2}px) ${toMatrix3d(total)}`, v => (body.style.transform = v));
     if (!intro) windowFrame(total);
     put('roll', roll.toFixed(3), v => (dialTurn.style.transform = `rotate(${v}rad)`));
@@ -315,6 +323,8 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     // turn side i to the front, keeping the showcase tilt so the cube still reads as 3D
     showcase() { settled = true; tween = { from: q, to: SHOWCASE, t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
     setYaw(rad) { yaw = rad; },
+    view(i) { return faceView(lastTotal, i); },              // how side i lies on screen right now
+    restView() { return faceView(SHOWCASE, 0); },            // the same, in the showcase pose (any side)
     goTo(i) { settled = true; tween = { from: q, to: qNorm(qMul(SHOWCASE, SIDES[i].front)), t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
     spin(done) {
       const rnd = Math.random;

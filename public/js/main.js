@@ -24,7 +24,7 @@ document.documentElement.classList.add('js');
 
 const slot = document.querySelector('.stage-slot');
 const panel = document.getElementById('unfold');
-const articles = [...panel.querySelectorAll('.project')];
+const articles = [...document.querySelectorAll('.project')];   // unfolding ones, then contact at the bottom
 
 // The cube's sides are generated from the articles: one side per <article>.
 const faces = articles.map(a => ({ title: a.dataset.title, icon: a.dataset.icon }));

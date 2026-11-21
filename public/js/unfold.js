@@ -49,6 +49,13 @@ export function createUnfold({ panel, articles, cube, stage }) {
   }
 
   async function open(i) {
+    // a side whose article lives elsewhere on the page (contact, at the bottom): just go there
+    if (!panel.contains(articles[i])) {
+      close();
+      history.replaceState(null, '', '#' + articles[i].id);
+      articles[i].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      return;
+    }
     if (busy || i === current) { panel.scrollIntoView({ behavior: 'smooth' }); return; }
     busy = true;
     if (current >= 0) await fold(-1);

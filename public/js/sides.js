@@ -9,31 +9,37 @@
  *     so you see the cube through it and can still read it
  *   - huge outline text streams past behind the cube
  *   - the side's constellation, blown up in halftone dots, sits behind everything,
- *     cut into 4 panels that each show it from a slightly different angle (the "prism")
+ *     cut into 4 panels that each show it from a slightly different angle (the "prism");
+ *     every panel follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
  * The way in: above the screen a halftone seam dissolves the night into the purple, the
  * night scene tints purple while the screen rises, and when it locks in place the screen
- * flashes. The first time, "Side introduction" glitches in front of the cube and then
- * glitches back into the outline rows behind it.
+ * flashes. The first time, "Build it / break it" glitches in front of the cube and then
+ * sinks back into the outline rows behind it (which say the same).
  *
  * Layout and look: css/sides.css. Scroll length per side: --seg there.
  * Without JavaScript the section is just its heading; reduced motion keeps the text still.
  */
 import { halftoneFigure } from './icons.js';
 import { reducedMotion } from './fx.js';
+import { playGlitch } from './glitch.js';
 
-const ROWS = ['Side introduction', 'Studio Ludwig', 'Side introduction'];   // outline text streaming behind the cube
+const ROWS = ['Build it', 'Studio Ludwig', 'Break it'];   // outline text streaming behind the cube
+const GLITCH = ['Build it', 'break it'];                  // the title that glitches in on first arrival, then sinks into the rows
 const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
 const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
-const PRISM = [                        // per panel: [turn deg, scale, shift x %, shift y %] at the start and the end of a side
-  [[-7, 1.08, 3, -2], [-3, 1.02, -2, 1]],
-  [[3, 0.96, -2, 2], [6, 1.04, 2, -1]],
-  [[-4, 1.12, 2, -3], [1, 1.0, -3, 2]],
-  [[6, 0.92, -3, 1], [2, 1.06, 1, -2]],
+// Prism panels. Each has its own resting angle (turn deg, scale, shift x/y in vmin) and follows the
+// cube with its own strength: turn = how much of the cube's in-plane turn it copies, slide = how far
+// (vmin) it moves when the side faces away. Different values per panel make the pieces split apart.
+const PRISM = [
+  { rest: [-5, 1.06, 2, -1.5], turn: 1.0, slide: 26 },
+  { rest: [4, 0.97, -1.5, 1.5], turn: 0.75, slide: 36 },
+  { rest: [-2, 1.1, 1.5, -2.5], turn: 1.25, slide: 18 },
+  { rest: [5, 0.94, -2.5, 1], turn: 0.9, slide: 30 },
 ];
 const SEAM_DOT = 11;                   // halftone seam: dot spacing in px
-const GLITCH_MS = 1700;                // how long the first-arrival glitch title plays
+const GLITCH_MS = 1900;                // how long the first-arrival glitch title plays
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const easeIn = t => t * t * t;
@@ -45,6 +51,7 @@ export function initSides({ section, articles, cube, open }) {
   const slot = section.querySelector('.stage-slot');
   const heading = section.querySelector('h2').textContent;
   const n = articles.length;
+  const rest = cube.restView();
   section.classList.add('sx-on');
   section.style.setProperty('--segs', n + 1);   // the opener plus one step per side
 
@@ -104,7 +111,6 @@ export function initSides({ section, articles, cube, open }) {
   const glitch = document.createElement('div');
   glitch.id = 'sx-glitch';
   glitch.setAttribute('aria-hidden', 'true');
-  glitch.innerHTML = '<p data-t="Side">Side</p><p data-t="introduction">introduction</p>';
   document.body.append(flash, glitch);
   let glitched = false, prevTop = Infinity;
   function arrive() {
@@ -112,10 +118,11 @@ export function initSides({ section, articles, cube, open }) {
     flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
     if (glitched) return;
     glitched = true;
-    glitch.classList.add('go');
     front.classList.add('hold');                 // the side names wait until the title is gone
-    setTimeout(() => screen.classList.add('absorb'), GLITCH_MS * 0.72);   // rows light up as the title sinks into them
-    setTimeout(() => { glitch.classList.remove('go'); front.classList.remove('hold'); screen.classList.remove('absorb'); }, GLITCH_MS);
+    playGlitch(glitch, GLITCH, {
+      duration: GLITCH_MS, shake: [screen],
+      onSink: () => screen.classList.add('absorb'),   // rows light up as the title sinks into them
+    }).then(() => { front.classList.remove('hold'); screen.classList.remove('absorb'); });
   }
 
   /* ---- the name in front of the cube: a fixed layer above the cube (z-index), moved with the screen ---- */
@@ -142,7 +149,7 @@ export function initSides({ section, articles, cube, open }) {
     step = k; side = k - 1;
     const a = articles[side];
     const t1 = a ? a.dataset.title : heading.split(' and ')[0];
-    const t2 = a ? a.dataset.tag : 'and ' + heading.split(' and ').slice(1).join(' and ');
+    const t2 = a ? (a.dataset.intro || a.dataset.tag) : 'and ' + heading.split(' and ').slice(1).join(' and ');   // under the name: what came out of it
     l1.forEach(e => (e.textContent = t1));
     l2.forEach(e => (e.textContent = t2));
     const art = a ? halftoneFigure(a.dataset.icon) : '';
@@ -169,6 +176,12 @@ export function initSides({ section, articles, cube, open }) {
   };
   rail.forEach((b, i) => b.addEventListener('click', () => scrollToSide(i)));
   openBtn.addEventListener('click', () => side >= 0 && open(side));
+
+  // touch screens: each step gently snaps to its middle when you stop scrolling, so the screen feels locked
+  if (matchMedia('(pointer: coarse)').matches) {
+    section.insertAdjacentHTML('beforeend', Array.from({ length: n + 1 }, (_, k) => `<i class="sx-snap" style="--k:${k}"></i>`).join(''));
+    document.documentElement.classList.add('sx-snapping');
+  }
 
   /* ---- every frame while the section is near the screen ---- */
   let running = false, last = {};
@@ -213,11 +226,16 @@ export function initSides({ section, articles, cube, open }) {
       row.style.transform = `translate3d(${(-off).toFixed(1)}px, 0, 0)`;
     });
 
-    // prism: each panel shows the figure from its own angle, moving between two poses during a step
-    const e = ease(u);
+    // prism: every panel follows how the side currently lies on screen (compared with its resting pose)
+    let dr = 0, dx = 0, dy = 0;
+    if (side >= 0) {
+      const v = cube.view(side), b = rest;
+      dr = Math.atan2(Math.sin(v.roll - b.roll), Math.cos(v.roll - b.roll)) * 180 / Math.PI;
+      dx = v.nx - b.nx; dy = v.ny - b.ny;
+    }
     panes.forEach((p, i) => {
-      const [a, b] = PRISM[i], m = j => a[j] + (b[j] - a[j]) * e;
-      put('p' + i, `translate(${m(2).toFixed(2)}%, ${m(3).toFixed(2)}%) rotate(${m(0).toFixed(2)}deg) scale(${m(1).toFixed(3)})`, v => (p.style.transform = v));
+      const { rest: [r0, s0, x0, y0], turn, slide } = PRISM[i];
+      put('p' + i, `translate(${(x0 + dx * slide).toFixed(2)}vmin, ${(y0 + dy * slide).toFixed(2)}vmin) rotate(${(r0 + dr * turn).toFixed(2)}deg) scale(${s0})`, v => (p.style.transform = v));
     });
     requestAnimationFrame(frame);
   }

@@ -32,6 +32,7 @@ public/                     everything the browser loads
   js/contact.js             sends the contact form in the background
   js/backdrop.js            darkens the night scene as you scroll
   js/sides.js               the side introduction: pinned, one side per scroll step (texts, speeds at the top)
+  js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
 src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
