@@ -52,6 +52,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | change colours or fonts | edit `public/css/tokens.css` |
 | change the background | edit `public/assets/haze.svg`, the `sea-*.svg` files or the moon texture, or remove the `.backdrop` block in `index.html` |
 | add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
+| show a video on the screens | put the file in `public/media/`, set `data-screen-video` (path) and, if the licence asks for it, `data-screen-video-credit` on the `#projects` section in `index.html`; empty = off |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
 | turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and the small loader `<script>` in `index.html` |

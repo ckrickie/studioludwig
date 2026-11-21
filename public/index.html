@@ -189,7 +189,12 @@
        With JavaScript this becomes a pinned, scroll-driven sequence (js/sides.js, css/sides.css):
        a matte purple screen rises over the night scene and the cube is introduced side by side.
        Without JavaScript it is just the heading; the articles follow below. -->
-  <section class="section sides" id="projects" data-opener="Three projects|Methods, results and limits">
+  <!-- Screen video (optional, swap at will): a muted video that plays faintly on the screens behind
+       the figures while they show the showcase. Black in the video stays invisible, light parts
+       glow on the screens. To use one: put the file in public/media/ and set data-screen-video to
+       its path (MP4 or WebM, no sound needed, small file). data-screen-video-credit is printed in the
+       footer when the video is used, for licences that ask for a credit. Leave both empty to switch it off. -->
+  <section class="section sides" id="projects" data-opener="Three projects|Methods, results and limits" data-screen-video="" data-screen-video-credit="">
     <div class="sx-screen">
       <div class="wrap sx-head">
         <h2>Selected work: three projects, their methods and results</h2>
@@ -364,7 +369,7 @@
 </main>
 
 <footer class="site-footer on-matte">
-  <div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div>
+  <div class="wrap"><span>© 2026 Christopher Ludwig<span class="credit" hidden></span></span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div>
 </footer>
 </body>
 </html>

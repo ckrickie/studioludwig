@@ -17,6 +17,9 @@
  *     every screen follows the cube: turn the cube and the pieces turn and slide with it
  * A rail at the bottom jumps to a side; "Open" unfolds its article.
  *
+ * Optional screen video (data-screen-video on the section, see index.html): loaded only when the
+ * projects come near, played only while the screens show the showcase, paused otherwise.
+ *
  * The way in: the screens switch to the showcase as the projects come up (and back to the
  * night if you scroll back), and when everything locks in place the wall flashes. The first time, "Selected work" glitches in front of the cube and then
  * sinks back into the outline rows behind it (the first row says the same).
@@ -299,6 +302,27 @@ export function initSides({ section, articles, cube, open }) {
   }).observe(section);
   addEventListener('resize', () => running && measure());
   document.fonts && document.fonts.ready.then(() => running && measure());
+
+  /* ---- optional screen video: swap it in index.html (data-screen-video), nothing here to change ---- */
+  const videoSrc = (section.dataset.screenVideo || '').trim();
+  if (videoSrc && !reducedMotion) {
+    const credit = (section.dataset.screenVideoCredit || '').trim(), creditEl = document.querySelector('.site-footer .credit');
+    if (credit && creditEl) { creditEl.textContent = ' · ' + credit; creditEl.hidden = false; }
+    let video = null;
+    const load = () => {
+      video = document.createElement('video');
+      Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', src: videoSrc, className: 'sx-video' });
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('error', () => video.remove());   // a missing or broken file simply shows nothing
+      wall.querySelector('.sx-prism').after(video);
+    };
+    // load when the projects are about one screen away; play only while the screens are switched over
+    new IntersectionObserver(([en], io) => { if (en.isIntersecting) { load(); io.disconnect(); } }, { rootMargin: '100% 0px' }).observe(section);
+    new MutationObserver(() => {
+      if (!video) return;
+      wall.classList.contains('live') ? video.play().catch(() => {}) : video.pause();
+    }).observe(wall, { attributes: true, attributeFilter: ['class'] });
+  }
 
   /* ---- baking (js/bake.js): the six halftone figures and the cube's far sky become images ----
      The loading screen runs these as tasks (js/main.js passes them on); without it they run
