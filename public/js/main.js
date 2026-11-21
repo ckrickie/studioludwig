@@ -12,7 +12,6 @@
  *   reveal.js       text comes in as you scroll down
  *   wipe.js         some text is uncovered by a sliding block, line by line
  *   glow.js         the background lights up a little under the mouse
- *   dancer.js       an original shadow dancer, baked into a sprite strip, on the screens
  */
 import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
