@@ -89,10 +89,15 @@
 .no-js-only { display: block; }
 .js .no-js-only { display: none; }
 
-/* ---------- Loader overlay (js/loader.js) ---------- */
-#loader { position: fixed; inset: 0; z-index: 25; background: var(--abyss); transition: opacity 0.8s ease; }
+/* ---------- Loader overlay (index.html + js/loader.js) ----------
+   Its basic display rules are inline in <head>, so it is there before this file loads. */
+#loader { background: var(--abyss); transition: opacity 0.8s ease; }
 #loader.out { opacity: 0; pointer-events: none; }
-#loader .pct { position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%); color: var(--muted); font: 600 14px/1 var(--body); letter-spacing: 0.08em; }
+#loader .ld { position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%); width: min(280px, 70vw); display: flex; justify-content: space-between;
+  color: var(--muted); font: 600 13px/1 var(--body); letter-spacing: 0.04em; }
+#loader .pct { color: var(--text); font-variant-numeric: tabular-nums; }
+#loader .bar { position: absolute; left: 50%; bottom: calc(10vh - 14px); transform: translateX(-50%); width: min(280px, 70vw); height: 2px; background: rgb(var(--moonlit-rgb) / 0.12); }
+#loader .bar i { position: absolute; inset: 0; background: var(--neon-a); transform-origin: 0 50%; transform: scaleX(0); }
 
 /* ---------- Waves (js/fx.js) ---------- */
 #waves { position: fixed; inset: 0; z-index: 29; pointer-events: none; width: 100%; height: 100%; }

@@ -15,8 +15,9 @@
  *
  * The way in: above the screen a halftone seam dissolves the night into the purple, the
  * night scene tints purple while the screen rises, and when it locks in place the screen
- * flashes. The first time, "Build it / break it" glitches in front of the cube and then
- * sinks back into the outline rows behind it (which say the same).
+ * flashes. The first time, "Selected work" glitches in front of the cube and then
+ * sinks back into the outline rows behind it (the first row says the same).
+ * The opener's two lines come from data-opener="line 1|line 2" on the section.
  *
  * Layout and look: css/sides.css. Scroll length per side: --seg there.
  * Without JavaScript the section is just its heading; reduced motion keeps the text still.
@@ -24,9 +25,10 @@
 import { halftoneFigure } from './icons.js';
 import { reducedMotion } from './fx.js';
 import { playGlitch } from './glitch.js';
+import { initSeam } from './seam.js';
 
-const ROWS = ['Build it', 'Studio Ludwig', 'Break it'];   // outline text streaming behind the cube
-const GLITCH = ['Build it', 'break it'];                  // the title that glitches in on first arrival, then sinks into the rows
+const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
+const GLITCH = ['Selected', 'work'];                                         // the title that glitches in on first arrival, then sinks into the rows
 const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
 const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
 // Prism panels. Each has its own resting angle (turn deg, scale, shift x/y in vmin) and follows the
@@ -38,7 +40,6 @@ const PRISM = [
   { rest: [-2, 1.1, 1.5, -2.5], turn: 1.25, slide: 18 },
   { rest: [5, 0.94, -2.5, 1], turn: 0.9, slide: 30 },
 ];
-const SEAM_DOT = 11;                   // halftone seam: dot spacing in px
 const GLITCH_MS = 1900;                // how long the first-arrival glitch title plays
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -49,7 +50,7 @@ export function initSides({ section, articles, cube, open }) {
   if (!section) return;
   const screen = section.querySelector('.sx-screen');
   const slot = section.querySelector('.stage-slot');
-  const heading = section.querySelector('h2').textContent;
+  const [open1, open2] = (section.dataset.opener || section.querySelector('h2').textContent).split('|');
   const n = articles.length;
   const rest = cube.restView();
   section.classList.add('sx-on');
@@ -94,18 +95,7 @@ export function initSides({ section, articles, cube, open }) {
   seam.className = 'sx-seam';
   seam.setAttribute('aria-hidden', 'true');
   section.prepend(seam);
-  // one row of dots per mask layer, each row's dots a little bigger, until they close up
-  function buildSeam() {
-    const h = seam.offsetHeight || 260, rows = Math.ceil(h / SEAM_DOT), layers = [];
-    for (let i = 0; i < rows; i++) {
-      const k = i / (rows - 1), r = Math.min(SEAM_DOT * 0.75, 0.3 + Math.pow(k, 1.6) * SEAM_DOT * 0.78);
-      layers.push(`radial-gradient(circle, #000 ${r.toFixed(2)}px, transparent ${(r + 0.7).toFixed(2)}px) ${(i % 2) * SEAM_DOT / 2}px ${i * SEAM_DOT}px / ${SEAM_DOT}px ${SEAM_DOT}px repeat-x`);
-    }
-    seam.style.webkitMaskImage = seam.style.maskImage = 'none';
-    const m = layers.join(',');
-    seam.style.setProperty('-webkit-mask', m);
-    seam.style.setProperty('mask', m);
-  }
+  initSeam(seam);   // dots floating up out of the purple (js/seam.js)
   const flash = document.createElement('div');
   flash.id = 'sx-flash';
   const glitch = document.createElement('div');
@@ -140,7 +130,6 @@ export function initSides({ section, articles, cube, open }) {
     front.style.setProperty('--cy', `${r.top - s.top + r.height / 2}px`);
     front.style.setProperty('--cr', `${r.width * 0.54}px`);
     fillRows();
-    buildSeam();
   }
 
   /* ---- what is on screen for step k (0 = opener, 1..n = sides) ---- */
@@ -148,8 +137,8 @@ export function initSides({ section, articles, cube, open }) {
   function setStep(k) {
     step = k; side = k - 1;
     const a = articles[side];
-    const t1 = a ? a.dataset.title : heading.split(' and ')[0];
-    const t2 = a ? (a.dataset.intro || a.dataset.tag) : 'and ' + heading.split(' and ').slice(1).join(' and ');   // under the name: what came out of it
+    const t1 = a ? a.dataset.title : open1;
+    const t2 = a ? (a.dataset.intro || a.dataset.tag) : (open2 || '');   // under the name: what came out of it
     l1.forEach(e => (e.textContent = t1));
     l2.forEach(e => (e.textContent = t2));
     const art = a ? halftoneFigure(a.dataset.icon) : '';

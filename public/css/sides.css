@@ -84,10 +84,11 @@ body.sx-covered .backdrop { visibility: hidden; }
 }
 
 /* ---------- The way in ----------
-   Seam: above the screen the purple dissolves into the night as halftone dots that
-   shrink upwards (mask rows built by js/sides.js). The section keeps room for it. */
+   Seam: above the screen the purple dissolves into the night as halftone dots that float
+   upwards, shrink and disappear (js/seam.js). The section keeps room for it. */
 .sides.sx-on { --seam: clamp(180px, 30vh, 320px); margin-top: var(--seam); }
-.sx-seam { position: absolute; left: 0; right: 0; top: calc(-1 * var(--seam)); height: var(--seam); background: var(--matte); pointer-events: none; }
+.sx-seam { position: absolute; left: 0; right: 0; top: calc(-1 * var(--seam)); height: var(--seam); pointer-events: none; }
+.sx-seam canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the night scene takes on the purple while the screen rises over it */
 .backdrop::after { content: ""; position: absolute; inset: 0; background: var(--matte); opacity: calc(var(--sx-rise, 0) * 0.55); pointer-events: none; }
 

@@ -33,6 +33,7 @@ public/                     everything the browser loads
   js/backdrop.js            darkens the night scene as you scroll
   js/sides.js               the side introduction: pinned, one side per scroll step (texts, speeds at the top)
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
+  js/seam.js                the animated halftone seam above the purple screen (dots floating up)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down
   js/instruments.js         interactive charts inside the articles
 src/worker.js               tiny front door: www -> apex redirect, noindex on preview hosts
@@ -49,7 +50,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
 | switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
-| turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` and call `startInstruments()` directly |
+| turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and the small loader `<script>` in `index.html` |
 | turn off the cube | remove the cube/unfold lines in `js/main.js` and `css/cube.css`; the articles then show as normal sections |
 | change what search engines / AI assistants read | `<head>` of `index.html` (title, description, JSON-LD profile) and `public/llms.txt` |
 

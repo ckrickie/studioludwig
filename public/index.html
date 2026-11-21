@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Loading screen, decided before the first paint so the page never flashes before it.
+     Shown once per browser session; js/loader.js takes it over. The timeout is a safety net
+     in case the scripts fail. -->
+<style>#loader{display:none}html.booting{overflow:hidden}html.booting #loader{display:block;position:fixed;inset:0;z-index:25;background:#07060F}</style>
+<script>try{if(sessionStorage.getItem('sl-seen')!=='1'){document.documentElement.classList.add('booting');setTimeout(function(){document.documentElement.classList.remove('booting')},12000)}}catch(e){}</script>
 <title>Christopher Ludwig – Studio Ludwig | RWTH Aachen</title>
 <meta name="description" content="Christopher Ludwig: industrial engineering student at RWTH Aachen and research assistant at the Surface Engineering Institute (IOT). Plasma diagnostics, quantitative trading research and a horse-racing prediction model, all tested out of sample.">
 <meta name="author" content="Christopher Ludwig">
@@ -116,6 +121,7 @@
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
+<div id="loader" aria-hidden="true"><div class="ld"><span class="what">Loading</span><span class="pct">0 %</span></div><div class="bar"><i></i></div></div>
 <!-- Night scene behind the page (css/backdrop.css, js/backdrop.js) -->
 <div class="backdrop" aria-hidden="true">
   <div class="bd-frame">
@@ -178,11 +184,11 @@
        With JavaScript this becomes a pinned, scroll-driven sequence (js/sides.js, css/sides.css):
        a matte purple screen rises over the night scene and the cube is introduced side by side.
        Without JavaScript it is just the heading; the articles follow below. -->
-  <section class="section sides" id="projects">
+  <section class="section sides" id="projects" data-opener="Three projects|Methods, results and limits">
     <div class="sx-screen">
       <div class="wrap sx-head">
-        <h2>Three projects and what came out of them</h2>
-        <p class="hint"><span class="for-mouse">Keep scrolling for the next side. Drag the cube or its ring to turn it; click a side to open it.</span><span class="for-touch">Keep scrolling for the next side. Swipe the cube or slide along its ring to turn it; tap a side to open it.</span></p>
+        <h2>Selected work: three projects, their methods and results</h2>
+        <p class="hint"><span class="for-mouse">Scroll to continue. Drag the cube or its ring to rotate it; select a side to open it.</span><span class="for-touch">Scroll to continue. Swipe the cube or slide along its ring to rotate it; tap a side to open it.</span></p>
       </div>
       <div class="stage-slot" aria-hidden="true"></div>
     </div>
@@ -194,7 +200,7 @@
   <div id="unfold">
     <div class="wrap">
 
-      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-intro="After costs, no edge over buy-and-hold" data-tag="Trading research engine in Rust">
+      <article class="project" id="backtest-lab" data-icon="chart" data-title="Backtest Lab" data-intro="No edge over random rules after transaction costs" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
         <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
         <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
@@ -232,7 +238,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-intro="A hair better than the market, still unprofitable" data-tag="2,465 German races vs. the market">
+      <article class="project" id="racing-model" data-icon="horse" data-title="Racing model" data-intro="Slightly more accurate than market odds; not profitable to bet" data-tag="2,465 German races vs. the market">
         <h2>Racing model</h2>
         <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
         <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
@@ -281,7 +287,7 @@
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density, read from a microwave resonance" data-tag="Electron density in coating plasmas">
+      <article class="project" id="plasma-probe" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density measured via microwave resonance" data-tag="Electron density in coating plasmas">
         <h2>Plasma probe</h2>
         <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
         <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
@@ -308,7 +314,7 @@
         <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
-      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-intro="Research at RWTH, production, business development" data-tag="Research, production, startups">
+      <article class="project" id="experience" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Research, production, startups">
         <h2>Experience</h2>
         <ol class="timeline">
           <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
@@ -319,7 +325,7 @@
         </ol>
       </article>
 
-      <article class="project" id="skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, Python, four languages" data-tag="Languages and tools">
+      <article class="project" id="skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, walk-forward evaluation, Python" data-tag="Languages and tools">
         <h2>Skills</h2>
         <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
         <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
@@ -332,7 +338,7 @@
        The cube's last side. It is always shown here instead of unfolding. -->
   <section class="finale" id="contact-end">
     <div class="wrap">
-      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-intro="Internships, research positions, project work" data-tag="Internships, research, projects">
+      <article class="project" id="contact" data-icon="mail" data-title="Contact" data-intro="Open to internships, research positions and project work" data-tag="Internships, research, projects">
         <h2>Get in touch</h2>
         <p>Internships, research positions, project work. Write here, or email <a href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a>.</p>
         <!-- Sent by src/worker.js (/api/contact). Works without JavaScript too. -->
