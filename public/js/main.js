@@ -19,6 +19,7 @@ import { initContactForm } from './contact.js';
 import { initBackdrop } from './backdrop.js';
 import { initReveal } from './reveal.js';
 import { initSides } from './sides.js';
+import { scrollToEl } from './fx.js';
 
 document.documentElement.classList.add('js');
 
@@ -50,4 +51,17 @@ runLoader(cube).then(() => {
 addEventListener('hashchange', () => {
   const i = articles.findIndex(a => '#' + a.id === location.hash);
   if (i >= 0) unfold.open(i);
+});
+
+// In-page links (menu, "See the projects") jump instead of gliding across the whole page,
+// so the scroll effects on the way (screens, flash, glitch) stay quiet. See fx.js.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const id = a.getAttribute('href').slice(1), target = id && document.getElementById(id);
+  if (!target) return;
+  e.preventDefault();
+  history.pushState(null, '', '#' + id);
+  const i = articles.findIndex(x => x.id === id);
+  i >= 0 ? unfold.open(i) : scrollToEl(target);
 });

@@ -3,9 +3,32 @@
  *
  *   wave(x, y, strength)   neon ring that spreads over the whole screen from (x, y)
  *   reducedMotion          true when the visitor asked the OS for less motion
+ *   scrollToY(top)         scroll there: smoothly if it is close, as an instant jump if it is far
+ *   scrollToEl(el, block)  the same for an element ('start' or 'center')
+ *   isJumping()            true for a moment after such a jump
+ *
+ * Why jumps: scrolling smoothly across the whole page after a click would fire every scroll-
+ * driven effect on the way (screens switching, flash, glitch, names rushing past) in two seconds.
+ * A click that goes far therefore jumps, and the page counts as "jumping" for a moment, so those
+ * effects stay quiet (js/sides.js checks isJumping()).
  */
 
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let jumpingUntil = 0;
+export const isJumping = () => performance.now() < jumpingUntil;
+export function scrollToY(top) {
+  if (!reducedMotion && Math.abs(top - scrollY) < innerHeight * 1.2) return scrollTo({ top, behavior: 'smooth' });
+  jumpingUntil = performance.now() + 700;
+  const root = document.documentElement, was = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';            // html has scroll-behavior: smooth; a jump must not glide
+  scrollTo(0, top);
+  root.style.scrollBehavior = was;
+}
+export function scrollToEl(el, block = 'start') {
+  const r = el.getBoundingClientRect();
+  scrollToY(scrollY + r.top - (block === 'center' ? (innerHeight - r.height) / 2 : 0));
+}
 
 const NS = 'http://www.w3.org/2000/svg';
 let layer = null;

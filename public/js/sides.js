@@ -26,7 +26,7 @@
  * Without JavaScript the section is just its heading; reduced motion keeps the text still.
  */
 import { halftoneFigure } from './icons.js';
-import { reducedMotion } from './fx.js';
+import { reducedMotion, isJumping } from './fx.js';
 import { playGlitch } from './glitch.js';
 
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
@@ -77,20 +77,7 @@ export function initSides({ section, articles, cube, open }) {
     <div class="sx-marquee">${ROWS.map(t => `<div class="sx-row"><span>${t}</span></div>`).join('')}</div>`;
   (document.querySelector('.backdrop') || document.body.firstElementChild).after(wall);
 
-  // the tube look fades in with the scroll: nothing at the top, fully there when the projects pin;
-  // while an article is open, the wall steps back so the text reads on a calm background
-  const unfoldPanel = document.getElementById('unfold');
-  let tubeLast = '', tubeQueued = false;
-  const tube = () => {
-    tubeQueued = false;
-    const start = section.getBoundingClientRect().top + scrollY;
-    const v = clamp(scrollY / Math.max(1, start), 0, 1);
-    const t = (v * v * (3 - 2 * v)).toFixed(3);
-    if (t !== tubeLast) { tubeLast = t; wall.style.setProperty('--tube', t); }
-    wall.classList.toggle('dim', !!(unfoldPanel && unfoldPanel.classList.contains('open')));
-  };
-  addEventListener('scroll', () => { if (!tubeQueued) { tubeQueued = true; requestAnimationFrame(tube); } }, { passive: true });
-  tube();
+
   screen.insertAdjacentHTML('beforeend', `
     <button type="button" class="btn go sx-open" hidden></button>
     <nav class="sx-rail" aria-label="Sides of the cube">${articles.map((a, i) =>
@@ -101,6 +88,36 @@ export function initSides({ section, articles, cube, open }) {
   const rows = [...wall.querySelectorAll('.sx-row')];
   const openBtn = screen.querySelector('.sx-open');
   const rail = [...screen.querySelectorAll('.sx-rail button')];
+
+  /* ---- the wall's state, kept up to date on every scroll, wherever you are on the page ----
+     - the tube look fades in: nothing at the top, fully there when the projects pin
+     - the screens switch from the night to the showcase one by one as the projects come up, and
+       back (a little higher) when you scroll back. After a jump, a reload in the middle of the page
+       or a very fast scroll they switch quietly, without the flicker.
+     - while an article is open, the wall steps back so the text reads on a calm background */
+  const unfoldPanel = document.getElementById('unfold');
+  let tubeLast = '', queued = false, lastY = null;
+  function wallState() {
+    queued = false;
+    const sr = screen.getBoundingClientRect();
+    const v = clamp(scrollY / Math.max(1, sr.top + scrollY), 0, 1);
+    const t = (v * v * (3 - 2 * v)).toFixed(3);
+    if (t !== tubeLast) { tubeLast = t; wall.style.setProperty('--tube', t); }
+    wall.classList.toggle('dim', !!(unfoldPanel && unfoldPanel.classList.contains('open')));
+    const quiet = reducedMotion || isJumping() || lastY === null || Math.abs(scrollY - lastY) > innerHeight * 0.75;
+    lastY = scrollY;
+    const risen = clamp(1 - sr.top / innerHeight, 0, 1);
+    let lit = 0;
+    screens.forEach((p, i) => {
+      const on = p.classList.contains('on');
+      if (!on && risen >= SWITCH_ON[i]) p.classList.add('on'), p.classList.toggle('quiet', quiet);
+      if (on && risen < SWITCH_ON[i] - 0.06) p.classList.remove('on', 'quiet');
+      if (p.classList.contains('on')) lit++;
+    });
+    wall.classList.toggle('live', lit === screens.length);
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(wallState); } }, { passive: true });
+  wallState();
 
   // fill each marquee row with enough copies to cover twice the screen width
   let rowW = [];
@@ -123,7 +140,7 @@ export function initSides({ section, articles, cube, open }) {
   glitch.id = 'sx-glitch';
   glitch.setAttribute('aria-hidden', 'true');
   document.body.append(flash, glitch);
-  let glitched = false, prevTop = Infinity;
+  let glitched = false, prevTop = null;
   function arrive() {
     if (reducedMotion) return;
     flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
@@ -225,20 +242,11 @@ export function initSides({ section, articles, cube, open }) {
     const sTop = screen.getBoundingClientRect().top;
     put('top', Math.round(sTop), v => (front.style.transform = `translate3d(0, ${v}px, 0)`));
     put('vis', Math.abs(sTop) < innerHeight ? '1' : '0', v => front.classList.toggle('on', v === '1'));
-    // reaching the threshold from above: flash (and the first time, the glitch title)
-    if (prevTop > 0.5 && sTop <= 0.5) arrive();
+    // reaching the threshold by scrolling down: flash (and the first time, the glitch title).
+    // Not on the first frame (a reload in the middle of the page), not after a jump (a click
+    // elsewhere) and not when the page moved too far in one frame (scroll restoration).
+    if (prevTop !== null && prevTop > 0.5 && sTop <= 0.5 && prevTop - sTop < innerHeight * 0.75 && !isJumping()) arrive();
     prevTop = sTop;
-    // the screens switch from the night scene to the showcase one by one as the projects come up,
-    // and back (a little higher) when you scroll back; the text rows show once all four have switched
-    const risen = clamp(1 - sTop / innerHeight, 0, 1);
-    let lit = 0;
-    screens.forEach((p, i) => {
-      const on = p.classList.contains('on');
-      if (!on && risen >= SWITCH_ON[i]) p.classList.add('on');
-      if (on && risen < SWITCH_ON[i] - 0.06) p.classList.remove('on');
-      if (p.classList.contains('on')) lit++;
-    });
-    put('live', lit === screens.length ? '1' : '0', v => wall.classList.toggle('live', v === '1'));
 
     // the cube sways slowly during a step
     cube.setYaw(reducedMotion ? 0 : (ease(u) - 0.5) * 0.55);
@@ -266,7 +274,7 @@ export function initSides({ section, articles, cube, open }) {
   }
   new IntersectionObserver(([en]) => {
     const on = en.isIntersecting;
-    if (on && !running) { running = true; measure(); requestAnimationFrame(frame); }
+    if (on && !running) { running = true; prevTop = null; measure(); requestAnimationFrame(frame); }
     if (!on) { running = false; front.classList.remove('on'); cube.setYaw(0); }
   }, { rootMargin: '100px 0px' }).observe(section);
   addEventListener('resize', () => running && measure());

@@ -10,7 +10,7 @@
  *
  * Without JavaScript the articles are just stacked sections (see .js rules in cube.css).
  */
-import { wave, reducedMotion } from './fx.js';
+import { wave, reducedMotion, scrollToY, scrollToEl } from './fx.js';
 
 export function createUnfold({ panel, articles, cube, stage }) {
   let current = -1, busy = false;
@@ -28,8 +28,8 @@ export function createUnfold({ panel, articles, cube, stage }) {
     sides.appendChild(b);
   });
   panel.prepend(nav);
-  nav.querySelector('[data-act="fold"]').addEventListener('click', () => close(() => stage.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' })));
-  nav.querySelector('[data-act="top"]').addEventListener('click', () => close(() => scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })));
+  nav.querySelector('[data-act="fold"]').addEventListener('click', () => close(() => scrollToEl(stage, 'center')));
+  nav.querySelector('[data-act="top"]').addEventListener('click', () => close(() => scrollToY(0)));
 
   const fold = (dir) => panel.animate(
     dir > 0
@@ -54,10 +54,10 @@ export function createUnfold({ panel, articles, cube, stage }) {
       close();
       articles[i].dispatchEvent(new CustomEvent('reveal'));   // e.g. opens the contact form
       history.replaceState(null, '', '#' + articles[i].id);
-      articles[i].scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      scrollToEl(articles[i]);
       return;
     }
-    if (busy || i === current) { panel.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (busy || i === current) { scrollToEl(panel); return; }
     busy = true;
     if (current >= 0) await fold(-1);
     cube.goTo(i);
@@ -65,7 +65,7 @@ export function createUnfold({ panel, articles, cube, stage }) {
     panel.classList.add('open');
     const c = cube.center(); cube.flash(); wave(c.x, c.y, 1.2);
     const top = panel.getBoundingClientRect().top + scrollY - 8;
-    setTimeout(() => scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' }), 250);
+    setTimeout(() => scrollToY(top), 250);   // far away (e.g. clicked at the top): a jump, so nothing on the way fires
     await fold(1);
     busy = false;
   }

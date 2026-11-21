@@ -32,7 +32,7 @@
  * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
  * rolls the cube in the screen plane, like turning a dial; a flick keeps it rolling.
  */
-import { reducedMotion } from './fx.js';
+import { reducedMotion, scrollToEl } from './fx.js';
 import { ICONS, DEEP_SKY } from './icons.js';
 
 /* ---------- quaternion helpers (w, x, y, z), CSS axes: x right, y down, z towards you ---------- */
@@ -194,7 +194,7 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   dialHit.addEventListener('touchmove', e => { if (rollDrag) e.preventDefault(); }, { passive: false });
   dialHit.addEventListener('pointerup', rollEnd);
   dialHit.addEventListener('pointercancel', rollEnd);
-  el.addEventListener('click', () => { if (spot === 'corner' && !intro) slot.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
+  el.addEventListener('click', () => { if (spot === 'corner' && !intro) scrollToEl(slot, 'center'); });   // a jump if far: nothing fires on the way
 
   /* ---- placement: jump between fixed spots ---- */
   const JUMP_MS = reducedMotion ? 0 : 450;

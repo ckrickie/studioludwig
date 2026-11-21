@@ -79,6 +79,7 @@ Rules:
 - After that: slow and ambient. The moon turns once in 20 minutes, stars twinkle, the sea rolls, the backdrop dims over 3 seconds and further on scroll.
 - The side introduction: names rush in over the first 20 % of a step, drift for 60 %, rush out over the last 20 %; outline rows move with the scroll plus a slow drift.
 - Text comes in as you scroll: each block rises 18 px and sharpens out of a soft blur (0.9 s), neighbours follow 80 ms apart; once only, never on the first screen.
+- Effects tied to scrolling only fire when you actually scroll there. A click that goes far (a cube side at the top, a menu link, Top, Fold back) jumps instead of gliding, and nothing fires on the way; a reload in the middle of the page restores the state quietly. The glitch title plays once, when you first scroll past the threshold.
 - Interactions answer quickly: cube jumps 450 ms, unfold 850 ms, fold 450 ms; easing `cubic-bezier(.7, 0, .2, 1)`.
 - `prefers-reduced-motion` turns all of it off except instant state changes.
 - Phones get the cheaper version: no blur filters on the cube, a still sea, fewer stars.
