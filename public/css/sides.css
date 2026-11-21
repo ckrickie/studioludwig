@@ -8,7 +8,9 @@
 
 /* lvh: the screen is as tall as the largest viewport, so when a phone's browser bar slides away
    nothing shows through below it; the controls at the bottom are lifted by the bar's height (dvh) */
-.sides.sx-on { --seg: 85svh; --bar: calc(100lvh - 100dvh); position: relative; height: calc(var(--seg) * var(--segs, 7) + 100lvh); padding: 0; }
+/* --bar: height of a phone browser's bar while it shows (0 elsewhere); everything at the bottom moves up with it */
+:root { --bar: calc(100lvh - 100dvh); }
+.sides.sx-on { --seg: 85svh; position: relative; height: calc(var(--seg) * var(--segs, 7) + 100lvh); padding: 0; }
 .sx-on .sx-screen { position: sticky; top: 0; height: 100lvh; overflow: hidden; }   /* no fill: the night scene stays behind the screens */
 
 /* ---------- The wall: four tall screens side by side, behind the whole page (js/sides.js) ----------
@@ -90,9 +92,10 @@
 .sx-l1, .sx-l2 { position: absolute; margin: 0; font-family: var(--display-line); line-height: 0.92; letter-spacing: -0.025em; will-change: transform; }
 /* three bands, so no two texts overlap: the name in the top band, the streaming rows in the
    middle band behind the cube, the result line in the bottom band (phones: top 88px, bottom quarter) */
-.sx-l1 { right: var(--gutter); top: 16.67%; font-weight: 800; font-size: clamp(2.6rem, 8.4vw, 10.5rem); text-transform: uppercase; white-space: nowrap;
+.sx-l1 { right: var(--gutter); top: max(16.67%, 132px); font-weight: 800; font-size: clamp(2.6rem, 8.4vw, 10.5rem); text-transform: uppercase; white-space: nowrap;
   transform: translate3d(calc(var(--x1, 0) * 1vw), -50%, 0); }
-.sx-l2 { left: var(--gutter); top: calc(66.67% + 28px); max-width: 82vw; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 4rem);
+/* the result line hangs above the open button (bottom-anchored, moves with the browser bar like the button) */
+.sx-l2 { left: var(--gutter); bottom: calc(144px + var(--bar)); max-width: 82vw; font-weight: 700; font-size: clamp(1.4rem, 3.6vw, 4rem);
   transform: translate3d(calc(var(--x2, 0) * 1vw), 0, 0); }
 .sx-solid p { color: var(--moonlit); }
 .sx-outline p { color: transparent; -webkit-text-stroke: 1.5px var(--moonlit); }
@@ -105,7 +108,7 @@
   /* top row: below the how-to label; long names wrap instead of running off the left edge */
   .sx-l1 { top: 88px; left: var(--gutter); font-size: 10.5vw; white-space: normal; text-align: right; transform: translate3d(calc(var(--x1, 0) * 1vw), 0, 0); }
   /* bottom row: result line first, then the open button and the rail below it */
-  .sx-l2 { top: calc(75% + 10px); max-width: none; right: var(--gutter); font-size: 5.2vw; line-height: 1; }
+  .sx-l2 { bottom: calc(140px + var(--bar)); max-width: none; right: var(--gutter); font-size: 5.2vw; line-height: 1; }
   .sx-marquee { padding: 25.5vh 0; gap: 3vh; }
   .sx-row { font-size: 12vw; }
   .sx-open { bottom: calc(74px + var(--bar)); left: var(--gutter); right: var(--gutter); }
