@@ -32,7 +32,7 @@ import { halftoneFigure, halftoneSvg, deepSkySvg } from './icons.js';
 import { bake, colour, whenIdle } from './bake.js';
 import { reducedMotion, isJumping, view } from './fx.js';
 import { createScreenFx } from './screenfx.js';
-import { videoAllowed, onPerfChange } from './perf.js';
+import { videoAllowed, onPerfChange, perfLevel } from './perf.js';
 import { playGlitch } from './glitch.js';
 
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // outline text streaming behind the cube
@@ -325,9 +325,11 @@ export function initSides({ section, articles, cube, open }) {
     Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto', src: wanted.src, className: 'sx-video' });
     video.setAttribute('aria-hidden', 'true');
     video.addEventListener('error', () => { if (fx) fx.destroy(); fx = null; video.remove(); });   // a missing or broken file simply shows nothing
+    // phones pause muted videos they think nobody sees; while the screens show it, start it again
+    video.addEventListener('pause', () => { if (video && wall.classList.contains('live') && !document.hidden) setTimeout(() => video && wall.classList.contains('live') && video.play().catch(() => {}), 250); });
     wall.append(video);
     fx = createScreenFx({ video, panes: screens, host: wall, reduced: reducedMotion });
-    fx.set(wanted);
+    fx.set(perfLevel() < 2 ? { ...wanted, fps: 15 } : wanted);
     wall.style.setProperty('--vc-op', String(wanted.opacity ?? 0.5));   // strength set in the admin panel
     if (wall.classList.contains('live')) { video.play().catch(() => {}); fx.start(); }
   };
@@ -350,7 +352,8 @@ export function initSides({ section, articles, cube, open }) {
     .then(mount);
   // load when the projects are about one screen away; play only while the screens are switched over
   new IntersectionObserver(([en], io) => { if (en.isIntersecting) { near = true; mount(); io.disconnect(); } }, { rootMargin: '100% 0px' }).observe(section);
-  onPerfChange(() => {
+  onPerfChange(l => {
+    if (fx && l < 2) fx.set({ fps: 15 });            // lite: the screens are drawn less often
     if (videoAllowed() || !video) return;
     if (fx) { fx.destroy(); fx = null; }
     video.pause(); video.removeAttribute('src'); video.load(); video.remove(); video = null;

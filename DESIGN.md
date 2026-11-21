@@ -92,9 +92,11 @@ Rules:
   - Loops only run while their part of the page is on screen.
   - The device decides how much runs (js/perf.js): at the end of the loading screen ("Calibrating") frame times are
     measured while the cube spins, and the connection is read from what just downloaded. Three levels: full;
-    lite (no screen video, no mouse light; also on 2-core / 2 GB devices); min (also still sea, still stars,
-    no tube flicker). A slow connection (data saver, 2G/3G, under 1.5 Mbit/s) means no video on any level.
-    While browsing, a watchdog steps down a level after 6 s of mostly late frames, never back up in that visit.
+    lite (no mouse light, the screen video drawn 15 instead of 30 times a second; median frame over 24 ms or 30 %
+    late frames, or a 1 GB device); min (no screen video, still sea, still stars, no tube flicker; median over 40 ms
+    or 60 % late). The video is the last thing to go. A really slow connection (data saver, 2G, under 0.8 Mbit/s
+    measured on files over 50 kB) means no video on any level.
+    While browsing, a watchdog steps down a level after ~9 s of mostly late frames, never back up in that visit.
     `?perf=full|lite|min` forces a level for the session, `?perf=auto` lets it decide again.
 - Screen video (js/screenfx.js): never laid over the wall. Every screen draws its own part of the video into a
   small canvas under its scanlines and vignette, at mosaic resolution (pixel size set in the admin panel), blown up

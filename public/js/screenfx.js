@@ -55,7 +55,7 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
   const src = document.createElement('canvas'), sctx = src.getContext('2d');
   let srcScale = 1;
   let params = { pixel: 6, glitch: 0.35, invert: false, scale: 1, x: 0, y: 0 };
-  let W = 0, H = 0, place = null, raf = 0, last = 0, running = false, noise = [];
+  let W = 0, H = 0, place = null, raf = 0, last = 0, running = false, noise = [], frameMs = FRAME_MS;
 
   function measure() {
     const hr = host.getBoundingClientRect();
@@ -109,8 +109,12 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, cw, ch);
     if (g && g.kind === 'drop') {
+      // signal lost: clearly static (a faint one just looked like the picture had vanished), with a brighter band rolling through
       ctx.drawImage(noise[(Math.random() * noise.length) | 0], (Math.random() * 6) | 0, (Math.random() * 6) | 0, cw, ch, 0, 0, cw, ch);
-      ctx.globalAlpha = 0.55; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1;
+      const by = (((now - g.start) / 4) % (ch + 8)) - 4;
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgb(90 90 110)'; ctx.fillRect(0, by, cw, Math.max(2, ch * 0.06));
+      ctx.globalCompositeOperation = 'source-over';
       return toAlpha(s);
     }
     if (!place) return toAlpha(s);
@@ -175,13 +179,13 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
   function frame(now) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    if (now - last < FRAME_MS || video.readyState < 2) return;
+    if (now - last < frameMs || video.readyState < 2 || video.seeking) return;   // between frames (loop point, seek): keep the last picture
     last = now;
     if (place) sctx.drawImage(video, 0, 0, place.w * srcScale, place.h * srcScale);
     const rate = reduced ? 0 : 0.04 + params.glitch * 0.9;        // glitches per screen per second
     for (const s of screens) {
       if (!s.rect) continue;
-      if (!s.glitch && rate && Math.random() < rate * FRAME_MS / 1000) startGlitch(s, now);
+      if (!s.glitch && rate && Math.random() < rate * frameMs / 1000) startGlitch(s, now);
       drawScreen(s, now);
     }
     // now and then the whole wall loses sync for a moment
@@ -194,6 +198,7 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
 
   return {
     set(p) {
+      if (p.fps) frameMs = Math.max(FRAME_MS, 1000 / p.fps);
       const pixelChanged = p.pixel != null && p.pixel !== params.pixel;
       params = { ...params, ...p };
       pixelChanged ? measure() : rePlace();

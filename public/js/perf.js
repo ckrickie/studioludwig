@@ -1,19 +1,20 @@
 /**
  * perf.js: how much this device and connection can take, and switching effects off when they can't.
  *
- * Levels: 2 full, 1 lite (no screen video, no mouse light), 0 min (also a still sea, no twinkling,
- * no screen flicker). html gets .perf-lite / .perf-min; JS modules ask videoAllowed() / perfLevel()
+ * Levels: 2 full; 1 lite (no mouse light, the screen video drawn less often); 0 min (no screen video,
+ * a still sea, no twinkling, no screen flicker). The video is the last thing to go.
+ * html gets .perf-lite / .perf-min; JS modules ask videoAllowed() / perfLevel()
  * and listen with onPerfChange().
  *
  * Where the level comes from:
  * - the loading screen: once everything is in, it measures frame times while its last spin plays
  *   (measureFrames), and reads the connection from what it just downloaded (networkSlow);
- * - a watchdog while browsing: if frames keep coming late, it steps down one level (never up);
+ * - a watchdog while browsing: if frames keep coming late for ~9 s, it steps down one level (never up);
  * - a returning visitor without the loading screen starts from the last result (kept a week);
  * - ?perf=full|lite|min in the address forces a level for the session (for testing).
  */
 
-const KEY = 'sl-perf', FORCE = 'sl-perf-force';
+const KEY = 'sl-perf-v2', FORCE = 'sl-perf-force';   // v2: older, stricter results are ignored
 const NAMES = ['min', 'lite', 'full'];
 const listeners = new Set();
 let level = 2, slowNet = false, forced = false;
@@ -49,7 +50,7 @@ function set(next, why) {
 }
 
 export const perfLevel = () => level;
-export const videoAllowed = () => level >= 2 && !slowNet;
+export const videoAllowed = () => level >= 1 && !slowNet;
 export function onPerfChange(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 
 /* Frame times over a short window: resolves with { median, long } (long = share of frames over 34 ms). */
@@ -72,27 +73,28 @@ export function measureFrames(ms = 600) {
 /* Connection: the browser's own hints where it has them, else the speed of what actually downloaded. */
 export function networkSlow() {
   const c = navigator.connection || {};
-  if (c.saveData) return true;
-  if (/(^|-)2g|3g/.test(c.effectiveType || '')) return true;
-  if (typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 1.5) return true;
+  if (c.saveData) return true;                                       // the visitor asked to save data
+  if (/2g/.test(c.effectiveType || '')) return true;                 // 2g or slow-2g ("3g" is reported for many fine mobile links)
+  if (typeof c.downlink === 'number' && c.downlink > 0 && c.downlink < 0.6) return true;
+  // Measured: only larger files count; small ones are all latency and would make any phone look slow.
   let bytes = 0, ms = 0;
   for (const e of performance.getEntriesByType('resource')) {
-    if (!e.transferSize || e.transferSize < 8000 || !e.responseEnd || !e.responseStart) continue;   // cached or tiny: says nothing
+    if (!e.transferSize || e.transferSize < 50000 || !e.responseEnd || !e.responseStart) continue;
     bytes += e.transferSize; ms += Math.max(1, e.responseEnd - e.responseStart);
   }
-  if (bytes < 60000) return false;                         // too little came over the wire to judge
-  return (bytes * 8) / (ms / 1000) / 1e6 < 1.5;          // under 1.5 Mbit/s while downloading
+  if (bytes < 300000) return false;                                  // too little came over the wire to judge
+  return (bytes * 8) / (ms / 1000) / 1e6 < 0.8;                     // under 0.8 Mbit/s while downloading
 }
 
 /* Called by the loading screen with its measurements. */
 export function decide(frames) {
   if (forced) return level;
   slowNet = networkSlow();
-  const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+  const mem = navigator.deviceMemory;
   let next = 2;
-  if (frames.median > 34 || frames.long > 0.5) next = 0;
-  else if (frames.median > 21 || frames.long > 0.2) next = 1;
-  if ((mem && mem <= 2) || (cores && cores <= 2)) next = Math.min(next, 1);
+  if (frames.median > 40 || frames.long > 0.6) next = 0;             // under ~25 fps while spinning: really struggling
+  else if (frames.median > 24 || frames.long > 0.3) next = 1;
+  if (mem && mem <= 1) next = Math.min(next, 1);
   level = next;
   apply(); save();
   console.info(`[studioludwig] effects: ${NAMES[level]} (frames ${frames.median.toFixed(1)} ms median, ${Math.round(frames.long * 100)} % late${slowNet ? ', slow connection: no video' : ''})`);
@@ -100,7 +102,7 @@ export function decide(frames) {
   return level;
 }
 
-/* While browsing: two 3-second windows in a row with mostly late frames step down one level. */
+/* While browsing: three 3-second windows in a row with mostly late frames step down one level. */
 export function startWatchdog(isBusy = () => false) {
   if (forced) return;
   let d = [], prev = 0, t0 = performance.now(), bad = 0;
@@ -115,8 +117,8 @@ export function startWatchdog(isBusy = () => false) {
     if (d.length >= 20) {
       d.sort((a, b) => a - b);
       const median = d[d.length >> 1], long = d.filter(x => x > 34).length / d.length;
-      bad = median > 28 || long > 0.4 ? bad + 1 : 0;
-      if (bad >= 2) { bad = 0; set(level - 1, `lag while browsing: ${median.toFixed(0)} ms median`); }
+      bad = median > 34 || long > 0.5 ? bad + 1 : 0;
+      if (bad >= 3) { bad = 0; set(level - 1, `lag while browsing: ${median.toFixed(0)} ms median`); }
     }
     d = [];
   };
