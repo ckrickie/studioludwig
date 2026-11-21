@@ -22,7 +22,7 @@ public/                     everything the browser loads
   css/base.css              layout and typography
   css/cube.css              cube, unfold panel, loader, waves
   css/backdrop.css          the animated night scene behind the homepage
-  css/sides.css             the side introduction: a wall of tube screens that flicker on, prism, outline rows, names
+  css/sides.css             the side introduction: four tall screens that flicker on, prism, outline rows, names
   js/main.js                wires the modules together (one line per gimmick)
   js/cube.js                3D cube: jumps hero / corner / stage, drag or flick to turn (keeps floating), click a side
   js/unfold.js              a clicked side folds open downwards into the full article

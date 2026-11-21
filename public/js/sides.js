@@ -1,9 +1,9 @@
 /**
  * sides.js: the "side introduction" on the projects stage.
  *
- * Styled after a concert's band-member introduction: when you scroll into the projects, a wall
- * of purple screens covering the whole background rises, its screens flicker on in a scattered
- * order, and it stays pinned while you scroll on.
+ * Styled after a concert's band-member introduction: when you scroll into the projects, four tall
+ * purple screens side by side, covering the whole background, rise, flicker on in a scattered
+ * order, and stay pinned while you scroll on.
  * Every scroll step introduces one side of the cube:
  *   - the cube (middleground) turns to that side and sways slowly
  *   - the side's name rushes in, solid; where it crosses the cube it is only an outline,
@@ -30,12 +30,12 @@ const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   /
 const GLITCH = ['Selected', 'work'];                                         // the title that glitches in on first arrival, then sinks into the rows
 const ROW_SPEED = [0.55, -0.8, 0.4];   // px of sideways travel per px scrolled (sign = direction)
 const ROW_DRIFT = 0.018;               // px per ms, so the rows also move while you do not scroll
-// The wall: a grid of screens covering the whole background (4 x 3, phones 3 x 4).
+// The wall: four tall screens side by side, covering the whole background with no gaps.
 // Each screen shows the side's figure from its own angle and follows the cube with its own
 // strength: rest = [turn deg, scale, shift x vmin, shift y vmin], turn = how much of the cube's
 // in-plane turn it copies, slide = how far (vmin) it moves when the side faces away.
 // The values come from a fixed seed, so the wall looks the same on every visit.
-const TILES = 12;
+const TILES = 4;
 const GLITCH_MS = 1900;            // how long the first-arrival glitch title plays
 const seeded = (seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646)(97);
 const PRISM = Array.from({ length: TILES }, () => ({
@@ -135,7 +135,7 @@ export function initSides({ section, articles, cube, open }) {
       const pr = p.getBoundingClientRect();
       const x = pr.left - s.left + p.clientLeft, y = pr.top - s.top + p.clientTop;
       Object.assign(panes[i].style, { left: `${-x}px`, top: `${-y}px`, width: `${s.width}px`, height: `${s.height}px` });
-      rects += `<rect x='${x.toFixed(1)}' y='${y.toFixed(1)}' width='${p.clientWidth}' height='${p.clientHeight}' rx='7'/>`;
+      rects += `<rect x='${x.toFixed(1)}' y='${y.toFixed(1)}' width='${p.clientWidth}' height='${p.clientHeight}'/>`;
     });
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${Math.round(s.width)}' height='${Math.round(s.height)}'>${rects}</svg>`;
     document.documentElement.style.setProperty('--wall-mask', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
