@@ -74,7 +74,8 @@ Everything also works without JavaScript: the articles are then shown one after 
 ## Admin panel
 
 studioludwig.de/admin changes the video on the screen wall without touching code: load a source, cut it (start, end),
-choose Loop or Back and forth, set size, position (drag the figure), dot spacing, glitches and transparency, then
+choose Loop or Back and forth, set size, position (drag the figure), dot spacing, glitches, transparency and how the
+bottom row of screens on phones shows it (mirrored, same, upside down), then
 "Put it live". The preview is the real wall at real size (Desktop or Phone), with the screens, the outline rows and
 the projects' opening lines, so placement there matches the devices.
 A cut is baked in your browser into a new clip (forward, and for Back and forth the same frames reversed, max. 30 s),
@@ -102,7 +103,7 @@ Until both exist, /admin says it is not set up and the site shows no video. What
 - Every change needs the session plus this site's exact Origin plus a custom header that cross-site forms and images cannot send.
 - Uploads: only MP4/WebM, checked by their first bytes, not the file name; exact declared size, max 95 MB; stored under a random
   name the server picks. Videos are served with `nosniff` and a sandboxing CSP, so even a disguised file cannot run as a page.
-- Edit values (start, end, mode, size, position, pixels, glitches, transparency) are accepted only as numbers in fixed ranges and a mode
+- Edit values (start, end, mode, size, position, dots, glitches, transparency, bottom row) are accepted only as numbers in fixed ranges and a mode
   from a fixed list; anything else is refused.
 - The credit is stored as plain text (control, zero-width, direction-override characters and `<` `>` removed) and the site
   only inserts it as text.

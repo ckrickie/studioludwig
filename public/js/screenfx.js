@@ -9,7 +9,9 @@
    dropout to static, block shift, vertical roll), now and then all of them at once.
 
    Placement: the video stands on the bottom edge, as tall as the wall, centred; size and position
-   from the admin panel scale it from its bottom centre and move it by % of its own size.
+   from the admin panel scale it from its bottom centre and move it by % of its own size. A wall with
+   several rows of screens (phones: two) gets the video once per row, placed the same way in each;
+   rows below the first are mirrored, the same, or upside down (admin setting "rows").
 
    Used by js/sides.js on the site and by the editor preview in the admin panel (same look in both).
    Cost: each screen's canvas has one pixel per dot and is coloured there; the browser scales it up
@@ -50,7 +52,8 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
   });
   const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
   const src = document.createElement('canvas'), sctx = src.getContext('2d', { willReadFrequently: true });   // the video at one sample per dot (kept in memory: the screens copy from it)
-  let params = { pixel: 6, glitch: 0.35, invert: false, scale: 1, x: 0, y: 0 };
+  let params = { pixel: 6, glitch: 0.35, invert: false, scale: 1, x: 0, y: 0, rows: 'mirror' };
+  let rowH = 0;
   let W = 0, H = 0, place = null, raf = 0, last = 0, running = false, noise = [], frameMs = FRAME_MS;
 
   /* Layout sizes (offset*), not screen rectangles: the editor shows the wall scaled down, and the
@@ -68,6 +71,10 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
       s.col.style.height = s.col.height * step + 'px';
       s.col.style.setProperty('--dot', step + 'px');
     }
+    // rows of screens: each row is a wall of its own for the video
+    const tops = [...new Set(screens.map(s => s.rect.y))].sort((a, b) => a - b);
+    rowH = H / Math.max(1, tops.length);
+    for (const s of screens) { s.row = tops.indexOf(s.rect.y); s.rowY = s.rect.y - s.row * rowH; }
     const big = screens.reduce((m, s) => Math.max(m, s.low.width, s.low.height), 0) + 8;
     noise = [0, 1, 2].map(() => {
       const c = document.createElement('canvas'); c.width = c.height = big;
@@ -81,7 +88,7 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
 
   function rePlace() {
     const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
-    place = W ? placement(W, H, aspect, params) : null;
+    place = W ? placement(W, rowH || H, aspect, params) : null;
     if (place) {
       const k = 1 / Math.max(3, params.pixel);
       src.width = Math.max(2, Math.round(place.w * k));
@@ -112,12 +119,17 @@ export function createScreenFx({ video, panes, host, canvasClass = 'sx-vc', redu
       return;
     }
     if (!place) return;
-    let dx = (place.x - s.rect.x + s.jx) / step, dy = (place.y - s.rect.y + s.jy) / step;
+    // where this screen sits in its row; lower rows can show the row mirrored or upside down
+    const flipX = s.row > 0 && params.rows === 'mirror', flipY = s.row > 0 && params.rows === 'flip';
+    const px = flipX ? W - s.rect.x - s.rect.w : s.rect.x, py = flipY ? rowH - s.rowY - s.rect.h : s.rowY;
+    let dx = (place.x - px + s.jx) / step, dy = (place.y - py + s.jy) / step;
     const dw = place.w / step, dh = place.h / step;
     if (g && g.kind === 'roll') dy += ((now - g.start) / 9) % ch;
     ctx.imageSmoothingEnabled = true;
+    if (flipX || flipY) ctx.setTransform(flipX ? -1 : 1, 0, 0, flipY ? -1 : 1, flipX ? s.rect.w / step : 0, flipY ? s.rect.h / step : 0);
     ctx.drawImage(src, dx, dy, dw, dh);
     if (g && g.kind === 'roll') ctx.drawImage(src, dx, dy - ch, dw, dh);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (params.invert) { ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.globalCompositeOperation = 'source-over'; }
     if (s.gain < 1) { ctx.globalAlpha = 1 - s.gain; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); ctx.globalAlpha = 1; }
     if (!g) return;

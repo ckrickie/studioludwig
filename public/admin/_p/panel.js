@@ -4,7 +4,7 @@ import { bake, canBake, MAX_BOUNCE_S } from './bake.js';
 import { createScreenFx } from '/js/screenfx.js';
 
 const MAX_BYTES = 95 * 1024 * 1024;
-const DEVICES = { desktop: { w: 1440, h: 900, panes: 4, maxH: 620 }, phone: { w: 390, h: 844, panes: 8, maxH: 620 } };
+const DEVICES = { desktop: { w: 1440, h: 900, panes: 4, rows: 1, maxH: 620 }, phone: { w: 390, h: 844, panes: 8, rows: 2, maxH: 620 } };
 const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // same rows as ROWS in /js/sides.js
 const SRC_OK = /^\/media\/screen\/[a-f0-9]{32}\.(mp4|webm)$/;
 
@@ -54,6 +54,9 @@ export function mount(root, { api, upload, state: first, signOut }) {
   const fit = h('div.r-fit', {}, [stage, empty]);
   const devDesk = h('button.r-seg', { type: 'button', 'aria-pressed': 'true', text: 'Desktop' });
   const devPhone = h('button.r-seg', { type: 'button', 'aria-pressed': 'false', text: 'Phone' });
+  // phones have two rows of screens; each shows the video, the lower one as chosen here
+  const ROWMODES = [['mirror', 'Mirrored'], ['same', 'Same'], ['flip', 'Upside down']];
+  const rowBtns = ROWMODES.map(([v, t]) => h('button.r-seg', { type: 'button', 'aria-pressed': 'false', text: t, 'data-v': v }));
   const fill = h('div.r-fill'), head = h('div.r-head');
   const hStart = h('button.r-h.r-h-start', { type: 'button', role: 'slider', 'aria-label': 'Start' });
   const hEnd = h('button.r-h.r-h-end', { type: 'button', role: 'slider', 'aria-label': 'End' });
@@ -113,7 +116,11 @@ export function mount(root, { api, upload, state: first, signOut }) {
       h('button.r-link', { type: 'button', text: 'Leave', onclick: () => signOut() })
     ]),
     h('section.r-screen', {}, [
-      h('div.r-row.r-devices', {}, [h('div.r-segs', { role: 'group', 'aria-label': 'Preview size' }, [devDesk, devPhone])]),
+      h('div.r-row.r-devices', {}, [
+        h('div.r-segs', { role: 'group', 'aria-label': 'Preview size' }, [devDesk, devPhone]),
+        h('span.r-t', { text: 'Bottom row on phones' }),
+        h('div.r-segs', { role: 'group', 'aria-label': 'Bottom row on phones' }, rowBtns)
+      ]),
       fit,
       h('p.r-hint', { text: 'Drag the figure to place it. Dark parts get no dots, so the screens show through.' })
     ]),
@@ -141,7 +148,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   const sameCut = (a, b) => a.mode === b.mode && Math.abs(a.start - b.start) < 0.01 &&
     ((a.end == null && b.end == null) || (a.end != null && b.end != null && Math.abs(a.end - b.end) < 0.01));
   const sameLook = (a, b) => Math.abs(a.scale - b.scale) < 0.001 && Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01 &&
-    a.pixel === b.pixel && Math.abs(a.glitch - b.glitch) < 0.001 && Math.abs(a.opacity - b.opacity) < 0.001;
+    a.pixel === b.pixel && Math.abs(a.glitch - b.glitch) < 0.001 && Math.abs(a.opacity - b.opacity) < 0.001 && a.rows === b.rows;
 
   /* the preview runs through the same screen filter as the site */
   let device = 'desktop', fx = null, k = 1;
@@ -169,6 +176,11 @@ export function mount(root, { api, upload, state: first, signOut }) {
     fitStage();
     buildWall();
   }
+  for (const b of rowBtns) b.addEventListener('click', () => {
+    edit.rows = b.getAttribute('data-v');
+    if (device !== 'phone') setDevice('phone');            // show where it matters
+    applyTransform(); drawTimeline();
+  });
   devDesk.addEventListener('click', () => setDevice('desktop'));
   devPhone.addEventListener('click', () => setDevice('phone'));
   const fitRo = new ResizeObserver(fitStage);
@@ -184,15 +196,16 @@ export function mount(root, { api, upload, state: first, signOut }) {
     if (two) l2.textContent = two.slice(0, 120);
   }).catch(() => {});
 
-  /* size of the video's box in wall pixels (same rule as js/screenfx.js), to turn a drag into % */
+  /* size of the video's box in wall pixels (same rule as js/screenfx.js: one row of screens high), to turn a drag into % */
   function boxSize() {
-    const H = stage.offsetHeight;
+    const H = stage.offsetHeight / DEVICES[device].rows;
     const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
     return { w: H * aspect || 1, h: H || 1 };
   }
 
   function applyTransform() {
-    if (fx) fx.set({ scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, invert: flip.checked });
+    if (fx) fx.set({ scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, invert: flip.checked, rows: edit.rows });
+    for (const b of rowBtns) b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === edit.rows));
     zoom.value = String(edit.scale);
     zoomVal.textContent = Math.round(edit.scale * 100) + '%';
     pixel.value = String(edit.pixel);
@@ -435,6 +448,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   });
 
   if (edit.pixel < 4) edit.pixel = 4;
+  if (!edit.rows) edit.rows = 'mirror';
   fitRo.observe(root);
   setDevice('desktop');
   render();

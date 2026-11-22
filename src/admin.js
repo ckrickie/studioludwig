@@ -279,7 +279,7 @@ async function storeUpload(request, env, kind) {
 
 /* ---------- state ---------- */
 
-const DEFAULT_EDIT = { v: 2, start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35, opacity: 0.5 };
+const DEFAULT_EDIT = { v: 2, start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35, opacity: 0.5, rows: 'mirror' };
 
 /* Placement v1 (first version): the video sat at the left, at most 60 % of the wall wide. v2: it stands
    centred, as tall as the wall. Old size/position are converted so a 1440 x 900 screen looks the same. */
@@ -319,8 +319,10 @@ function cleanEdit(e) {
     y: num(e.y, -100, 100),
     pixel: num(e.pixel, 1, 24),
     glitch: num(e.glitch, 0, 1),
-    opacity: num(e.opacity, 0.05, 1)
+    opacity: num(e.opacity, 0.05, 1),
+    rows: e.rows === undefined ? 'mirror' : ['mirror', 'same', 'flip'].includes(e.rows) ? e.rows : null
   };
+  if (!out.rows) return null;
   if ([out.start, out.scale, out.x, out.y, out.pixel, out.glitch, out.opacity].some(Number.isNaN) || Number.isNaN(out.end) || !out.mode) return null;
   if (out.end !== null && out.end <= out.start + 0.2) return null;
   return out;
@@ -335,7 +337,7 @@ function publicState(config, admin = false) {
     src: mediaSrc(live),
     credit: config.credit || '',
     invert: config.invert === true,
-    scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, opacity: edit.opacity
+    scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, opacity: edit.opacity, rows: edit.rows
   };
   if (admin) {
     const info = v => (v ? { src: mediaSrc(v), type: v.type, size: v.size, uploaded: v.uploaded } : null);

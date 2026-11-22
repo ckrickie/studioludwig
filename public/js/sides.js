@@ -345,7 +345,8 @@ export function initSides({ section, articles, cube, open }) {
       if (!ok) return fallback();
       const num = (v, lo, hi, d) => (typeof v === 'number' && v >= lo && v <= hi ? v : d);
       wanted = { src: cfg.src, invert: cfg.invert === true, scale: num(cfg.scale, 0.3, 4, 1), x: num(cfg.x, -100, 100, 0), y: num(cfg.y, -100, 100, 0),
-        pixel: num(cfg.pixel, 1, 24, 6), glitch: num(cfg.glitch, 0, 1, 0.35), opacity: num(cfg.opacity, 0.05, 1, 0.5) };
+        pixel: num(cfg.pixel, 1, 24, 6), glitch: num(cfg.glitch, 0, 1, 0.35), opacity: num(cfg.opacity, 0.05, 1, 0.5),
+        rows: ['mirror', 'same', 'flip'].includes(cfg.rows) ? cfg.rows : 'mirror' };
       setCredit(cfg.credit);
     })
     .catch(fallback)

@@ -102,7 +102,8 @@ Rules:
   Like the figures, it becomes a dot screen turned 28 degrees (dots of one size, each as strong as the video
   under it; mid tones kitsune violet, bright parts moonlit white; black has no dots, so the matte shows through).
   It stands on the bottom edge, as tall as the wall, centred, the way the figures fill the wall; size and position
-  from the admin panel. Every screen draws its own part under its scanlines and vignette and sits a little off its
+  from the admin panel. On phones the wall has two rows of screens: each row shows the video, placed the same way,
+  the lower one mirrored by default (or the same, or upside down: admin setting). Every screen draws its own part under its scanlines and vignette and sits a little off its
   neighbours (a pixel or two, its own brightness), so the picture breaks at the seams like a real video wall.
   Glitches hit one screen at a time (tear, colour split in bloom and moonlight, freeze, dropout to static, block
   shift, vertical roll), rarely all at once; their rate, the dot spacing and the transparency are admin settings.
