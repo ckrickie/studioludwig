@@ -174,7 +174,11 @@ html.sx-snapping { scroll-snap-type: y proximity; }
 .sx-snap { position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--seg) * (var(--k) + 0.5)); scroll-snap-align: start; pointer-events: none; }
 
 /* ---------- The bottom of the page: contact and legal links on the same purple ---------- */
-.finale { background: var(--matte); padding: clamp(48px, 9vh, 104px) 0 clamp(48px, 8vh, 96px); position: relative; }
+.finale { background: var(--matte); padding: clamp(48px, 9vh, 104px) 0 clamp(48px, 8vh, 96px); position: relative;
+  /* at least one screen tall: otherwise, scrolled to the very bottom, the tail of the pinned screen above
+     (opening lines, button, tabs) stayed in view and looked like it followed you down */
+  min-height: 100vh; min-height: 100lvh; display: flex; flex-direction: column; justify-content: center; }
+.finale > * { width: 100%; }   /* keep the usual column width and left edge inside the flex column */
 .js .finale .project { display: block; }
 /* big caps: no halo behind them, and pulled left by the L's side bearing so the edge lines up with the text by eye */
 .finale .project > h2 { max-width: 18ch; margin-left: -0.05em; font-size: clamp(2rem, 4.6vw, 4rem); text-transform: uppercase; letter-spacing: -0.03em; text-shadow: none; }
