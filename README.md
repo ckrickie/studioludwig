@@ -41,7 +41,8 @@ public/                     everything the browser loads
   js/sides.js               the screens behind the page and the side introduction: pinned, one side per scroll step (texts, speeds at the top)
   js/wipe.js                text uncovered line by line by a sliding block (elements with data-wipe)
   js/glow.js                soft light under the mouse
-  js/screenfx.js            shows the screen video through the wall's screens: mosaic, seams, glitches (also used by the editor)
+  js/screenfx.js            shows the screen video through the wall's screens in halftone dots, with seams and glitches (also the editor preview)
+  assets/dotmask.svg        the 28-degree dot screen the video is cut into (one tile, repeats every 17 dots)
   js/perf.js                measures the device and connection while loading; switches effects off where it lags
   js/bake.js                draws vector pictures once into images (halftone figures, the cube's sky) during loading
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
@@ -73,7 +74,9 @@ Everything also works without JavaScript: the articles are then shown one after 
 ## Admin panel
 
 studioludwig.de/admin changes the video on the screen wall without touching code: load a source, cut it (start, end),
-choose Loop or Back and forth, set size, position (drag the figure), pixel size, glitches and transparency, then "Put it live".
+choose Loop or Back and forth, set size, position (drag the figure), dot spacing, glitches and transparency, then
+"Put it live". The preview is the real wall at real size (Desktop or Phone), with the screens, the outline rows and
+the projects' opening lines, so placement there matches the devices.
 A cut is baked in your browser into a new clip (forward, and for Back and forth the same frames reversed, max. 30 s),
 so visitors only ever play a plain loop; the source stays stored for re-cutting. Size, position, pixels, glitches and
 transparency are applied live on the site and need no baking. Baking needs a current Chrome, Edge or Safari.

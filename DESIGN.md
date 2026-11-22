@@ -98,12 +98,15 @@ Rules:
     measured on files over 50 kB) means no video on any level.
     While browsing, a watchdog steps down a level after ~9 s of mostly late frames, never back up in that visit.
     `?perf=full|lite|min` forces a level for the session, `?perf=auto` lets it decide again.
-- Screen video (js/screenfx.js): never laid over the wall. Every screen draws its own part of the video into a
-  small canvas under its scanlines and vignette, at mosaic resolution (pixel size set in the admin panel), blown up
-  pixelated; brightness becomes opacity, so black is see-through. Each screen is slightly off from its neighbours
-  (a pixel or two, its own brightness and tint), so the picture breaks at the seams like a real video wall.
-  Glitches hit one screen at a time (tear, colour split, freeze, dropout to static, block shift, vertical roll),
-  rarely all at once; their rate is the "Glitches" setting. Phones draw it 20 times a second, others 30.
+- Screen video (js/screenfx.js): never laid over the wall, shown *by* the screens in the wall's own halftone.
+  Like the figures, it becomes a dot screen turned 28 degrees (dots of one size, each as strong as the video
+  under it; mid tones kitsune violet, bright parts moonlit white; black has no dots, so the matte shows through).
+  It stands on the bottom edge, as tall as the wall, centred, the way the figures fill the wall; size and position
+  from the admin panel. Every screen draws its own part under its scanlines and vignette and sits a little off its
+  neighbours (a pixel or two, its own brightness), so the picture breaks at the seams like a real video wall.
+  Glitches hit one screen at a time (tear, colour split in bloom and moonlight, freeze, dropout to static, block
+  shift, vertical roll), rarely all at once; their rate, the dot spacing and the transparency are admin settings.
+  Phones draw it 20 times a second, others 30.
 
 ## Imagery
 

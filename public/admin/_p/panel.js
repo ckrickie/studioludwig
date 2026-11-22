@@ -4,6 +4,8 @@ import { bake, canBake, MAX_BOUNCE_S } from './bake.js';
 import { createScreenFx } from '/js/screenfx.js';
 
 const MAX_BYTES = 95 * 1024 * 1024;
+const DEVICES = { desktop: { w: 1440, h: 900, panes: 4, maxH: 620 }, phone: { w: 390, h: 844, panes: 8, maxH: 620 } };
+const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   // same rows as ROWS in /js/sides.js
 const SRC_OK = /^\/media\/screen\/[a-f0-9]{32}\.(mp4|webm)$/;
 
 /* tiny element helper: h('div.cls#id', { attr }, children) */
@@ -38,10 +40,20 @@ export function mount(root, { api, upload, state: first, signOut }) {
   /* ---------- build ---------- */
   const video = h('video.r-video', { muted: true, loop: false, playsinline: true, preload: 'auto', 'aria-label': 'Preview' });
   video.muted = true;
+  /* The preview is the real wall at real size (desktop 1440 x 900 with four screens, phone 390 x 844
+     with eight), scaled down to fit: purple screens with their dot screen and tube, the outline rows
+     and the projects' opening lines, so what you place here is what the devices show. */
   const empty = h('p.r-empty', { text: 'Empty. Load a source below.' });
-  const stage = h('div.r-stage', { tabindex: '0', 'aria-label': 'Preview. Drag or use the arrow keys to move the figure.' },
-    [h('i.r-pane'), h('i.r-pane'), h('i.r-pane'), h('i.r-pane'), video, empty]);
-
+  const prism = h('div.r-prism');
+  const l1 = h('p.r-l1', { text: 'Three projects' }), l2 = h('p.r-l2', { text: 'Methods, results and limits' });
+  const stage = h('div.r-stage.desktop', { tabindex: '0', 'aria-label': 'Preview. Drag or use the arrow keys to move the figure.' }, [
+    prism,
+    h('div.r-marquee', { 'aria-hidden': 'true' }, ROWS.map(t => h('div.r-mrow', {}, [0, 1, 2, 3].map(() => h('span', { text: t }))))),
+    l1, l2, video
+  ]);
+  const fit = h('div.r-fit', {}, [stage, empty]);
+  const devDesk = h('button.r-seg', { type: 'button', 'aria-pressed': 'true', text: 'Desktop' });
+  const devPhone = h('button.r-seg', { type: 'button', 'aria-pressed': 'false', text: 'Phone' });
   const fill = h('div.r-fill'), head = h('div.r-head');
   const hStart = h('button.r-h.r-h-start', { type: 'button', role: 'slider', 'aria-label': 'Start' });
   const hEnd = h('button.r-h.r-h-end', { type: 'button', role: 'slider', 'aria-label': 'End' });
@@ -53,7 +65,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   const zoom = h('input.r-zoom#r-zoom', { type: 'range', min: '0.3', max: '4', step: '0.01' });
   const zoomVal = h('output.r-t', { for: 'r-zoom' });
   const resetPos = h('button.r-link', { type: 'button', text: 'Reset size and position' });
-  const pixel = h('input.r-zoom#r-pixel', { type: 'range', min: '1', max: '16', step: '1' });
+  const pixel = h('input.r-zoom#r-pixel', { type: 'range', min: '4', max: '16', step: '1' });
   const pixelVal = h('output.r-t', { for: 'r-pixel' });
   const glitch = h('input.r-zoom#r-glitch', { type: 'range', min: '0', max: '1', step: '0.01' });
   const glitchVal = h('output.r-t', { for: 'r-glitch' });
@@ -87,7 +99,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
       resetPos
     ]),
     h('div.r-row', {}, [
-      h('label.r-zoomwrap', { for: 'r-pixel' }, [h('span', { text: 'Pixels' }), pixel, pixelVal]),
+      h('label.r-zoomwrap', { for: 'r-pixel' }, [h('span', { text: 'Dots' }), pixel, pixelVal]),
       h('label.r-zoomwrap', { for: 'r-glitch' }, [h('span', { text: 'Glitches' }), glitch, glitchVal]),
       h('label.r-zoomwrap', { for: 'r-clear' }, [h('span', { text: 'Transparency' }), clear, clearVal])
     ]),
@@ -100,7 +112,11 @@ export function mount(root, { api, upload, state: first, signOut }) {
       h('img.r-mark', { src: '/assets/fox.svg', alt: '', width: '22', height: '30' }),
       h('button.r-link', { type: 'button', text: 'Leave', onclick: () => signOut() })
     ]),
-    h('section.r-screen', {}, [stage, h('p.r-hint', { text: 'Drag the figure to place it. Black stays invisible on the screens.' })]),
+    h('section.r-screen', {}, [
+      h('div.r-row.r-devices', {}, [h('div.r-segs', { role: 'group', 'aria-label': 'Preview size' }, [devDesk, devPhone])]),
+      fit,
+      h('p.r-hint', { text: 'Drag the figure to place it. Dark parts get no dots, so the screens show through.' })
+    ]),
     editBox,
     h('div.r-grid', {}, [
       h('section.r-box', { 'aria-label': 'Source' }, [
@@ -128,20 +144,59 @@ export function mount(root, { api, upload, state: first, signOut }) {
     a.pixel === b.pixel && Math.abs(a.glitch - b.glitch) < 0.001 && Math.abs(a.opacity - b.opacity) < 0.001;
 
   /* the preview runs through the same screen filter as the site */
-  const fx = createScreenFx({ video, panes: [...stage.querySelectorAll('.r-pane')], host: stage, canvasClass: 'r-vc' });
-  /* size of the video's box on the stage (same rule as js/screenfx.js), to turn a drag into % */
+  let device = 'desktop', fx = null, k = 1;
+  function buildWall() {
+    if (fx) fx.destroy();
+    prism.replaceChildren(...Array.from({ length: DEVICES[device].panes }, () => h('div.r-pane')));
+    fx = createScreenFx({ video, panes: [...prism.children], host: stage, canvasClass: 'r-vc' });
+    applyTransform();
+    if (state.original) fx.start();
+  }
+  function fitStage() {
+    const d = DEVICES[device];
+    const avail = fit.parentElement ? fit.parentElement.clientWidth : 900;
+    k = Math.min(avail / d.w, d.maxH / d.h);
+    stage.style.transform = `scale(${k})`;
+    fit.style.width = Math.round(d.w * k) + 'px';
+    fit.style.height = Math.round(d.h * k) + 'px';
+  }
+  function setDevice(name) {
+    device = name;
+    stage.classList.toggle('desktop', name === 'desktop');
+    stage.classList.toggle('phone', name === 'phone');
+    devDesk.setAttribute('aria-pressed', String(name === 'desktop'));
+    devPhone.setAttribute('aria-pressed', String(name === 'phone'));
+    fitStage();
+    buildWall();
+  }
+  devDesk.addEventListener('click', () => setDevice('desktop'));
+  devPhone.addEventListener('click', () => setDevice('phone'));
+  const fitRo = new ResizeObserver(fitStage);
+  // the opening lines, read from the homepage's data-opener so they always match it; only this one
+  // attribute is picked out of the text (no HTML is parsed or inserted), and shown as plain text
+  fetch('/', { credentials: 'omit', cache: 'no-store' }).then(r => r.text()).then(html => {
+    const m = /<section[^>]*\bid="projects"[^>]*>/.exec(html);
+    const a = m && /\bdata-opener="([^"]{1,240})"/.exec(m[0]);
+    if (!a) return;
+    const txt = a[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    const [one, two] = txt.split('|');
+    if (one) l1.textContent = one.slice(0, 80);
+    if (two) l2.textContent = two.slice(0, 120);
+  }).catch(() => {});
+
+  /* size of the video's box in wall pixels (same rule as js/screenfx.js), to turn a drag into % */
   function boxSize() {
-    const W = stage.clientWidth, H = stage.clientHeight;
+    const H = stage.offsetHeight;
     const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
-    return { w: Math.min(H * 0.92 * aspect, W * 0.6) || 1, h: H * 0.92 || 1 };
+    return { w: H * aspect || 1, h: H || 1 };
   }
 
   function applyTransform() {
-    fx.set({ scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, invert: flip.checked });
+    if (fx) fx.set({ scale: edit.scale, x: edit.x, y: edit.y, pixel: edit.pixel, glitch: edit.glitch, invert: flip.checked });
     zoom.value = String(edit.scale);
     zoomVal.textContent = Math.round(edit.scale * 100) + '%';
     pixel.value = String(edit.pixel);
-    pixelVal.textContent = edit.pixel === 1 ? 'sharp' : edit.pixel + ' px';
+    pixelVal.textContent = edit.pixel + ' px';
     glitch.value = String(edit.glitch);
     glitchVal.textContent = Math.round(edit.glitch * 100) + '%';
     clear.value = String(1 - edit.opacity);
@@ -174,7 +229,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
     editBox.hidden = !src;
     wipe.disabled = !src;
     if (src && video.getAttribute('src') !== src) { duration = 0; video.src = src; }
-    if (!src) { video.removeAttribute('src'); video.load(); fx.stop(); } else fx.start();
+    if (!src) { video.removeAttribute('src'); video.load(); fx && fx.stop(); } else fx && fx.start();
     flip.checked = state.invert === true;
     credit.value = typeof state.credit === 'string' ? state.credit : '';
     srcMeta.textContent = src
@@ -260,7 +315,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
   modeBounce.addEventListener('click', () => setMode('bounce'));
   zoom.addEventListener('input', () => { edit.scale = clamp(Number(zoom.value), 0.3, 4); applyTransform(); drawTimeline(); });
   resetPos.addEventListener('click', () => { edit.scale = 1; edit.x = 0; edit.y = 0; applyTransform(); drawTimeline(); });
-  pixel.addEventListener('input', () => { edit.pixel = clamp(Math.round(Number(pixel.value)), 1, 24); applyTransform(); drawTimeline(); });
+  pixel.addEventListener('input', () => { edit.pixel = clamp(Math.round(Number(pixel.value)), 4, 24); applyTransform(); drawTimeline(); });
   glitch.addEventListener('input', () => { edit.glitch = clamp(Number(glitch.value), 0, 1); applyTransform(); drawTimeline(); });
   clear.addEventListener('input', () => { edit.opacity = clamp(Math.round((1 - Number(clear.value)) * 100) / 100, 0.05, 1); applyTransform(); drawTimeline(); });
 
@@ -274,8 +329,8 @@ export function mount(root, { api, upload, state: first, signOut }) {
   });
   stage.addEventListener('pointermove', e => {
     if (!pan) return;
-    edit.x = clamp(pan.ox + (e.clientX - pan.x) / pan.w * 100, -100, 100);
-    edit.y = clamp(pan.oy + (e.clientY - pan.y) / pan.h * 100, -100, 100);
+    edit.x = clamp(pan.ox + (e.clientX - pan.x) / k / pan.w * 100, -100, 100);   // the stage is shown at scale k
+    edit.y = clamp(pan.oy + (e.clientY - pan.y) / k / pan.h * 100, -100, 100);
     applyTransform(); drawTimeline();
   });
   const endPan = () => { pan = null; stage.classList.remove('panning'); };
@@ -379,13 +434,17 @@ export function mount(root, { api, upload, state: first, signOut }) {
     say(wipeMsg, 'Removed. The screens show text and figures only.');
   });
 
+  if (edit.pixel < 4) edit.pixel = 4;
+  fitRo.observe(root);
+  setDevice('desktop');
   render();
 
   return {
     unmount() {
       alive = false;
       cancelAnimationFrame(raf);
-      fx.destroy();
+      fx && fx.destroy();
+      fitRo.disconnect();
       if (baking) baking.abort();
       video.pause(); video.removeAttribute('src'); video.load();
       root.replaceChildren();

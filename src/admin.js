@@ -279,12 +279,29 @@ async function storeUpload(request, env, kind) {
 
 /* ---------- state ---------- */
 
-const DEFAULT_EDIT = { start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35, opacity: 0.5 };
+const DEFAULT_EDIT = { v: 2, start: 0, end: null, mode: 'loop', scale: 1, x: 0, y: 0, pixel: 6, glitch: 0.35, opacity: 0.5 };
+
+/* Placement v1 (first version): the video sat at the left, at most 60 % of the wall wide. v2: it stands
+   centred, as tall as the wall. Old size/position are converted so a 1440 x 900 screen looks the same. */
+function migrateEdit(e) {
+  if (e.v === 2) return e;
+  const W = 1440, H = 900, a = 16 / 9, s = e.scale || 1;
+  const bw = Math.min(H * 0.92 * a, W * 0.6), bh = H * 0.92, cw = bw, ch = cw / a;
+  const bx = W * 0.02, by = H - bh, ox = bx + bw / 2, oy = by + bh;
+  const left = ox + (bx + (bw - cw) / 2 - ox) * s + bw * (e.x || 0) / 100;
+  const top = oy + (by + (bh - ch) / 2 - oy) * s + bh * (e.y || 0) / 100;
+  const w = cw * s, h = ch * s;
+  const clampTo = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const scale = clampTo(h / H, 0.3, 4);
+  return { ...e, v: 2, scale: Math.round(scale * 1000) / 1000,
+    x: Math.round(clampTo((left + w / 2 - W / 2) / (H * a) * 100, -100, 100) * 1000) / 1000,
+    y: Math.round(clampTo((top - H + H * scale) / H * 100, -100, 100) * 1000) / 1000 };
+}
 
 async function loadConfig(env) {
   const config = await getJson(env, CONFIG_KEY, {});
   if (config.video && !config.original) { config.original = config.video; delete config.video; }   // first version stored it as "video"
-  config.edit = { ...DEFAULT_EDIT, ...(config.edit || {}) };
+  config.edit = config.edit ? migrateEdit({ ...DEFAULT_EDIT, v: undefined, ...config.edit }) : { ...DEFAULT_EDIT };
   return config;
 }
 
@@ -293,6 +310,7 @@ function cleanEdit(e) {
   if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
   const num = (v, lo, hi) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 1000) / 1000 : NaN);
   const out = {
+    v: 2,
     start: num(e.start, 0, 36000),
     end: e.end === null ? null : num(e.end, 0, 36000),
     mode: e.mode === 'loop' || e.mode === 'bounce' ? e.mode : null,
