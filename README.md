@@ -51,6 +51,7 @@ public/                     everything the browser loads
   js/instruments.js         interactive charts inside the articles
 src/worker.js               front door: www -> apex redirect, noindex on preview hosts, contact form, routes below
 src/admin.js                admin panel back end: sign-in, video upload to R2, /api/screen-video, /media/screen/*
+src/mail.js                 contact form: sends through my own mail server (SMTP over TLS), header-safe, rate-limited
 wrangler.jsonc              Cloudflare config; "name" must match the connected Worker
 public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: what to crawl and a plain-text profile
 ```
@@ -63,7 +64,7 @@ public/robots.txt, sitemap.xml, llms.txt   search engines and AI assistants: wha
 | change the background | edit `public/assets/haze.svg`, the `sea-*.svg` files or the moon texture, or remove the `.backdrop` block in `index.html` |
 | add a social link | in `index.html` un-comment the prepared `<li>` in `.socials` and put in the profile URL |
 | show a video on the screens | studioludwig.de/admin: upload, credit, flip for dark silhouettes (setup below). Without the panel: file in `public/media/` + `data-screen-video` on `#projects` |
-| switch on the contact form | see the comment at the top of `src/worker.js` (Resend API key + receiving address) |
+| switch on the contact form | add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASS as Secrets on the Worker (see the top of `src/mail.js`); it sends through my own mail server |
 | add or edit a project | edit its `<article class="project">` in `index.html`. `data-title` and `data-tag` appear on the cube; order = cube order; max. 6 |
 | force or test the effect level | add `?perf=full`, `?perf=lite` or `?perf=min` to the address (`?perf=auto` to measure again); see js/perf.js |
 | turn off the loading screen | delete the `runLoader(...)` call in `js/main.js` (call `startInstruments()` directly), and the `#loader` div and `js/boot.js` in `index.html` |
