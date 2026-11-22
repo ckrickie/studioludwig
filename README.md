@@ -44,6 +44,7 @@ public/                     everything the browser loads
   js/screenfx.js            shows the screen video through the wall's screens in halftone dots, with seams and glitches (also the editor preview)
   assets/dotmask.svg        the 28-degree dot screen the video is cut into (one tile, repeats every 17 dots)
   js/perf.js                measures the device and connection while loading; switches effects off where it lags
+  js/home.js                the fox pinned top left once you scroll: closes an open project, back to the start
   js/bake.js                draws vector pictures once into images (halftone figures, the cube's sky) during loading
   js/glitch.js              the glitch title on first arrival (slices, split colour, scanlines)
   js/reveal.js              text comes in (rises and sharpens) as you scroll down

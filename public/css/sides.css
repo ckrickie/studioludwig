@@ -82,6 +82,7 @@
 /* the how-to sits on the wall like an on-screen display: a small dark label, not text on the screens */
 .sx-on .sx-head { position: absolute; top: 16px; left: 16px; right: auto; z-index: 2; margin: 0; padding: 0; max-width: min(420px, calc(100% - 32px)); transition: opacity 0.4s; }
 .hint-off .sx-head { opacity: 0; pointer-events: none; }
+.home-on .sx-on .sx-head { left: 72px; max-width: min(420px, calc(100% - 88px)); }   /* room for the home fox (js/home.js) */
 .sx-on .sx-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sx-on .sx-head .hint { margin: 0; padding: 8px 12px; border-radius: 8px; background: rgb(var(--abyss-rgb) / 0.78); box-shadow: 0 0 0 1px rgb(var(--moonlit-rgb) / 0.1);
   font-size: 0.85rem; line-height: 1.45; color: rgb(var(--moonlit-rgb) / 0.85); text-shadow: none; }

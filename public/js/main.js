@@ -13,6 +13,7 @@
  *   wipe.js         some text is uncovered by a sliding block, line by line
  *   glow.js         the background lights up a little under the mouse
  *   perf.js         measures the device during loading; fewer effects where it lags or the connection is slow
+ *   home.js         the fox pinned top left once you scroll: back to the start from anywhere
  */
 import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
@@ -24,6 +25,7 @@ import { initReveal } from './reveal.js';
 import { initSides } from './sides.js';
 import { scrollToEl, isJumping } from './fx.js';
 import { startWatchdog } from './perf.js';
+import { initHome } from './home.js';
 import { initWipe } from './wipe.js';
 import { initPointerGlow } from './glow.js';
 
@@ -39,6 +41,7 @@ const faces = articles.map(a => ({ title: a.dataset.title, icon: a.dataset.icon 
 let unfold;
 const cube = createCube({ faces, slot, heroSlot: document.querySelector('.hero-slot'), onOpen: i => unfold.open(i) });
 unfold = createUnfold({ panel, articles, cube, stage: slot });
+initHome(unfold);           // the fox top left, back to the start once you have scrolled
 
 const sides = initSides({ section: document.getElementById('projects'), articles, cube, open: i => unfold.open(i) });
 
