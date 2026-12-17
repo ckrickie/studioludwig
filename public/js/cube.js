@@ -27,6 +27,7 @@
  *   showcase()        back to the default three-quarter pose
  *   setYaw(rad)       extra turn around the vertical axis, on top of everything (for a slow sway)
  *   view(i)           {roll, nx, ny}: how side i lies on screen now; restView() in the showcase pose
+ *   el fires 'introend' when the cube lands after loading
  *   el fires 'frontchange' (detail = index of the side facing you) while big
  *
  * Around the big cube lies the dial: a faint ring with gauge ticks. Dragging along it
@@ -88,7 +89,15 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     body.appendChild(b);
     skies.push(b.firstElementChild); deeps.push(b.children[1]);
   });
-  document.body.appendChild(el);
+  // Keep the fixed cube next to the title in the tab order, before the project rail.
+  const heading = heroSlot && heroSlot.closest('h1');
+  if (heading) heading.after(el);
+  else document.body.appendChild(el);
+  el.addEventListener('focusin', e => {
+    if (!intro && introFrom === null && spot === 'hero' && e.target.matches('.face:focus-visible')) {
+      goTo([...body.children].indexOf(e.target));
+    }
+  });
   const BASE = 400;
 
   /* ---- the dial: gauge ring around the cube (drawn on a 200 × 200 grid, centred) ---- */
@@ -308,9 +317,12 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
       q = qNorm(qMul(qAxis([0.3, 1, 0.2], 0.004), q));   // idle drift while small
     }
     if (introFrom !== null) {                                 // gliding out of the loader
-      const t = Math.min(1, (now - introFrom) / 900);
+      const t = reducedMotion ? 1 : Math.min(1, (now - introFrom) / 900);
       introBlend = 1 - ease(t);
-      if (t >= 1) introFrom = null;
+      if (t >= 1) {
+        introFrom = null;
+        el.dispatchEvent(new Event('introend'));
+      }
     }
     pos = place(now);
     if (p < 0.5) settled = false;
@@ -328,6 +340,13 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
   }
   requestAnimationFrame(frame);
 
+  function goTo(i) {
+    settled = true;
+    tween = { from: q, to: qNorm(qMul(SHOWCASE, SIDES[i].front)), t0: performance.now(), dur: 700 };
+    spinState = null;
+    spin = null;
+  }
+
   return {
     el,
     // turn side i to the front, keeping the showcase tilt so the cube still reads as 3D
@@ -337,12 +356,17 @@ export function createCube({ faces, slot, heroSlot, onOpen }) {
     setYaw(rad) { yaw = rad; },
     view(i) { return faceView(lastTotal, i); },              // how side i lies on screen right now
     restView() { return faceView(SHOWCASE, 0); },            // the same, in the showcase pose (any side)
-    goTo(i) { settled = true; tween = { from: q, to: qNorm(qMul(SHOWCASE, SIDES[i].front)), t0: performance.now(), dur: 700 }; spinState = null; spin = null; },
+    goTo,
     spin(done) {
       const rnd = Math.random;
       spinState = { from: q, ax: [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1], ang: Math.PI * (0.55 + rnd() * 1.1) * (rnd() < 0.5 ? -1 : 1), t0: performance.now(), dur: 380 + rnd() * 380, done };
     },
-    setIntro(on) { intro = on; if (on) { introBlend = 1; introFrom = null; } else introFrom = performance.now(); },
+    setIntro(on) {
+      intro = on;
+      el.inert = on;  // the loading animation cannot receive keyboard input
+      if (on) { introBlend = 1; introFrom = null; }
+      else introFrom = performance.now();
+    },
     setGlow(v) { glow = v; },
     flash() { flashV = 1; },
     center() { return pos; }

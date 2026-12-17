@@ -160,8 +160,8 @@ function readColours() {
       ctx.fillRect(sx, 0, w - sx, h);
       ctx.strokeStyle = C.test + '59'; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(sx + 0.5, top - 30); ctx.lineTo(sx + 0.5, bottom + 20); ctx.stroke(); ctx.setLineDash([]);
-      label(ctx, 'Data it was picked on', sx - 12, top - 26, C.dim, 'right', 13);
-      label(ctx, 'Data it has never seen', sx + 12, top - 26, C.test, 'left', 13);
+      label(ctx, w < 420 ? 'Selection' : 'Data it was picked on', sx - 12, top - 26, C.dim, 'right', 13);
+      label(ctx, w < 420 ? 'Unseen' : 'Data it has never seen', sx + 12, top - 26, C.test, 'left', 13);
 
       // zero line
       ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
@@ -333,7 +333,8 @@ function readColours() {
     const { ctx, w, h } = setup(canvas);
     const mini = !!opts.mini;
     ctx.fillStyle = mini ? C.haze : C.void; ctx.fillRect(0, 0, w, h);
-    const L = mini ? 14 : 20, R = mini ? 14 : 20, T = mini ? 18 : 36, B = mini ? 14 : 46;
+    const narrow = w < 460;
+    const L = mini ? 14 : 20, R = mini ? 14 : 20, T = mini ? 18 : narrow ? 72 : 36, B = mini ? 14 : 46;
     const lo = -1, hi = 1.2, bins = mini ? 44 : 88;
     const counts = new Array(bins).fill(0);
     for (const v of roi) counts[Math.min(bins - 1, Math.max(0, Math.floor(((v - lo) / (hi - lo)) * bins)))]++;
@@ -350,7 +351,8 @@ function readColours() {
     const mark = (v, color, text, row) => {
       ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.moveTo(X(v), T - 6); ctx.lineTo(X(v), h - B); ctx.stroke(); ctx.setLineDash([]);
-      if (!mini) label(ctx, text, X(v) + 8, T + 6 + row * 18, color, 'left', 13);
+      // On phones, reserve three lines above the bars so the comparison fits.
+      if (!mini) label(ctx, text, narrow ? L : X(v) + 8, (narrow ? 17 : T + 6) + row * 18, color, 'left', 13);
     };
     mark(1 / OVERROUND - 1, C.dim, `Fair price after the cut: ${pct(1 / OVERROUND - 1, 0)}`, 0);
     mark(0, C.text, 'Break-even', 1);
@@ -366,6 +368,7 @@ function readColours() {
     function render() {
       const n = nFrom(+slider.value);
       out.textContent = n.toLocaleString('en');
+      slider.setAttribute('aria-valuetext', out.textContent + ' bets');
       const roi = seasons(n, 3000, 99 + n);
       const sorted = Float64Array.from(roi).sort();
       const win = roi.filter(v => v > 0).length / roi.length;
@@ -387,7 +390,7 @@ function readColours() {
     const { ctx, w, h } = setup(canvas);
     const mini = !!opts.mini;
     ctx.fillStyle = mini ? C.haze : C.void; ctx.fillRect(0, 0, w, h);
-    const L = mini ? 14 : 20, R = mini ? 14 : 20, T = mini ? 20 : 30, B = mini ? 16 : 46;
+    const L = mini ? 14 : 20, R = mini ? 14 : 20, T = mini ? 20 : w < 460 ? 54 : 30, B = mini ? 16 : 46;
     const f0 = fres(ne), g = damp * f0, depth = 0.92 / (1 + 2.5 * damp);
     const lf0 = Math.log10(1e8), lf1 = Math.log10(1e10);
     const X = f => L + ((Math.log10(f) - lf0) / (lf1 - lf0)) * (w - L - R);
@@ -398,7 +401,7 @@ function readColours() {
         ctx.beginPath(); ctx.moveTo(X(f), T); ctx.lineTo(X(f), h - B); ctx.stroke();
         label(ctx, t, X(f), h - B + 20, C.dim, f === 1e8 ? 'left' : f === 1e10 ? 'right' : 'center');
       }
-      label(ctx, 'Reflected signal', L + 6, T - 10, C.dim);
+      label(ctx, 'Reflected signal', L + 6, w < 460 ? 18 : T - 10, C.dim);
     }
     const pts = [];
     for (let i = 0; i <= 600; i++) {
@@ -414,7 +417,10 @@ function readColours() {
     ctx.shadowColor = C.claim; ctx.shadowBlur = 16; ctx.strokeStyle = C.claim; ctx.lineWidth = mini ? 2 : 2.5; ctx.stroke(); ctx.shadowBlur = 0;
     ctx.strokeStyle = C.test; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
     ctx.beginPath(); ctx.moveTo(X(f0), T); ctx.lineTo(X(f0), h - B); ctx.stroke(); ctx.setLineDash([]);
-    if (!mini) label(ctx, `Resonance ${(f0 / 1e9).toFixed(2)} GHz`, X(f0) + (X(f0) > w * 0.7 ? -10 : 10), T + 14, C.test, X(f0) > w * 0.7 ? 'right' : 'left', 13);
+    if (!mini) {
+      const right = w >= 460 && X(f0) > w * 0.6;
+      label(ctx, `Resonance ${(f0 / 1e9).toFixed(2)} GHz`, w < 460 ? L + 6 : X(f0) + (right ? -10 : 10), w < 460 ? 38 : T + 14, C.test, right ? 'right' : 'left', 13);
+    }
   }
   const sup = n => String(n).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || (c === '-' ? '⁻' : c)).join('');
   const sci = x => { const e = Math.floor(Math.log10(x)); return `${(x / 10 ** e).toFixed(1)} × 10${sup(e)} cm⁻³`; };
@@ -428,6 +434,8 @@ function readColours() {
       const ne = Math.pow(10, +dens.value), damp = +coll.value;
       oD.textContent = sci(ne);
       oC.textContent = damp < 0.08 ? 'low' : damp < 0.2 ? 'medium' : 'high';
+      dens.setAttribute('aria-valuetext', oD.textContent);
+      coll.setAttribute('aria-valuetext', oC.textContent);
       root.querySelector('[data-fpe]').textContent = ghz(fpe(ne));
       root.querySelector('[data-fres]').textContent = ghz(fres(ne));
       live.textContent = `Electron density ${sci(ne)} puts the resonance at ${ghz(fres(ne))}.`;

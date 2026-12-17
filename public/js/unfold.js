@@ -43,7 +43,7 @@ export function createUnfold({ panel, articles, cube, stage }) {
     [...sides.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     // on phones the side buttons are one scrollable row: bring the active one into view
     const btn = sides.children[i];
-    if (btn && sides.scrollWidth > sides.clientWidth) sides.scrollTo({ left: btn.offsetLeft - sides.offsetLeft - sides.clientWidth / 2 + btn.offsetWidth / 2, behavior: 'smooth' });
+    if (btn && sides.scrollWidth > sides.clientWidth) sides.scrollTo({ left: btn.offsetLeft - sides.offsetLeft - sides.clientWidth / 2 + btn.offsetWidth / 2, behavior: reducedMotion ? 'instant' : 'smooth' });
     current = i;
     history.replaceState(null, '', '#' + articles[i].id);
   }
@@ -61,8 +61,14 @@ export function createUnfold({ panel, articles, cube, stage }) {
     busy = true;
     if (current >= 0) await fold(-1);
     cube.goTo(i);
+    panel.classList.add('open'); // measure the side buttons only after the bar is visible
     show(i);
-    panel.classList.add('open');
+    // The cube will be off screen. Let Tab continue into the chosen article.
+    if (cube.el.contains(document.activeElement)) {
+      const heading = articles[i].querySelector('h2');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
     const c = cube.center(); cube.flash(); wave(c.x, c.y, 1.2);
     const top = panel.getBoundingClientRect().top + scrollY - 8;
     setTimeout(() => scrollToY(top), 250);   // far away (e.g. clicked at the top): a jump, so nothing on the way fires

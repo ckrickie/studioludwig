@@ -210,19 +210,20 @@
 
       <article class="project" id="backtest-lab" data-cta="Read the full project" data-icon="chart" data-title="Backtest Lab" data-intro="No edge over random rules after transaction costs" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
-        <p class="tagline">A research engine for trading strategies, written in Rust with a browser interface. It searches thousands of rules, tests them walk-forward, keeps the final years locked away until the end, and paper-trades the survivors through a broker API.</p>
-        <p class="verdict">After realistic costs, nothing beat buy-and-hold by more than random rules do.</p>
+        <p class="tagline">Could I beat buy-and-hold after trading costs? I built a Rust engine to test five ideas alongside random rules. I saved the final years of prices for one last test.</p>
+        <p class="verdict">After costs, none of the five ideas showed an edge over random rules on unseen prices.</p>
+        <p>The tests use historical prices. Live orders can fill at different prices.</p>
 
         <div class="instrument" data-instrument="hero" data-top="46" data-fade="off">
           <h3>This curve is lying</h3>
-          <p>It is the best of 1,000 trading rules, picked on three years of random prices. Nothing in that data can be predicted. Run it on two years it has never seen.</p>
+          <p>This simulation picks the best of 1,000 rules on three years of random prices. Try the winner on two more years it has never seen.</p>
           <canvas aria-label="Equity curve of the best of 1,000 trading rules on random prices, followed by its result on unseen data"></canvas>
           <div class="readout">
             <div class="stat b"><b data-is>…</b><span>Sharpe where it was picked</span></div>
             <div class="stat pending" data-oos-box><b data-oos>?</b><span>Sharpe on unseen data</span></div>
           </div>
           <div class="controls"><button class="go" data-run>Test it on unseen data</button><button data-new>New random market</button></div>
-          <p class="note">Sharpe ratio: return per unit of risk, per year. On random prices every rule is truly worth zero. Usually the winner falls back toward it. Sometimes luck holds for a while, and that is the trap.</p>
+          <p class="note">The Sharpe ratio measures annual return per unit of risk. In this simulation each position change costs 0.02 %. Even on random prices, a lucky rule can look convincing.</p>
           <p class="sr" aria-live="polite" data-live></p>
         </div>
 
@@ -230,47 +231,42 @@
           <div class="stat"><b>25</b><span>Markets in the trend-following test</span></div>
           <div class="stat"><b>3</b><span>Accounting bugs found by an audit, all fixed</span></div>
           <div class="stat"><b>22</b><span>Regression tests added for those fixes</span></div>
-          <div class="stat a"><b>−0.16</b><span>Best walk-forward Sharpe versus buy-and-hold (worst −0.20)</span></div>
         </div>
         <h3>Thousands of rules, one locked holdout</h3>
         <ul>
           <li>Timing strategies on single assets, stock picking across a portfolio, pairs trading, and intraday setups such as opening-range breakouts and VWAP rules.</li>
           <li>Mass search over thousands of parameter sets, next to random baselines that show what luck alone produces.</li>
           <li>Walk-forward optimisation and a locked holdout that is opened once, at the end.</li>
-          <li>Paper trading through the Alpaca broker API.</li>
+          <li>A browser interface for the Rust engine and paper trading through the Alpaca broker API.</li>
         </ul>
         <h3>What went wrong, and how it was fixed</h3>
-        <p>An independent audit found three accounting bugs that made results look better than they were: phantom rebalancing, exposure caps that did not hold, and fills that used prices from the future. I rebuilt the execution core as one shared kernel; 22 regression tests pin the fixes down, and the results were cross-checked against a second, independent implementation.</p>
-        <h3>Five ideas, no edge after costs</h3>
-        <p>Price gaps between share classes of the same company, holding index funds only overnight, the drift before Federal Reserve meetings, trend following across 25 markets, and exits based on risk multiples. None kept a profitable edge out of sample once realistic costs were in.</p>
+        <p>An independent audit found three accounting bugs that made results look better than they were: phantom rebalancing, exposure caps that did not hold, and fills that used prices from the future. I rebuilt the execution core around one shared kernel. A second implementation provided an independent check, and 22 regression tests cover the fixes.</p>
+        <h3>The five ideas I tested</h3>
+        <p>I tested price gaps between share classes of the same company, overnight returns on index funds, price changes before Federal Reserve meetings, trend following across 25 markets and exits based on risk multiples.</p>
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
-      <article class="project" id="racing-model" data-cta="Read the full project" data-icon="horse" data-title="Racing model" data-intro="Slightly more accurate than market odds; not profitable to bet" data-tag="2,465 German races vs. the market">
+      <article class="project" id="racing-model" data-cta="Read the full project" data-icon="horse" data-title="Racing model" data-intro="Slightly better forecasts than the market, but the bets lost money" data-tag="2,465 German races vs. the market">
         <h2>Racing model</h2>
-        <p class="tagline">Win probabilities for German horse races from form, jockeys, trainers and the betting market itself, tested out of sample, with costs, and against luck.</p>
-        <p class="verdict">A hair better than the market at predicting winners. Still clearly unprofitable to bet.</p>
+        <p class="tagline">Can a horse’s past form improve on the odds? I combined my model of horses, jockeys and trainers with the market’s win probabilities, then tested the blend on 372 races I’d held back.</p>
+        <p class="verdict">My blend predicted winners slightly better than the final odds alone. The betting rule still lost 20.6 % over 125 bets.</p>
+        <p>The full dataset covers 2,465 German races from January 2024 to October 2026. With only 125 bets, a few long shots can shift the return sharply.</p>
 
         <div class="instrument" data-instrument="luck">
-          <h3>How much can 125 bets tell you?</h3>
-          <p>A bettor with no edge at all: every bet fairly priced, minus the tote’s cut. Each bar counts simulated seasons by their return; pink bars made money anyway.</p>
+          <h3>How often can luck turn a profit?</h3>
+          <p>In this simulation the bettor pays the tote’s cut and has no advantage. The lavender bars count profitable seasons. The blue line marks the return on the 125 bets in my held-out sample.</p>
           <canvas aria-label="Histogram of simulated season returns for a bettor with no edge"></canvas>
           <div class="readout">
             <div class="stat b"><b data-win>…</b><span>Seasons in profit despite no edge</span></div>
             <div class="stat"><b data-band>…</b><span>Middle 90 % of seasons</span></div>
           </div>
-          <div class="controls"><div class="slider"><label for="n-bets">Bets per season <output>…</output></label><input id="n-bets" type="range" min="0" max="100" value="31"></div></div>
-          <p class="note">3,000 simulated seasons per setting, odds between 2.5 and 25, cut set to the median overround of 1.19 in the race data.</p>
+          <div class="controls"><div class="slider"><label for="n-bets">Bets per season <output>…</output></label><input id="n-bets" type="range" min="0" max="100" step="0.1" value="30.4"></div></div>
+          <p class="note">Each setting simulates 3,000 seasons at odds between 2.5 and 25. I used the median overround of 1.19 from the race data to model the tote’s cut.</p>
           <p class="sr" aria-live="polite" data-live></p>
         </div>
 
-        <div class="facts">
-          <div class="stat"><b>2,465</b><span>Official races, Jan 2024 to Oct 2026</span></div>
-          <div class="stat"><b>20,676</b><span>Starters</span></div>
-          <div class="stat b"><b>15.4 %</b><span>Holdout pseudo-R², my blend (market 15.2 %)</span></div>
-          <div class="stat a"><b>−20.6 %</b><span>Holdout return of the frozen strategy, 125 bets</span></div>
-        </div>
-        <h3>Models, holdout of 372 races</h3>
+        <h3>Forecasts on the 372 held-out races</h3>
+        <p>The full dataset contains 20,676 starters. I refitted the models each month using earlier races only. Lower log loss means better forecasts. My blend scored 1.736 against 1.740 for the market alone.</p>
         <div class="table-scroll"><table>
           <thead><tr><th>Model</th><th class="num">Log loss</th><th class="num">Pseudo-R²</th></tr></thead>
           <tbody>
@@ -282,28 +278,29 @@
             <tr><td>Every horse equally likely</td><td class="num">2.051</td><td class="num">0</td></tr>
           </tbody>
         </table></div>
-        <h3>Betting, holdout, flat 2 € stakes</h3>
+        <h3>What happened with €2 per bet</h3>
+        <p>I fixed the betting rule before opening the same holdout. It picked fewer bets than the two comparison strategies, so the returns cover different sets of races.</p>
         <div class="table-scroll"><table>
           <thead><tr><th>Strategy</th><th class="num">Bets</th><th class="num">Return</th></tr></thead>
           <tbody>
-            <tr class="hl"><td>Frozen strategy: blend, edge of at least 5 %</td><td class="num">125</td><td class="num">−20.6 %</td></tr>
+            <tr class="hl"><td>My blend, at least 5 % predicted edge</td><td class="num">125</td><td class="num">−20.6 %</td></tr>
             <tr><td>Always the favourite</td><td class="num">369</td><td class="num">−13.3 %</td></tr>
             <tr><td>A random runner</td><td class="num">369</td><td class="num">−23.3 %</td></tr>
           </tbody>
         </table></div>
-        <p>The strategy was fixed and committed before the holdout was opened. Every model is refitted monthly on earlier races only; the blend follows Benter (1994). 49 automated tests cover the pipeline.</p>
+        <p>The blend follows Benter (1994). The pipeline has 49 automated tests.</p>
         <p class="note">Built with heavy AI assistance. The research questions, test rules and decisions are mine.</p>
       </article>
 
       <article class="project" id="plasma-probe" data-cta="Read the full project" data-icon="plasma" data-title="Plasma probe" data-intro="Electron density measured via microwave resonance" data-tag="Electron density in coating plasmas">
         <h2>Plasma probe</h2>
-        <p class="tagline">Hard coatings on tools and engine parts are made in plasmas. How many free electrons that plasma holds shapes the coating, so it is worth measuring while the process runs. That is part of my job at RWTH’s Surface Engineering Institute (IOT).</p>
-        <p class="verdict">Ongoing research. This explains the method; results stay with the institute until they are published.</p>
+        <p class="tagline">How many free electrons are in the plasma as a hard coating grows? At RWTH Aachen’s Surface Engineering Institute, I use a multipole resonance probe to measure electron density during coating.</p>
+        <p class="verdict">In the model below, quadrupling the electron density doubles the resonance frequency.</p>
 
         <div class="instrument" data-instrument="probe">
-          <h3>Read the density from the resonance</h3>
-          <p>The probe sends a microwave sweep into the plasma and listens for the frequency it absorbs. That resonance moves with the electron density.</p>
-          <canvas aria-label="Reflected microwave signal over frequency with a resonance dip"></canvas>
+          <h3>Try the probe simulation</h3>
+          <p>This illustration uses an idealised probe. The institute’s measurements stay private. Move the density slider to shift the dip, or increase collisions to make it broader and shallower.</p>
+          <canvas aria-label="Simulated reflected microwave signal over frequency with a resonance dip"></canvas>
           <div class="readout">
             <div class="stat"><b data-fpe>…</b><span>Plasma frequency</span></div>
             <div class="stat a"><b data-fres>…</b><span>Probe resonance</span></div>
@@ -312,14 +309,14 @@
             <div class="slider"><label for="ne">Electron density <output>…</output></label><input id="ne" type="range" min="9" max="12" step="0.01" value="10.5"></div>
             <div class="slider"><label for="nu">Collisions <output>…</output></label><input id="nu" type="range" min="0.02" max="0.4" step="0.005" value="0.08"></div>
           </div>
-          <p class="note">Idealised probe without a sheath: resonance = plasma frequency ÷ √3, plasma frequency ≈ 8.98 kHz × √(electrons per cm³). An illustration, not measured data.</p>
+          <p class="note">The model omits the plasma sheath. Plasma frequency ≈ 8.98 kHz × √(electrons per cm³). Probe resonance = plasma frequency ÷ √3.</p>
           <p class="sr" aria-live="polite" data-live></p>
         </div>
 
         <h3>Why count electrons</h3>
         <p>In physical vapour deposition (PVD), ions from the plasma strike the layer as it grows. The plasma density sets how many arrive, which changes how dense and hard the coating becomes. HiPIMS pushes this further with short, very intense pulses.</p>
         <h3>Why this probe</h3>
-        <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
+        <p>The probe is a small sphere inside the chamber. A microwave sweep reveals the frequency the plasma absorbs most strongly. That frequency shifts with electron density. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
       <article class="project" id="experience" data-cta="See the timeline" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Research, production, startups">

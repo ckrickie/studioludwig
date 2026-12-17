@@ -15,9 +15,9 @@
 
 ## Projects
 
-- [Backtest Lab](https://studioludwig.de/#backtest-lab): trading research engine in Rust with a browser interface; strategy search, walk-forward optimisation, a locked holdout and broker-connected paper trading. An independent audit found three accounting bugs (incl. look-ahead bias), fixed and covered by 22 regression tests. Tested ideas included share-class arbitrage, overnight holding, pre-FOMC drift and trend following across 25 markets; none kept a profitable edge after realistic costs (walk-forward Sharpe −0.16 to −0.20 versus buy-and-hold). Built with heavy AI assistance; research questions, test rules and decisions are his.
-- [Racing model](https://studioludwig.de/#racing-model): win probabilities for 2,465 official German horse races (Jan 2024 – Oct 2026, 20,676 starters) from form, jockeys, trainers and market odds. A Benter-style blend slightly beat the betting market on a 372-race holdout (pseudo-R² 15.4 % vs. 15.2 %), but the pre-registered betting strategy lost 20.6 % over 125 bets. 49 automated tests.
-- [Plasma probe](https://studioludwig.de/#plasma-probe): measuring electron density in PVD and HiPIMS coating plasmas with a multipole resonance probe at RWTH's IOT. Ongoing research; results are not published yet.
+- [Backtest Lab](https://studioludwig.de/#backtest-lab) is a Rust engine for walk-forward testing, with a locked holdout and paper trading. Across five ideas, including trend following in 25 markets, none beat buy-and-hold by more than random rules did after costs. Live execution prices may differ. Ludwig rebuilt the execution core after an audit. 22 regression tests cover the three fixes. Built with heavy AI assistance. The research questions, test rules and decisions are his.
+- [Racing model](https://studioludwig.de/#racing-model) covers 2,465 German horse races and 20,676 starters (January 2024 to October 2026). On 372 held-out races, Ludwig’s blend scored 1.736 log loss against 1.740 for final tote odds alone. Lower is better. The fixed rule returned −20.6 % over 125 bets. Always backing the favourite returned −13.3 % over 369 bets. The samples differ and a few long shots can shift the result.
+- [Plasma probe](https://studioludwig.de/#plasma-probe) covers Ludwig’s work measuring electron density in PVD and HiPIMS coating plasmas at RWTH’s IOT. The interactive chart uses an idealised model in which four times the density doubles the resonance frequency. It contains no institute measurements.
 
 ## Approach
 
