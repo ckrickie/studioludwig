@@ -3,6 +3,7 @@
  * so it can be switched off by deleting that line.
  *
  *   cube.js         the 3D cube (hero / corner / stage, drag, click a side); logos in icons.js
+ *   cue.js          a first-visit hint for the cube
  *   contact.js      sends the contact form without leaving the page
  *   backdrop.js     darkens the night scene as you scroll
  *   unfold.js       a clicked side folds open into the full project below
@@ -16,6 +17,7 @@
  *   home.js         the fox pinned top left once you scroll: back to the start from anywhere
  */
 import { createCube } from './cube.js';
+import { initCubeCue } from './cue.js';
 import { createUnfold } from './unfold.js';
 import { runLoader } from './loader.js';
 import { startInstruments } from './instruments.js';
@@ -50,6 +52,7 @@ initReveal();
 const backdrop = initBackdrop(document.querySelector('.backdrop'));
 
 const booting = document.documentElement.classList.contains('booting');
+initCubeCue(cube);         // a brief note after the cube lands, first arrival only
 const loaded = runLoader(cube, booting && sides ? sides.tasks : []);
 initWipe(loaded);          // text uncovered by a sliding block, once the loading screen is gone
 initPointerGlow();          // the background lights up a little under the mouse

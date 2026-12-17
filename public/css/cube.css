@@ -38,6 +38,7 @@
 .sky-st circle { fill: var(--moonlight); opacity: 0.55; }
 .sky-ln { fill: none; stroke: var(--kitsune); stroke-width: 1.2; stroke-linecap: round; opacity: 0.22; }
 .face:hover { border-color: var(--neon-b); }
+.face:focus-visible { outline: 6px solid var(--moonlight); outline-offset: -8px; }
 /* The side's constellation from js/icons.js, floating behind the glass (.face-deep is moved
    by js/cube.js). Hidden only while loading (--lit = 0); the names need the big cube (--p). when the cube arrives
    its lines are drawn in from star to star. */
@@ -54,6 +55,49 @@
 /* the name sits on the glass itself, along the bottom of the window */
 .face-title { position: absolute; left: 24px; right: 24px; bottom: 34px; font-family: var(--display); font-weight: 600; font-size: 1.6rem; letter-spacing: 0.01em; text-shadow: 0 0 12px var(--abyss); opacity: var(--p); transition: opacity 0.3s; }
 
+/* The first-visit note shares the real cube's anchor. The scrim sits above
+   the page and below both the cube (30) and its dial (31). */
+.hero-slot { position: relative; }
+.cube-cue {
+  position: absolute; inset: 0; z-index: 28;
+  color: var(--text); pointer-events: none; user-select: none;
+  animation: cube-cue 4s both;
+}
+.cube-cue::before {
+  content: ""; position: fixed; inset: 0;
+  background: rgb(var(--abyss-rgb) / 0.81);
+}
+.cube-cue::after {
+  content: ""; position: absolute; inset: -38%;
+  background: radial-gradient(closest-side, rgb(var(--kitsune-rgb) / 0.4) 20%,
+    rgb(var(--moonlight-rgb) / 0.12) 62%, transparent);
+}
+.cube-cue svg {
+  position: absolute; right: 100%; bottom: 82%;
+  width: clamp(240px, 30vw, 392px); height: auto;
+}
+.cue-ink { color: var(--neon-b); }
+.cue-narrow, .cue-tap { display: none; }
+@media (pointer: coarse) {
+  .cue-click { display: none; }
+  .cue-tap { display: inline; }
+}
+@media (max-width: 720px) {
+  .cube-cue svg { left: 50%; bottom: calc(100% - 12px); width: min(94vw, 370px); transform: translateX(-50%); }
+  .cue-wide { display: none; }
+  .cue-narrow { display: inline; }
+  /* The note uses the space over the two-line title on phones. */
+  .cube-cue::before {
+    background: linear-gradient(rgb(var(--abyss-rgb) / 0.83), rgb(var(--abyss-rgb) / 0.98) 92px,
+      rgb(var(--abyss-rgb) / 0.98) 185px, rgb(var(--abyss-rgb) / 0.82) 270px);
+  }
+}
+@keyframes cube-cue {
+  0%, 100% { opacity: 0; }
+  6%, 87% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .cube-cue { display: none; } }
+
 /* ---------- Stage: the empty slot the cube flies into ---------- */
 .stage-slot { width: var(--cube-stage); aspect-ratio: 1; margin: 88px auto; }   /* margin leaves room for the dial */
 
@@ -65,20 +109,27 @@
 #unfold { background: rgb(var(--abyss-rgb) / 0.7); backdrop-filter: blur(6px); border-top: 2px solid var(--neon-a); box-shadow: 0 -12px 40px rgb(var(--moonlight-rgb) / 0.16); }
 .unfold-nav {
   position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-  padding: 12px var(--gutter); background: rgb(var(--night-rgb) / 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  padding: 12px var(--gutter) 12px 68px; /* clear the fixed fox */
+  background: rgb(var(--night-rgb) / 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
 }
 .unfold-nav .sides { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
 .unfold-nav button { padding: 7px 14px; font-size: 0.9rem; }
 .unfold-nav button[aria-current="true"] { border-color: var(--neon-a); color: var(--neon-a); }
 /* Phones: the bar stays one row; the side buttons scroll sideways */
 @media (max-width: 720px) {
-  .unfold-nav { flex-wrap: nowrap; gap: 6px; padding: 8px 12px; backdrop-filter: none; background: rgb(var(--night-rgb) / 0.97); }
-  .unfold-nav > button { flex: none; min-height: 40px; padding: 8px 12px; }
+  .unfold-nav { flex-wrap: nowrap; gap: 6px; padding: 8px 10px 8px 68px; backdrop-filter: none; background: rgb(var(--night-rgb) / 0.97); }
+  .unfold-nav > button { flex: none; padding: 8px; }
   .unfold-nav .sides { flex-wrap: nowrap; overflow-x: auto; margin-left: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); }
   .unfold-nav .sides::-webkit-scrollbar { display: none; }
-  .unfold-nav .sides button { flex: none; white-space: nowrap; min-height: 40px; }
+  .unfold-nav .sides button { flex: none; white-space: nowrap; padding-inline: 9px; }
   #unfold { backdrop-filter: none; background: rgb(var(--abyss-rgb) / 0.9); }
+}
+@media (max-width: 380px) {
+  .unfold-nav { gap: 4px; padding-right: 5px; }
+  .unfold-nav button { font-size: 0.83rem; }
+  .unfold-nav .sides { margin-left: 0; mask-image: none; }
+  .unfold-nav .sides button { padding-inline: 5px; }
 }
 /* Phones: blur filters inside a 3D-transformed cube are expensive to repaint, so drop them */
 @media (max-width: 720px) {

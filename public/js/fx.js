@@ -62,7 +62,7 @@ export function wave(x, y, strength = 1) {
   const far = Math.max(Math.hypot(x, y), Math.hypot(innerWidth - x, y), Math.hypot(x, innerHeight - y), Math.hypot(innerWidth - x, innerHeight - y)) + 60;
   const t0 = performance.now();
   (function tick(now) {
-    const t = Math.min(1, (now - t0) / 1300), e = 1 - (1 - t) ** 3, r = 20 + e * far;
+    const t = Math.max(0, Math.min(1, (now - t0) / 1300)), e = 1 - (1 - t) ** 3, r = 20 + e * far;
     ring.setAttribute('r', r); soft.setAttribute('r', r);
     ring.setAttribute('opacity', (1 - t) * 0.9 * Math.min(1, strength));
     soft.setAttribute('opacity', (1 - t) * 0.18 * strength);
