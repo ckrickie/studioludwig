@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stemrack: free stem player and stem splitter for Windows</title>
-<meta name="description" content="Free stem player for Windows: split a YouTube link or MP3 into 6 stems, see key and BPM for every part, get MIDI for FL Studio and karaoke with timed lyrics.">
+<meta name="description" content="Free stem player for Windows: split a YouTube link or MP3 into 4 or 6 stems, see key and BPM for every part, get MIDI for FL Studio and karaoke with timed lyrics.">
 <meta name="author" content="Christopher Ludwig">
 <link rel="canonical" href="https://studioludwig.de/stemrack">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://studioludwig.de/stemrack">
 <meta property="og:site_name" content="Studio Ludwig">
 <meta property="og:title" content="Stemrack: free stem player and stem splitter for Windows">
-<meta property="og:description" content="Split a YouTube link or MP3 into 6 stems, see key and BPM for every part, get MIDI for FL Studio and karaoke with timed lyrics. Free, on your own PC.">
+<meta property="og:description" content="Split a YouTube link or MP3 into 4 or 6 stems, see key and BPM for every part, get MIDI for FL Studio and karaoke with timed lyrics. Free, on your own PC.">
 <meta property="og:image" content="https://studioludwig.de/assets/stemrack/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -27,7 +27,7 @@
    "@id": "https://studioludwig.de/stemrack#app",
    "name": "Stemrack",
    "url": "https://studioludwig.de/stemrack",
-   "description": "Free, open-source stem player and stem splitter for Windows. Splits YouTube links and audio files into vocals, drums, bass, guitar, piano and other, shows key and BPM for every part of the song, converts the stems to MIDI and makes karaoke with word-timed lyrics. Runs on the user's own PC.",
+   "description": "Free, open-source stem player and stem splitter for Windows. Splits YouTube links and audio files into vocals, drums, bass and other, or six tracks with guitar and piano, shows key and BPM for every part of the song, converts the stems to MIDI and makes karaoke with word-timed lyrics. Runs on the user's own PC.",
    "applicationCategory": "MultimediaApplication",
    "applicationSubCategory": "Stem player, stem splitter, vocal remover, karaoke maker",
    "operatingSystem": "Windows 10, Windows 11",
@@ -37,7 +37,7 @@
    "installUrl": "https://github.com/ckrickie/stemrack#install-windows-10-or-11",
    "image": "https://studioludwig.de/assets/stemrack/og.jpg",
    "screenshot": ["https://studioludwig.de/assets/stemrack/mixer.webp", "https://studioludwig.de/assets/stemrack/midi.webp", "https://studioludwig.de/assets/stemrack/karaoke.webp"],
-   "featureList": ["Split YouTube links and audio files into six stems", "Play, mute, solo and mix every stem", "Remove the vocals or export the instrumental", "Key, BPM and chords for every part of the song", "Audio to MIDI with a piano roll, for FL Studio and other DAWs", "Karaoke with lyrics timed to the word"],
+   "featureList": ["Split YouTube links and audio files into four or six stems", "Play, mute, solo and mix every stem", "Remove the vocals or export the instrumental", "Key, BPM and chords for every part of the song", "Audio to MIDI with a piano roll, for FL Studio and other DAWs", "Karaoke with lyrics timed to the word"],
    "author": { "@id": "https://studioludwig.de/#person" },
    "sameAs": "https://github.com/ckrickie/stemrack"
   },
@@ -71,7 +71,7 @@
 <main class="wrap st">
   <section class="st-top">
     <h1><span translate="no">Stemrack</span> <small>A free stem player for Windows</small></h1>
-    <p class="lede">Paste a YouTube link or drop an MP3. Stemrack splits the song into six tracks you can play, mute and mix one by one.</p>
+    <p class="lede">Paste a YouTube link or drop an MP3. Stemrack splits the song into tracks you can play, mute and mix one by one: vocals, drums, bass and the rest, or guitar and piano as well.</p>
     <div class="st-install">
       <code>irm https://github.com/ckrickie/stemrack/raw/release/install.ps1 | iex</code>
       <button class="go" type="button" data-copy>Copy install line</button>
@@ -85,7 +85,7 @@
     <h2>Play it here: one song, six tracks</h2>
     <p>These are the six tracks Stemrack made out of one finished song. Mute the singer, solo the bass, pull the volumes.</p>
     <div data-stem-player></div>
-    <p class="note">“Slow Train” was generated for this page: melody, words and pictures, with a speech model bent into tune as the singer. Split with the slower “Best” model. Play loads about 3 MB.</p>
+    <p class="note">“Slow Train” was generated for this page: melody, words and pictures, with a speech model bent into tune as the singer. Split into six tracks in the slower best quality. Play loads about 3 MB.</p>
   </section>
 
   <section class="st-part">
@@ -124,15 +124,15 @@
   <section>
     <h2>What it gets right, and where it fails</h2>
     <div class="facts">
-      <div class="stat a"><b>70 s</b><span>To split a 4-minute song with the “Fast” model on my PC, without an NVIDIA card</span></div>
+      <div class="stat a"><b>70 s</b><span>To split a 4-minute song into four tracks on two processor cores, without an NVIDIA card</span></div>
       <div class="stat a"><b>97 %</b><span>Of the lyrics start within 0.3 s of when they are sung, in 12 songs with known timing</span></div>
       <div class="stat a"><b>4 ms</b><span>Off the beat at most, on test songs with a known grid, up to 200 BPM</span></div>
       <div class="stat b"><b>1 in 5</b><span>Words wrong when it writes lyrics down by ear</span></div>
     </div>
     <ul>
-      <li>Vocals, drums and bass come out clean. Guitar and piano bleed into each other, less so with the slower “Best” model.</li>
+      <li>Vocals, drums and bass come out clean. With six tracks, guitar and piano bleed into each other, less so in the slower best quality.</li>
       <li>Notes from drums, bass and singers are good. Dense chords and distorted guitars give you a sketch with wrong notes in it.</li>
-      <li>The borders of the parts are reliable, their names are guesses. It may call a verse “Pre-chorus”.</li>
+      <li>The borders of the parts are reliable, their names are guesses.</li>
       <li>One rock song in the lyrics test only reached 74 %. The model barely understood the singer.</li>
       <li>YouTube changes often. If a download fails, one button in the settings renews the downloader.</li>
     </ul>

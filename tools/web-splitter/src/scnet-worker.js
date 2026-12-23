@@ -12,7 +12,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import FFT from 'fft.js';
 
 const N = 4096, HOP = 1024, BINS = N / 2 + 1, FRAMES = 476, PIECE = 485100;      // what the model was made for: 11 s
-const STEP = PIECE / 2, FADE = PIECE / 10, SCALE = 1 / Math.sqrt(N);
+const STEP = PIECE * 3 / 4, FADE = PIECE / 10, SCALE = 1 / Math.sqrt(N);           // a quarter of overlap: more takes longer and sounds the same
 const FROM = [3, 0, 1];                                                         // vocals, drums, bass in the model's own order
 
 const fft = new FFT(N), time = fft.createComplexArray(), freq = fft.createComplexArray();
