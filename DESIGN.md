@@ -61,8 +61,9 @@ Rules:
 - **Cube**: six faces with Moonlight edges. Every face is a window, not a label: only the name sits on the glass. Big on the intro and the projects stage, small in the top-right corner in between; it jumps between these spots, it never drifts across content. Flicked, it keeps turning for a few seconds and calms down to a slow drift; grabbing it stops it.
 - **Dial**: a faint grey ring with gauge ticks around the big cube (Moonlit at 5–30 % opacity, never a glow). Dragging along it rolls the cube in the screen plane; the ticks turn with it and a small grip marks the top. It brightens only while pointed at.
 - **Through the window**, two layers: the side's own constellation floats a little behind the glass, always facing you, and slides towards the frame as the face turns away (the frame cuts it off). Far behind it lies one shared star map with real constellations (Orion, Big Dipper, Cassiopeia, Cygnus, Lyra) that stays still on screen, so the faces pass over it like masks. The far sky is kept dim so the side's constellation stays the loudest.
-- **Constellations** (the logos, `js/icons.js`): 100 × 100 grid, 5–12 stars in three sizes, Moonlit stars, thin Kitsune lines that stop short of each star, exactly one Bloom star, a few faint dust stars. No rings, no badges. The lines draw in from star to star when the cube arrives. Each figure is one simple metaphor: a rising run that breaks (backtest), a horse's head, a sphere in a ring of glow (plasma probe), a staircase (experience), Circinus the drafting compass (skills), an envelope (contact).
+- **Constellations** (the logos, `js/icons.js`): 100 × 100 grid, 5–12 stars in three sizes, Moonlit stars, thin Kitsune lines that stop short of each star, exactly one Bloom star, a few faint dust stars. No rings, no badges. The lines draw in from star to star when the cube arrives. Each figure is one simple metaphor: three faders of a mixer (Stemrack), a rising run that breaks (backtest), a horse's head, a sphere in a ring of glow (plasma probe), a staircase (experience), an envelope (contact); Circinus the drafting compass is spare.
 - **Panels** (charts, socials, form): Night at 82 %, 1 px Kitsune line, radius 18 px. Blur behind them only on desktop.
+- **Stem player** (`js/stemplayer.js`): six tracks in Stemrack's own six colours, the only place on the site where more than two accents meet, because each colour is the name of a track. Outlines are drawn at once, the sound loads on Play.
 - **Buttons**: primary = Moonlight fill with Abyss text and a soft glow; secondary = outline only.
 - **Stat**: big Unbounded number, small Haze caption under it; colour only when it carries meaning (A or B), never a glow.
 - **Call to action**: one primary button per screen (Moonlight fill), at most one outline button next to it.
@@ -133,7 +134,7 @@ Rules:
 6. Show the real thing (live charts, real numbers) instead of describing it.
 7. The main feature (the cube) is the biggest object on the screen.
 8. Group with space, not boxes: related things close, sections far apart.
-9. Headlines say something specific ("Three projects and what came out of them", not "Projects").
+9. Headlines say something specific ("Four projects and what came out of them", not "Projects").
 10. One clear primary action per screen.
 11. Accents only from the palette, and with a job.
 12. All logos in one style: constellations, same star sizes, same line weight.

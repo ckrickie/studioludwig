@@ -33,6 +33,13 @@ function constellation({ stars, lines, alpha, dust = [], guide = '' }) {
 
 // The figures: data only. ICONS (small, on the cube) and halftoneFigure (big, js/sides.js) draw them.
 const FIG = {
+  // Stemrack: three faders of a mixer, each pushed to its own height
+  faders: ({
+    stars: { a1: [24, 16, 1], k1: [24, 60, 2], b1: [24, 86, 1], a2: [50, 16, 1], k2: [50, 34, 3], b2: [50, 86, 1], a3: [76, 16, 1], k3: [76, 70, 2], b3: [76, 86, 1] },
+    lines: ['a1 k1 b1', 'a2 k2 b2', 'a3 k3 b3'],
+    alpha: 'k2',
+    dust: [[10, 34], [37, 72], [63, 54], [91, 28]] }),
+
   // Backtest Lab: a rising run of stars that breaks after the dashed "unseen data" line
   chart: ({
     stars: { a: [12, 74, 1], b: [24, 64, 2], c: [35, 68, 2], d: [47, 50, 2], e: [59, 36, 3], f: [74, 54, 2], g: [84, 50, 1], h: [90, 76, 2] },
@@ -64,7 +71,7 @@ const FIG = {
     alpha: 'h',
     dust: [[20, 30], [46, 16], [86, 70], [62, 88]] }),
 
-  // Skills: Circinus, the drafting compass (a real constellation, and an engineer's tool)
+  // Spare: Circinus, the drafting compass (a real constellation, and an engineer's tool); was the Skills side
   compass: ({
     stars: { top: [50, 8, 1], hinge: [50, 22, 3], l1: [41, 52, 2], l2: [32, 86, 2], r1: [59, 52, 2], r2: [68, 86, 2] },
     lines: ['top hinge l1 l2', 'hinge r1 r2', 'l1 r1'],

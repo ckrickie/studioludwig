@@ -1,0 +1,53 @@
+/* ==========================================================================
+   stemrack.css: the page about Stemrack (/stemrack). Built from the same parts as the project articles in base.css.
+   ========================================================================== */
+.st { padding-top: clamp(104px, 15vh, 160px); padding-bottom: 72px; }
+.st > section + section { margin-top: clamp(64px, 10vh, 112px); }
+.st h2 { max-width: 22ch; }
+.st p { max-width: var(--measure); }
+.site-header .wrap { padding-right: var(--gutter); }          /* no cube on this page */
+
+.st-top h1 { font-size: clamp(2.7rem, 8.4vw, 6.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.98; margin: 0 0 22px -0.04em; }
+.st-top h1 small { display: block; margin: 14px 0 0 0.12em; font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.st-top .lede { max-width: 50ch; margin-inline: 0; }
+
+/* The program itself beside the title, running out of the page on the right. Only where there is room for it. */
+body { overflow-x: clip; }
+.st-top { position: relative; }
+.st-shot { display: none; }
+@media (min-width: 1180px) {
+  .st-shot { display: block; position: absolute; z-index: -1; top: 4px; left: 806px; width: 900px; max-width: none; height: auto; border-radius: var(--radius-s); box-shadow: 0 0 0 1px var(--line);
+    mask-image: linear-gradient(90deg, #000 28%, transparent 56%), linear-gradient(#000 50%, transparent 76%); mask-composite: intersect; }
+}
+
+/* The line to copy: the one main action */
+.st-install { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 28px 0 14px; padding: 8px 8px 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.st-install code { flex: 1; min-width: 0; font-family: var(--body); font-weight: 500; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.st-install button { flex: none; min-width: 168px; }
+
+.st #try h2, .st #try > p { max-width: none; }
+.st #try > p { max-width: var(--measure); }
+
+/* Text beside a picture; the picture gets the larger share because it is the evidence */
+.st-part { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: clamp(24px, 4.5vw, 64px); align-items: center; }
+.st-part figure { margin: 0; }
+.st-part img { display: block; width: 100%; height: auto; border-radius: var(--radius-s); }
+.st-part figcaption { margin-top: 10px; color: var(--muted); font-size: 0.9375rem; }
+.st-film { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius-s); background: none; overflow: hidden; }
+.st-film .btn { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); }
+.st-film:hover .btn { box-shadow: 0 0 26px rgb(var(--moonlight-rgb) / 0.7); }
+.st-part video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-s); background: var(--bg); }
+
+.st ul { max-width: var(--measure); padding-left: 1.2em; }
+.st li { margin-bottom: 8px; }
+.st-qa h3 { margin-top: 30px; }
+.st-qa .cta { justify-content: flex-start; }
+
+@media (max-width: 900px) {
+  .st-part { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .st { padding-top: 96px; }
+  .st-install { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; border-radius: var(--radius); }
+  .st-install code { padding: 2px 4px; }
+}

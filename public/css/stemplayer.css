@@ -1,0 +1,32 @@
+/* ==========================================================================
+   stemplayer.css: the small stem player (js/stemplayer.js).
+   The six colours are Stemrack's own, one per track, and are used for nothing else on the site.
+   ========================================================================== */
+.sp-lanes {
+  --vocals: #de6cbb; --drums: #ca8f2a; --bass: #8b7cee; --guitar: #e5644a; --piano: #2f9fdd; --other: #43ab66;
+  position: relative; overflow: hidden; margin: 18px 0; border-radius: max(4px, calc(var(--radius) - var(--pad, 14px))); background: var(--bg);
+}
+.sp-vocals { color: var(--vocals); } .sp-drums { color: var(--drums); } .sp-bass { color: var(--bass); }
+.sp-guitar { color: var(--guitar); } .sp-piano { color: var(--piano); } .sp-other { color: var(--other); }
+.sp-row { display: grid; grid-template-columns: 180px auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 0 0 14px; min-height: 58px; }
+.sp-row + .sp-row { border-top: 1px solid var(--line); }
+.sp-row label { display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 10px; font-weight: 600; }
+.sp-row label span { color: var(--text); }
+.sp-row input[type="range"] { color: inherit; accent-color: currentColor; min-width: 0; margin: 0; }
+.sp-ms { display: flex; gap: 4px; }
+.sp-ms button { min-height: 32px; width: 32px; padding: 0; border-radius: var(--radius-s); font-size: 0.875rem; color: var(--muted); }
+.sp-ms button[aria-pressed="true"] { background: var(--text); color: var(--abyss); }
+.sp-wave { position: relative; overflow: hidden; }
+.sp-row canvas { display: block; width: 100%; height: 56px; margin: 0; background: none; border-radius: 0; cursor: pointer; }
+.sp-row.off canvas { opacity: 0.22; }
+.sp-wave i { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--text); pointer-events: none; }
+.sp-play { min-width: 104px; }
+.sp-time { font-family: var(--display); font-weight: 600; font-size: 0.95rem; min-width: 112px; }
+.sp-state { color: var(--muted); }
+@media (max-width: 720px) {
+  .sp-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 12px 6px; }
+  .sp-wave { grid-column: 1 / -1; } .sp-row canvas { height: 40px; }
+  .sp-ms button { min-height: 40px; width: 40px; }
+}
+/* the two buttons in the homepage's Stemrack project: left, like the text above them */
+.st-cta { justify-content: flex-start; margin-bottom: 20px; }

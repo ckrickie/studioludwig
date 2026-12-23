@@ -35,7 +35,7 @@
    "url": "https://studioludwig.de/",
    "name": "Christopher Ludwig – Studio Ludwig",
    "inLanguage": "en",
-   "dateModified": "2026-11-16",
+   "dateModified": "2026-12-23",
    "mainEntity": {
     "@id": "https://studioludwig.de/#person"
    },
@@ -118,7 +118,9 @@
 <link rel="stylesheet" href="/css/cube.css">
 <link rel="stylesheet" href="/css/backdrop.css">
 <link rel="stylesheet" href="/css/sides.css">
+<link rel="stylesheet" href="/css/stemplayer.css">
 <script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/stemplayer.js"></script>
 </head>
 <body>
 <div id="loader" aria-hidden="true"><div class="ld"><span class="what">Loading</span><span class="pct">0 %</span></div><div class="bar"><i></i></div></div>
@@ -192,10 +194,10 @@
   <!-- Screen video: set in the admin panel (studioludwig.de/admin) and shown by the screens in the wall's
        halftone (js/screenfx.js). Fallback without the panel: a file in public/media/ named in
        data-screen-video; data-screen-video-credit is printed in the footer. -->
-  <section class="section sides" id="projects" data-opener="Three projects|Methods, results and limits" data-screen-video="" data-screen-video-credit="">
+  <section class="section sides" id="projects" data-opener="Four projects|Methods, results and limits" data-screen-video="" data-screen-video-credit="">
     <div class="sx-screen">
       <div class="wrap sx-head">
-        <h2>Selected work: three projects, their methods and results</h2>
+        <h2>Selected work: four projects, their methods and results</h2>
         <p class="hint"><span class="for-mouse">Scroll to continue. Drag the cube or its ring to rotate it; select a side to open it.</span><span class="for-touch">Scroll to continue. Swipe the cube or slide along its ring to rotate it; tap a side to open it.</span></p>
       </div>
       <div class="stage-slot" aria-hidden="true"></div>
@@ -207,6 +209,27 @@
        data-title is printed on the cube, data-cta labels its open button, data-intro (what came out of it) shows under the name in the side introduction, data-tag is the short subtitle; the order here is the order on the cube. -->
   <div id="unfold">
     <div class="wrap">
+
+      <article class="project" id="stemrack" data-cta="Open the stem player" data-icon="faders" data-title="Stemrack" data-intro="Any song in six tracks, with key, BPM, MIDI and karaoke" data-tag="A free stem player for Windows">
+        <h2>Stemrack</h2>
+        <p class="tagline">A stem player for Windows. Paste a YouTube link or drop an MP3, and it splits the song into six tracks you can play, mute and mix one by one. It shows key and BPM for every part, writes the notes down as MIDI and makes karaoke with lyrics timed to the word.</p>
+        <p class="verdict">Free and open source. It installs with one line and runs on your own PC.</p>
+
+        <div class="instrument">
+          <h3>One song, six tracks</h3>
+          <p>These are the six tracks Stemrack made out of one finished song. Mute the singer, solo the bass, pull the volumes.</p>
+          <div data-stem-player></div>
+          <p class="note">“Slow Train” was generated for this page: melody and words, with a speech model bent into tune as the singer. Play loads about 3 MB.</p>
+        </div>
+
+        <div class="facts">
+          <div class="stat a"><b>70 s</b><span>To split a 4-minute song on my PC, without an NVIDIA card</span></div>
+          <div class="stat a"><b>97 %</b><span>Of the lyrics start within 0.3 s of when they are sung, in 12 songs with known timing</span></div>
+          <div class="stat b"><b>1 in 5</b><span>Words wrong when it writes lyrics down by ear</span></div>
+        </div>
+        <p class="cta st-cta"><a class="btn go" href="/stemrack">Get Stemrack</a><a class="btn" href="https://github.com/ckrickie/stemrack">Source on GitHub</a></p>
+        <p class="note">Built with heavy AI assistance. The idea and the decisions are mine.</p>
+      </article>
 
       <article class="project" id="backtest-lab" data-cta="Read the full project" data-icon="chart" data-title="Backtest Lab" data-intro="No edge over random rules after transaction costs" data-tag="Trading research engine in Rust">
         <h2>Backtest Lab</h2>
@@ -322,7 +345,7 @@
         <p>The multipole resonance probe sits in the chamber as a small sphere and needs only a microwave signal. Its electrodes are covered by a dielectric, so insulating films that ruin many other probes do not stop it.</p>
       </article>
 
-      <article class="project" id="experience" data-cta="See the timeline" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Research, production, startups">
+      <article class="project" id="experience" data-cta="See the timeline" data-icon="timeline" data-title="Experience" data-intro="Research, production and business development" data-tag="Jobs, languages, tools">
         <h2>Four jobs and a degree since 2023</h2>
         <ol class="timeline">
           <li><time>Dec 2025 – now</time><span><strong>Research assistant</strong>, Surface Engineering Institute (IOT), RWTH Aachen</span></li>
@@ -331,10 +354,7 @@
           <li><time>Oct 2023 – Jan 2024</time><span><strong>Business development intern</strong>, SIMPLEX EDUCATION GmbH, Aachen</span></li>
           <li><time>Jan 2023</time><span><strong>Production intern</strong>, PAVOY GmbH, Hillesheim</span></li>
         </ol>
-      </article>
-
-      <article class="project" id="skills" data-cta="See all skills" data-icon="compass" data-title="Skills" data-intro="Out-of-sample testing, walk-forward evaluation, Python" data-tag="Languages and tools">
-        <h2>Four languages, Python, out-of-sample testing</h2>
+        <h3 id="skills">Four languages, Python, out-of-sample testing</h3>
         <p><strong>Languages:</strong> German (native), English (fluent), Japanese (beginner, A1 course at RWTH), Latin (basics).</p>
         <p><strong>Tools:</strong> Python (basics), AI-assisted development in Rust and Python, MS Office, Adobe Photoshop.</p>
         <p><strong>Methods:</strong> out-of-sample testing, walk-forward evaluation, market and competitor analysis.</p>
