@@ -1,0 +1,9 @@
+{
+  "name": "web-splitter-vendor",
+  "private": true,
+  "description": "Bundles the browser stem splitter into public/vendor/unblend. Only needed to update it.",
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "onnxruntime-web": "1.26.0", "unblend": "1.0.2" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
