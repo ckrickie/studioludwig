@@ -80,5 +80,8 @@ Not legal advice, just the list to work through:
 - With WebGPU the graphics card does the work, otherwise the processor, which takes several times the length of the song.
 - Six tracks need about 170 MB of memory per minute of music, hence the limit of 8 minutes.
 - The model is linked, not copied here, because nobody knows whether it may be passed on.
+- The preview of a pull request shows the page but cannot split: Hugging Face answers 404 when the page asking is on `workers.dev`.
+  `studioludwig.de` is served normally (tried on 23 December 2026). If that ever changes, the page stops working, and the model needs
+  another home and a licence that allows it.
 
 To update the vendored code: `cd tools/web-splitter && npm install && npm run build`, then split a song on both paths.
