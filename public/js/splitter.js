@@ -17,11 +17,12 @@ const RATE = 44100;
 
 const $ = id => document.getElementById(id);
 const drop = $('drop'), pick = $('pick'), work = $('work'), bar = $('bar'), step = $('step'), result = $('result'), note = $('note');
-let abort = null, urls = [];
+let abort = null, urls = [], gpu = null;
 
 const clock = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
 const wait = s => (s < 90 ? `about ${Math.max(5, Math.round(s / 5) * 5)} seconds left` : `about ${Math.round(s / 60)} minutes left`);
 const show = (text, share) => { step.textContent = text; bar.style.width = `${(share * 100).toFixed(1)}%`; bar.parentElement.setAttribute('aria-valuenow', Math.round(share * 100)); };
+const choose = on => { drop.hidden = $('model').hidden = !on; $('slow').hidden = !on || gpu !== false; };      // the way in, with its notices
 const say = text => { note.textContent = text; note.hidden = !text; };
 
 // ---- today's songs, only if there is a limit
@@ -39,7 +40,7 @@ async function split(file) {
   if (FREE_PER_DAY && used() >= FREE_PER_DAY) { say(`${FREE_PER_DAY} songs a day are free here. The Windows program has no limit.`); return; }
   abort = new AbortController();
   const { signal } = abort;
-  drop.hidden = true; result.hidden = true; work.hidden = false;
+  choose(false); result.hidden = true; work.hidden = false;
   let separator;
   try {
     show('Reading the song', 0);
@@ -47,7 +48,7 @@ async function split(file) {
     try { sound = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(await file.arrayBuffer()); } catch { throw new Error('Your browser cannot read this file. MP3, WAV, FLAC and M4A work best.'); }
     if (sound.duration > MAX_MINUTES * 60) throw new Error(`Songs up to ${MAX_MINUTES} minutes work here, this one has ${clock(sound.duration)}. The Windows program takes longer ones.`);
     if (sound.duration < 5) throw new Error('This file is shorter than five seconds.');
-    const gpu = await graphics();
+    gpu = await graphics();
     show('Getting the model', 0);
     separator = await Separator.load('htdemucs_6s', {
       backend: gpu ? 'webgpu' : 'wasm', precision: 'fp16', wasmPaths: '/vendor/unblend/ort/', signal,
@@ -64,10 +65,13 @@ async function split(file) {
     show('Finding tempo and key', 0.98);
     await new Promise(r => setTimeout(r, 30));
     count();
-    finish(file.name.replace(/\.[^.]+$/, ''), stems, sound.length);
+    finish(file.name.replace(/\.[^.]+$/, ''), stems, sound);
   } catch (e) {
-    drop.hidden = false;
-    if (!signal.aborted) say(e.message && !/^\[|worker|session/i.test(e.message) ? e.message : `It did not work: ${e.message || e}. A shorter song or another browser may help.`);
+    choose(true);
+    const why = e.message || String(e);
+    if (signal.aborted) { /* cancelled */ }
+    else if (/failed to fetch|networkerror|load failed|http \d/i.test(why)) say('The model could not be downloaded from Hugging Face. Check your connection, or whether an ad blocker stops huggingface.co, and try again.');
+    else say(/^\[|worker|session/i.test(why) ? `It did not work: ${why}. A shorter song or another browser may help.` : why);
   }
   separator?.unload().catch(() => {});
   work.hidden = true;
@@ -75,8 +79,15 @@ async function split(file) {
 }
 
 // ---------------------------------------------------------------- what comes out
-function finish(name, stems, length) {
-  const tracks = TRACKS.map(t => stems[t.toLowerCase()]);
+function finish(name, stems, sound) {
+  const tracks = TRACKS.map(t => stems[t.toLowerCase()]), length = sound.length;
+  // the model leaves some of the sound in none of the six. It belongs to "Other", or the song without its singer has holes
+  const left = sound.getChannelData(0), right = sound.getChannelData(sound.numberOfChannels > 1 ? 1 : 0), last = tracks[5];
+  for (let k = 0; k < length; k++) {
+    let l = left[k], r = right[k];
+    for (const x of tracks) { l -= x[2 * k]; r -= x[2 * k + 1]; }
+    last[2 * k] += l; last[2 * k + 1] += r;
+  }
   const mono = i => { const x = tracks[i], y = new Float32Array(length); for (let k = 0; k < length; k++) y[k] = 0.5 * (x[2 * k] + x[2 * k + 1]); return y; };
   const chords = mono(3), piano = mono(4), other = mono(5);
   for (let k = 0; k < length; k++) chords[k] += piano[k] + other[k];
@@ -124,7 +135,7 @@ function finish(name, stems, length) {
     save(new Blob([wav(tracks.map((x, i) => [x, g[i]]))], { type: 'audio/wav' }), `${safe} (${what}).wav`);
   });
   $('each').replaceChildren(...TRACKS.map((t, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t }); b.onclick = busy(b, () => save(new Blob([wav([[tracks[i], gain]])], { type: 'audio/wav' }), `${safe} (${t.toLowerCase()}).wav`)); return b; }));
-  $('again').onclick = () => { player.stop(); result.hidden = true; drop.hidden = false; $('player').replaceChildren(); };
+  $('again').onclick = () => { player.stop(); result.hidden = true; choose(true); $('player').replaceChildren(); };
   result.hidden = false;
   result.scrollIntoView({ block: 'start' });
 }
@@ -173,4 +184,4 @@ for (const e of ['dragleave', 'drop']) addEventListener(e, q => { q.preventDefau
 addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f && !drop.hidden) split(f); });
 $('cancel').addEventListener('click', () => abort?.abort());
 addEventListener('beforeunload', e => { if (abort) e.preventDefault(); });
-graphics().then(on => { if (!on) $('slow').hidden = false; });
+graphics().then(on => { gpu = on; choose(!drop.hidden); });

@@ -18,8 +18,15 @@ const common = {
 await build({ ...common, entryPoints: [`${pkg}/index.js`], outfile: `${out}/index.js` });
 await build({ ...common, entryPoints: ['onnx', 'stft', 'istft'].map(n => `${pkg}/workers/${n}-worker.js`), outdir: `${out}/workers` });
 for (const f of ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm']) await cp(`${ort}/${f}`, `${out}/ort/${f}`);
-const mit = async (name, dir) => `${name}\n\n${await readFile(`${dir}/LICENSE`, 'utf8').catch(() => 'MIT License, Copyright (c) Microsoft Corporation')}\n`;
-await writeFile(`${out}/LICENSES.txt`, `${await mit('unblend', 'node_modules/unblend')}\n${await mit('onnxruntime-web', 'node_modules/onnxruntime-web')}`);
+
+// The licence texts have to travel with the code. unblend brings its own; the other two packages have none, so the same MIT text
+// goes in under their names.
+const text = (await readFile('node_modules/unblend/LICENSE', 'utf8')).trim(), terms = text.slice(text.indexOf('Permission is hereby granted'));
+await writeFile(`${out}/LICENSES.txt`, `${[
+  ['unblend, https://github.com/Ryan5453/unblend', text],
+  ['fft.js, https://github.com/indutny/fft.js (inside unblend)', `MIT License\n\nCopyright Fedor Indutny, 2017.\n\n${terms}`],
+  ['onnxruntime-web, https://github.com/microsoft/onnxruntime\nParts by others inside it: https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt', `MIT License\n\nCopyright (c) Microsoft Corporation\n\n${terms}`],
+].map(([name, licence]) => `${name}\n\n${licence}`).join('\n\n\n--------------------------------------------------------------------------------\n\n')}\n`);
 const size = (await stat(`${out}/ort/ort-wasm-simd-threaded.asyncify.wasm`)).size;
 if (size > 25 * 1024 * 1024) throw new Error(`The runtime has ${size} bytes, Cloudflare takes 25 MiB at most.`);
 console.log('ok', size);
