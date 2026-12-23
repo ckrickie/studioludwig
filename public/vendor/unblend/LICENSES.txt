@@ -29,7 +29,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-fft.js, https://github.com/indutny/fft.js (inside unblend)
+fft.js, https://github.com/indutny/fft.js
 
 MIT License
 

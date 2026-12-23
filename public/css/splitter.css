@@ -26,3 +26,32 @@
 .sw-result h3 { margin: 28px 0 12px; }
 .sw-each { margin: 12px 0 22px; gap: 8px; }
 .sw-each button { padding: 8px 16px; }
+
+/* Four or six tracks */
+.sw-mode { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; max-width: 760px; margin: 28px 0 0; padding: 0; border: 0; }
+.sw-mode legend { padding: 0; margin-bottom: 12px; font-weight: 600; }
+.sw-mode label { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); cursor: pointer; }
+.sw-mode label:hover, .sw-mode label:has(:checked) { border-color: var(--neon-a); }
+.sw-mode label:has(:focus-visible) { outline: 2px solid var(--neon-a); outline-offset: 3px; }
+.sw-mode input { width: 18px; height: 18px; margin: 0; accent-color: var(--neon-a); }
+.sw-mode span { grid-column: 2; color: var(--muted); font-size: 0.95rem; }
+.sw-mode[hidden], .sw-ad[hidden] { display: none; }
+.sw-mode + .sw-drop { margin-top: 20px; }
+.sw-who button { min-height: 32px; padding: 4px 12px; margin-left: 6px; font-size: 0.9rem; }
+
+/* The ad space: clearly not part of the tool */
+.sw-ad { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: center; margin: 48px 0; padding: 20px clamp(18px, 3vw, 28px); border: 1px dashed var(--line); border-radius: var(--radius-s); }
+.sw-ad small { grid-column: 1 / -1; color: var(--muted); }
+.sw-ad p { grid-column: 1; margin: 0; color: var(--muted); }
+.sw-ad .btn { grid-column: 2; grid-row: 2 / span 2; }
+@media (max-width: 560px) { .sw-ad { grid-template-columns: 1fr; } .sw-ad .btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; } }
+
+/* Signing in */
+.sw-sign { width: min(92vw, 480px); padding: clamp(20px, 5vw, 32px); color: var(--text); background: rgb(17 14 34); border: 1px solid var(--line); border-radius: var(--radius); }
+.sw-sign::backdrop { background: rgb(5 4 12 / 0.75); }
+.sw-sign h2 { margin: 0 0 12px; font-size: 1.6rem; }
+.sw-sign label { display: grid; gap: 6px; margin: 18px 0; font-weight: 600; }
+.sw-sign input { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.sw-sign .sw-code { font-size: 1.5rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.sw-sign .note { margin: 18px 0 0; }
+.sw-error { margin: 16px 0 0; color: #ffb3c7; font-weight: 600; }

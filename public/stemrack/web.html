@@ -30,22 +30,29 @@
 
 <main class="wrap st">
   <section class="st-top">
-    <h1><small>Split a song into six tracks, right in your browser</small></h1>
-    <p class="lede">Vocals, drums, bass, guitar, piano and the rest, each on its own. Your file stays on this computer, which also does the work.</p>
+    <h1><small>Split a song into its tracks, right in your browser</small></h1>
+    <p class="lede">Vocals, drums, bass and the rest, each on its own. Your file stays on this computer, which also does the work.</p>
 
+    <fieldset class="sw-mode" id="mode">
+      <legend>How many tracks?</legend>
+      <label><input type="radio" name="mode" value="4" checked><b>4 tracks</b><span>Vocals, drums, bass and everything else. More accurate.</span></label>
+      <label><input type="radio" name="mode" value="6"><b>6 tracks, experimental</b><span>Guitar and piano as well. Less accurate, above all those two.</span></label>
+    </fieldset>
     <label class="sw-drop" id="drop">
       <input type="file" id="pick" accept="audio/*,video/mp4,.mp3,.wav,.flac,.m4a,.ogg,.opus">
       <span class="btn go">Choose a song</span>
       <span>or drop it here. MP3, WAV, FLAC or M4A, up to 8 minutes.</span>
     </label>
-    <p class="note" id="model">The first time, your browser fetches the model (56 MB) from Hugging Face in the USA, which then sees your IP address. By choosing a song you agree to that. <a href="/datenschutz#modell">Details, in German</a></p>
+    <p class="note" id="free">The first song is free. After that you need an account, which is free, too.</p>
+    <p class="note" id="model" hidden>For six tracks, your browser fetches a model (56 MB, once) from Hugging Face in the USA, which then sees your IP address. By choosing a song you agree to that. <a href="/datenschutz#modell">Details, in German</a></p>
     <div class="sw-work" id="work" hidden>
       <p id="step" role="status"></p>
       <div class="sw-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><b id="bar"></b></div>
       <button type="button" id="cancel">Cancel</button>
     </div>
     <p class="sw-note" id="note" role="alert" hidden></p>
-    <p class="note" id="slow" hidden>This browser cannot use your graphics card, so a song takes several times its own length. Current versions of Chrome and Edge can.</p>
+    <p class="note" id="slow" hidden>This browser cannot use your graphics card, so six tracks take several times the length of the song. Current versions of Chrome and Edge can.</p>
+    <p class="note sw-who" id="who" hidden></p>
     <noscript><p class="sw-note">Splitting needs JavaScript.</p></noscript>
   </section>
 
@@ -58,20 +65,22 @@
     </div>
     <div id="player"></div>
     <h3>Download</h3>
-    <div class="controls"><button type="button" class="go" id="all">All six tracks, ZIP</button><button type="button" id="mix">What you hear now, WAV</button></div>
+    <div class="controls"><button type="button" class="go" id="all"></button><button type="button" id="mix">What you hear now, WAV</button></div>
     <div class="controls sw-each" id="each" aria-label="Single tracks as WAV"></div>
     <p><button type="button" id="again">Split another song</button></p>
   </section>
 
+  <aside class="sw-ad" id="ad" aria-label="Advertisement" hidden></aside>
+
   <section>
     <h2>How it works, and what it can’t do</h2>
     <ul>
-      <li>The model stays in your browser, so the next song starts right away.</li>
-      <li>It is the “Fast” model of the Windows program: good for vocals, drums and bass, mediocre for guitar and piano.</li>
+      <li>Your processor does the work. A small computer needs about twice the length of the song, a fast one less. Leave the page open.</li>
+      <li>Four tracks are good for vocals, drums and bass. With six, guitar and piano often end up in each other or go missing.</li>
       <li>Tempo and key are for the whole song. Slow songs may come out twice as fast, press ÷2 then.</li>
       <li>Splitting a song gives you no rights to it. Ask the owner before you publish anything made from it.</li>
     </ul>
-    <p>The <a href="/stemrack">Windows program</a> does more: YouTube links, a cleaner model, key and BPM for every part, MIDI and karaoke. It is free, too.</p>
+    <p>The <a href="/stemrack">Windows program</a> does more: YouTube links, a cleaner six-track model, key and BPM for every part, MIDI and karaoke. It is free, too.</p>
   </section>
 </main>
 

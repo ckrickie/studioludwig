@@ -15,12 +15,14 @@
  * control characters and sent as encoded words; the body is base64. So nobody can add recipients or
  * headers through the form. Only posts from this site count; 5 messages an hour per address and 50 a
  * day in total, so the form can't be used to flood the inbox.
+ *
+ * accounts.js sends its sign-in codes through here as well, with limits of its own.
  */
 import { connect } from 'cloudflare:sockets';
 
 const SITE = 'https://studioludwig.de';
 const enc = new TextEncoder(), dec = new TextDecoder();
-const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+export const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const PER_IP_HOUR = 5, PER_DAY = 50;
 
 const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
@@ -31,7 +33,12 @@ const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 
 /* ---------- SMTP ---------- */
 
-async function smtpSend(env, { to, replyTo, subject, text }) {
+export const mailReady = env => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+
+/** Sends one plain text mail. Gives up after 15 seconds. */
+export const smtpSend = (env, mail) => Promise.race([deliver(env, mail), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+
+async function deliver(env, { to, from = 'Studio Ludwig website', replyTo, subject, text }) {
   const host = env.SMTP_HOST, port = Number(env.SMTP_PORT || 465), user = env.SMTP_USER;
   const implicit = port !== 587;
   let socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
@@ -67,9 +74,9 @@ async function smtpSend(env, { to, replyTo, subject, text }) {
     await say('DATA'); await want(354);
     const id = `<${crypto.randomUUID()}@studioludwig.de>`;
     const msg = [
-      `From: ${word('Studio Ludwig website')} <${user}>`,
+      `From: ${word(from)} <${user}>`,
       `To: <${to}>`,
-      `Reply-To: <${replyTo}>`,
+      ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
       `Subject: ${word(subject)}`,
       `Date: ${new Date().toUTCString()}`,
       `Message-ID: ${id}`,
@@ -124,19 +131,16 @@ export async function sendContact(request, env) {
   if (get('website') || (started && Date.now() - started < 3000)) return reply(200);   // pretend success to bots
   if (!name || !message || !EMAIL.test(email)) return reply(400, 'Please fill in your name, a valid email and a message.');
 
-  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) return reply(503, 'The form is not switched on yet. Please email kontakt@studioludwig.de.');
+  if (!mailReady(env)) return reply(503, 'The form is not switched on yet. Please email kontakt@studioludwig.de.');
   if (await overLimit(request, env)) return reply(429, 'Too many messages for now. Please email kontakt@studioludwig.de.');
 
   const to = EMAIL.test(env.CONTACT_TO || '') ? env.CONTACT_TO : env.SMTP_USER;
   try {
-    await Promise.race([
-      smtpSend(env, {
-        to, replyTo: email,
-        subject: `studioludwig.de: message from ${name}`,
-        text: `${message}\n\n-- \n${name} <${email}>\nsent with the form on studioludwig.de`
-      }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
-    ]);
+    await smtpSend(env, {
+      to, replyTo: email,
+      subject: `studioludwig.de: message from ${name}`,
+      text: `${message}\n\n-- \n${name} <${email}>\nsent with the form on studioludwig.de`
+    });
   } catch (err) {
     console.log('contact form: sending failed', String(err && err.message || err).slice(0, 80));
     return reply(502, 'Sending failed. Please email kontakt@studioludwig.de.');
