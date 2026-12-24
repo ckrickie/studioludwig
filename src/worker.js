@@ -1,18 +1,14 @@
 /**
  * Front door for the static site in /public.
  * - www.studioludwig.de  -> studioludwig.de (301)
- * - POST /api/contact     -> sends the contact form to my inbox through my own mail server (src/mail.js)
  * - preview hosts (*.workers.dev) get a noindex header so search engines skip them
  * - /api/account, /api/account/* -> accounts of the browser stem splitter (see src/accounts.js)
  * - /admin, /api/admin/*  -> admin panel for the screen video (see src/admin.js), real domain only
  * - /api/screen-video     -> which video the screen wall shows (public, read only)
  * - /media/screen/*       -> the uploaded video itself, from R2
  * Everything else is served straight from the static files.
- *
- * Contact form setup: see src/mail.js (sent through my own mail server, SMTP_* variables).
  */
 import { adminApi, screenVideo, media, panelAllowed, ADMIN_PAGE_HEADERS } from './admin.js';
-import { sendContact } from './mail.js';
 import { account, Accounts } from './accounts.js';
 
 export { Accounts };
@@ -26,7 +22,6 @@ export default {
       url.hostname = 'studioludwig.de';
       return Response.redirect(url.toString(), 301);
     }
-    if (url.pathname === '/api/contact') return sendContact(request, env);
     if (url.pathname === '/api/screen-video') return screenVideo(request, env);
     if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/')) return account(request, env, url);
     if (url.pathname.startsWith('/api/admin/')) return adminApi(request, env, url);

@@ -12,7 +12,7 @@ import { reducedMotion } from './fx.js';
 
 const SELECTOR = [
   '.project > h2', '.project > h3', '.project > p', '.project > ul', '.project > .facts',
-  '.project .instrument', '.project .table-scroll', '.timeline li', '.contact-form',
+  '.project .instrument', '.project .table-scroll', '.timeline li',
 ].join(',');
 const STAGGER_MS = 80;   // delay between neighbours in the same group
 const MAX_STAGGER = 6;   // after this many, the rest come in together

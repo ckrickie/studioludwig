@@ -59,7 +59,7 @@ export function createStemPlayer(box, song, load) {
     });
     draw();
   }
-  const now = () => Math.min(song.seconds, playing ? at + ctx.currentTime - started : at);
+  const now = () => Math.min(song.seconds, playing ? at + Math.max(0, ctx.currentTime - started) : at);     // not before the start
 
   async function get() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();

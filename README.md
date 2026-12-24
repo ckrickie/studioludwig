@@ -32,7 +32,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open [127.0.0.1:8000](http://127.0.0.1:8000/) in a modern browser. Press **Ctrl+C** in the terminal to stop the server.
 
-This preview serves static files only. Cloudflare handles contact delivery, optional screen video, redirects and response headers in production. Leave the contact form unsubmitted during local checks.
+This preview serves static files only. Cloudflare handles optional screen video, redirects and response headers in production.
 
 ## How the site fits together
 

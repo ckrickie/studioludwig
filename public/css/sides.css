@@ -185,10 +185,7 @@ html.sx-snapping { scroll-snap-type: y proximity; }
 .finale .project > h2 { max-width: 18ch; margin-left: -0.05em; font-size: clamp(2rem, 4.6vw, 4rem); text-transform: uppercase; letter-spacing: -0.03em; text-shadow: none; }
 .finale .note { color: rgb(var(--moonlit-rgb) / 0.8); }   /* the default muted grey is too faint on the purple */
 .finale .project > p { color: rgb(var(--moonlit-rgb) / 0.85); text-shadow: none; }
-.finale .contact-form input, .finale .contact-form textarea { background: rgb(var(--abyss-rgb) / 0.35); border-color: rgb(var(--moonlit-rgb) / 0.25); }
 .site-footer.on-matte { background: var(--matte); border-top: 1px solid rgb(var(--moonlit-rgb) / 0.18); margin-top: 0; }
 .site-footer.on-matte, .site-footer.on-matte a { color: rgb(var(--moonlit-rgb) / 0.75); }
 
-/* the contact form at the bottom opens only when asked for (js/contact.js) */
-.js .finale .contact-form.collapsed { display: none; }
-.finale .contact-opener { margin: 8px 0 24px; }
+.finale .contact-button { margin: 8px 0; }

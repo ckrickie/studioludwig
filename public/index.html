@@ -368,18 +368,9 @@
     <div class="wrap">
       <article class="project" id="contact" data-cta="Write a message" data-icon="mail" data-title="Contact" data-intro="Open to internships, research positions and project work" data-tag="Internships, research, projects">
         <h2 data-wipe>Looking for an intern or a research assistant?</h2>
-        <p>Internships, research positions, project work. Write here, or email <a href="mailto:kontakt@studioludwig.de">kontakt@studioludwig.de</a>.</p>
-        <!-- Sent by src/worker.js (/api/contact). Works without JavaScript too. -->
-        <form id="contact-form" class="contact-form" action="/api/contact" method="post">
-          <label>Your name <input name="name" autocomplete="name" required maxlength="120"></label>
-          <label>Your email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
-          <label>Message <textarea name="message" rows="6" required maxlength="5000"></textarea></label>
-          <label class="hp" aria-hidden="true">Leave empty <input name="website" tabindex="-1" autocomplete="off"></label>
-          <input type="hidden" name="t" value="">
-          <p class="note">Your message goes straight to my inbox. See the <a href="/datenschutz">privacy policy</a>.</p>
-          <button class="go" type="submit">Send message</button>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
+        <p>Internships, research positions, project work: an email reaches me directly.</p>
+        <p><a class="btn go contact-button" href="mailto:kontakt@studioludwig.de">Write me an email</a></p>
+        <p>kontakt@studioludwig.de</p>
         <p>Or on <a href="https://www.linkedin.com/in/christopher-ludwig-09a753270">LinkedIn</a>.</p>
       </article>
     </div>

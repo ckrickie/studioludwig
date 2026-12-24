@@ -20,7 +20,7 @@
  * - Every change has to come from this site: same Origin, and a JSON body, which a foreign form cannot send.
  */
 import { DurableObject } from 'cloudflare:workers';
-import { EMAIL, mailReady, smtpCheck, smtpSend } from './mail.js';
+import { EMAIL, mailbox, mailReady, smtpCheck, smtpSend } from './mail.js';
 
 const COOKIE = '__Host-stemrack';
 const MINUTE = 60, HOUR = 3600, DAY = 86400;
@@ -83,7 +83,7 @@ export class Accounts extends DurableObject {
     if (off) { this.refusals = 0; await this.mailIs(off); }
     return off;
   }
-  fingerprint() { return this.hash('login', this.env.SMTP_HOST, this.env.SMTP_PORT || '', this.env.SMTP_USER, this.env.SMTP_PASS); }
+  fingerprint() { return this.hash('login', ...Object.values(mailbox(this.env))); }
 
   /** A new code for this address, or null if there were too many. */
   async code(email, visitor) {
