@@ -12,7 +12,7 @@
 .st-top .lede { max-width: 50ch; margin-inline: 0; }
 
 /* The program itself beside the title, running out of the page on the right. Only where there is room for it. */
-body { overflow-x: clip; }
+html, body { overflow-x: clip; }                             /* on body alone it would belong to the window, which scripts and some phones still move */
 .st-top { position: relative; }
 .st-shot { display: none; }
 @media (min-width: 1180px) {
@@ -20,17 +20,19 @@ body { overflow-x: clip; }
     mask-image: linear-gradient(90deg, #000 28%, transparent 56%), linear-gradient(#000 50%, transparent 76%); mask-composite: intersect; }
 }
 
-/* Splitting in the browser: the main action. The program for Windows comes second. */
+/* Splitting in the browser: the main action. The program comes second. */
 .st-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 30px 0 0; }
 .st-now .btn { font-size: 1.15rem; padding: 14px 30px; }
 .st-now span { color: var(--muted); }
 .st .st-or { max-width: 30ch; margin: 44px 0 8px; font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
 .st .st-more { max-width: 58ch; margin: 0; color: var(--muted); }
 
-/* The line to copy */
+/* The lines to copy */
+.st .st-system { max-width: none; margin: 24px 0 0; font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.st-system + .st-install { margin-top: 8px; }
 .st-install { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 18px 0 14px; padding: 8px 8px 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
 .st-install code { flex: 1; min-width: 0; font-family: var(--body); font-weight: 500; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-.st-install button { flex: none; min-width: 168px; }
+.st-install button { flex: none; min-width: 132px; }
 
 .st #try h2, .st #try > p { max-width: none; }
 .st #try > p { max-width: var(--measure); }
@@ -53,10 +55,8 @@ body { overflow-x: clip; }
 @media (max-width: 900px) {
   .st-part { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 720px) {
-  .st { padding-top: 96px; }
+@media (max-width: 860px) {
   .st-install { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; border-radius: var(--radius); }
   .st-install code { padding: 2px 4px; }
 }
-.st .st-system { max-width: none; margin: 24px 0 0; font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
-.st-system + .st-install { margin-top: 8px; }
+@media (max-width: 720px) { .st { padding-top: 96px; } }
