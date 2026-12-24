@@ -43,8 +43,31 @@
       <span class="btn go">Choose a song</span>
       <span>or drop it here. MP3, WAV, FLAC or M4A, up to 8 minutes.</span>
     </label>
-    <p class="note" id="free">Free, without an account.</p>
+    <div class="sw-other" id="other">
+      <form id="link-form" novalidate>
+        <label for="link">No file? Paste a link</label>
+        <div><input id="link" name="link" type="url" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" maxlength="2000"><button type="submit">Continue</button></div>
+      </form>
+      <p><button type="button" id="tab">Record another tab</button><span>Play any song there, and this page records and splits it.</span></p>
+    </div>
+    <p class="note" id="free">Free, without an account. Songs only stay in this computer’s memory, until you close the page.</p>
     <p class="note" id="model" hidden>For six tracks, your browser fetches a model (56 MB, once) from Hugging Face in the USA, which then sees your IP address. By choosing a song you agree to that. <a href="/datenschutz#modell">Details, in German</a></p>
+    <div class="sw-rec" id="rec" hidden>
+      <h2>Record the song from its tab</h2>
+      <p>No website can read the sound of another one. But you can play the song in a tab and let this page record that tab, into this computer’s memory only.</p>
+      <div id="rec-can">
+        <ol>
+          <li id="rec-open"><a class="btn" id="rec-link" target="_blank" rel="noopener noreferrer" href="#">Open the link</a><span>Then come back to this tab.</span></li>
+          <li><button type="button" class="go" id="rec-start">Choose the tab</button><span>Pick the one with the song and leave “Also share tab audio” on.</span></li>
+          <li><span>Play the song from the start. When it is over, the recording stops by itself.</span></li>
+        </ol>
+        <div class="sw-live"><p id="rec-time" role="timer"></p><div class="sw-bar" aria-hidden="true"><b id="rec-level"></b></div><div class="controls"><button type="button" class="go" id="rec-stop">Stop and split</button><button type="button" id="rec-cancel">Cancel</button></div></div>
+        <label class="sw-name">Name of the song, for the files <input id="rec-name" maxlength="120" autocomplete="off"></label>
+      </div>
+      <p class="sw-note" id="rec-cannot" hidden>This browser cannot record a tab. Chrome and Edge on a computer can.</p>
+      <p class="note">It takes as long as the song, up to 8 minutes. Only record what you are allowed to copy.</p>
+      <p><button type="button" id="rec-back">Back</button></p>
+    </div>
     <div class="sw-work" id="work" hidden>
       <p id="step" role="status"></p>
       <div class="sw-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><b id="bar"></b></div>

@@ -1,7 +1,9 @@
 /**
  * splitter.js: /stemrack/web, a stem splitter that runs in the visitor's browser. Nothing is uploaded.
  *
- *   file -> samples at 44.1 kHz -> tracks -> player, tempo, key, downloads
+ *   a file, a link to one, or the sound of another tab (tabsound.js) -> samples at 44.1 kHz -> tracks -> player, tempo, key, downloads
+ *
+ * Everything stays in this computer's memory and is gone when the page is closed. Only the tracks can be downloaded, never the song.
  *
  *   4 tracks   SCNet (public/vendor/scnet), on the processor. Its licence allows ads and paid offers.
  *   6 tracks   htdemucs_6s (public/vendor/unblend), experimental, on the graphics card if the browser can. The model comes from
@@ -14,6 +16,7 @@ import { tempo, key } from '/js/songstats.js';
 import { account, signIn, showAccount } from '/js/account.js';
 import { showAd } from '/js/ads.js';
 import { count as tell } from '/js/count.js';
+import { canRecord, recordTab } from '/js/tabsound.js';
 
 const MAX_MINUTES = 8;            // the tracks need up to 170 MB of memory per minute
 const FREE_SONGS = Infinity;      // without an account. Everything is free for now; 1 brings the accounts back (docs/stemrack-web.md)
@@ -22,7 +25,7 @@ const NAMES = { 4: TRACKS.filter(t => t !== 'Guitar' && t !== 'Piano'), 6: TRACK
 const NUMBER = { 4: 'four', 6: 'six' };
 
 const $ = id => document.getElementById(id);
-const drop = $('drop'), pick = $('pick'), work = $('work'), bar = $('bar'), step = $('step'), result = $('result'), note = $('note'), modes = $('mode');
+const other = $('other'), form = $('link-form'), link = $('link'), tab = $('tab'), rec = $('rec'), drop = $('drop'), pick = $('pick'), work = $('work'), bar = $('bar'), step = $('step'), result = $('result'), note = $('note'), modes = $('mode');
 let abort = null, urls = [], gpu = null;
 const mode = () => Number(modes.querySelector(':checked').value);
 
@@ -30,7 +33,8 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(
 const wait = s => (s < 90 ? `about ${Math.max(5, Math.round(s / 5) * 5)} seconds left` : `about ${Math.round(s / 60)} minutes left`);
 const show = (text, share) => { step.textContent = text; bar.style.width = `${(share * 100).toFixed(1)}%`; bar.parentElement.setAttribute('aria-valuenow', Math.round(share * 100)); };
 const choose = on => {                                                                                        // the way in, with its notices
-  drop.hidden = modes.hidden = $('free').hidden = !on;
+  drop.hidden = other.hidden = modes.hidden = $('free').hidden = !on;
+  rec.hidden = true;
   $('model').hidden = !on || mode() !== 6;
   $('slow').hidden = !on || mode() !== 6 || gpu !== false;
   showAd($('ad'), mode() === 4);
@@ -40,11 +44,11 @@ const say = text => { note.textContent = text; note.hidden = !text; };
 // ---- songs so far in this browser. The same file again, with more or fewer tracks, is still the same song
 const songs = () => { try { const s = JSON.parse(localStorage.getItem('stemrack-songs')); return Array.isArray(s) ? s : []; } catch { return []; } };
 const sign = f => `${f.size}-${f.lastModified}`;
-const count = f => { if (FREE_SONGS === Infinity) return; try { localStorage.setItem('stemrack-songs', JSON.stringify([...new Set([...songs(), sign(f)])].slice(-5))); } catch { /* private window */ } };
+const count = mark => { if (FREE_SONGS === Infinity) return; try { localStorage.setItem('stemrack-songs', JSON.stringify([...new Set([...songs(), mark])].slice(-5))); } catch { /* private window */ } };
 /** May this song be split? Without an account the first one may. If nobody can sign in right now, every one may. */
-async function allowed(file) {
+async function allowed(mark) {
   const s = songs();
-  if (s.length < FREE_SONGS || s.includes(sign(file))) return true;
+  if (s.length < FREE_SONGS || s.includes(mark)) return true;
   const a = await account();
   if (a.off || a.email) return true;
   const ok = await signIn('Your first song was free. For the next ones, sign in with your email. That is free, too.');
@@ -105,26 +109,29 @@ async function six(sound, signal) {
   }
 }
 
-async function split(file) {
+const read = async data => { try { return await new OfflineAudioContext(2, 1, RATE).decodeAudioData(data); } catch { throw new Error('Your browser cannot read this file. MP3, WAV, FLAC and M4A work best.'); } };
+const splitFile = file => split({ name: file.name.replace(/\.[^.]+$/, ''), mark: sign(file), from: 'file', get: async () => read(await file.arrayBuffer()) });
+
+/** name: for the files. mark: what tells this song from others. get(signal): its samples. from: file, link or tab. */
+async function split({ name, mark, from, get }) {
   if (abort) return;
   say('');
-  if (!await allowed(file)) return;
+  if (!await allowed(mark)) return;
   abort = new AbortController();
   const { signal } = abort, many = mode();
   choose(false); result.hidden = true; work.hidden = false;
   try {
     show('Reading the song', 0);
-    let sound;
-    try { sound = await new OfflineAudioContext(2, 1, RATE).decodeAudioData(await file.arrayBuffer()); } catch { throw new Error('Your browser cannot read this file. MP3, WAV, FLAC and M4A work best.'); }
-    if (sound.duration > MAX_MINUTES * 60) throw new Error(`Songs up to ${MAX_MINUTES} minutes work here, this one has ${clock(sound.duration)}. The Windows program takes longer ones.`);
-    if (sound.duration < 5) throw new Error('This file is shorter than five seconds.');
+    const sound = await get(signal);
+    if (sound.duration > MAX_MINUTES * 60 + 1) throw new Error(`Songs up to ${MAX_MINUTES} minutes work here, this one has ${clock(sound.duration)}. The Windows program takes longer ones.`);
+    if (sound.duration < 5) throw new Error('This song is shorter than five seconds.');
     show('Getting the model', 0);
     const tracks = await (many === 4 ? four : six)(sound, signal);
     show('Finding tempo and key', 0.98);
     await new Promise(r => setTimeout(r, 30));
-    count(file);
-    finish(file.name.replace(/\.[^.]+$/, ''), tracks, NAMES[many]);
-    tell(`split-${many}`);
+    count(mark);
+    finish(name, tracks, NAMES[many]);
+    tell(`split-${many}`); tell(`from-${from}`);
   } catch (e) {
     choose(true);
     if (!signal.aborted) tell('split-error');
@@ -232,12 +239,72 @@ function zip(files) {
 }
 
 // ---------------------------------------------------------------- choosing a song
-pick.addEventListener('change', () => { if (pick.files[0]) split(pick.files[0]); pick.value = ''; });
+pick.addEventListener('change', () => { if (pick.files[0]) splitFile(pick.files[0]); pick.value = ''; });
 for (const e of ['dragenter', 'dragover']) addEventListener(e, q => { q.preventDefault(); drop.classList.add('over'); });
 for (const e of ['dragleave', 'drop']) addEventListener(e, q => { q.preventDefault(); if (e === 'drop' || !q.relatedTarget) drop.classList.remove('over'); });
-addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f && !drop.hidden) split(f); });
+addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f && !drop.hidden) splitFile(f); });
 $('cancel').addEventListener('click', () => abort?.abort());
-addEventListener('beforeunload', e => { if (abort) e.preventDefault(); });
+
+// ---------------------------------------------------------------- a link, or another tab
+const SOUND = /\.(mp3|wav|flac|m4a|aac|ogg|oga|opus)$/i, MAX_FILE = 200e6;
+
+/** The song behind a link that leads straight to a sound file, if that website lets other pages read it. */
+async function fetchSong(url, signal) {
+  if (url.hostname === 'www.dropbox.com') url.hostname = 'dl.dropboxusercontent.com';                          // the file itself instead of the page around it
+  show('Getting the song from the link', 0);
+  const r = await fetch(url, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!r.ok || Number(r.headers.get('content-length')) > MAX_FILE) throw new Error('no');
+  return r.arrayBuffer();
+}
+/** Everything else plays in a tab of its own, and that is recorded. */
+function askForTab(url) {
+  say('');
+  choose(false);
+  rec.hidden = false; rec.classList.remove('on');
+  $('rec-open').hidden = !url;
+  if (url) $('rec-link').href = url;
+  $('rec-can').hidden = !canRecord(); $('rec-cannot').hidden = canRecord();
+  (url ? $('rec-link') : $('rec-start')).focus({ preventScroll: true });
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  let url;
+  try { url = new URL(/^[a-z]+:\/\//i.test(link.value.trim()) ? link.value.trim() : `https://${link.value.trim()}`); } catch { /* not a link */ }
+  if (!url || !/^https?:$/.test(url.protocol) || !url.hostname.includes('.')) { say('That does not look like a link.'); return; }
+  url.protocol = 'https:';
+  if (!SOUND.test(url.pathname)) { askForTab(url.href); return; }
+  let closed = false;
+  await split({ name: decodeURIComponent(url.pathname.split('/').pop()).replace(SOUND, ''), mark: url.href, from: 'link', get: async signal => {
+    let data;
+    try { data = await fetchSong(new URL(url), signal); } catch { closed = !signal.aborted; throw new Error('That website does not let other pages read the file. Download it and choose it here.'); }
+    return read(data);
+  } });
+  if (closed) link.focus();
+});
+tab.addEventListener('click', () => askForTab(''));
+$('rec-back').addEventListener('click', () => choose(true));
+
+let running = null;
+$('rec-start').addEventListener('click', async () => {
+  say('');
+  try {
+    running = await recordTab({ rate: RATE, max: MAX_MINUTES * 60, on: (s, level) => {
+      $('rec-time').textContent = s ? clock(Math.floor(s)) : 'Waiting for the music. Press play in the other tab.';
+      $('rec-level').style.width = `${Math.min(100, Math.sqrt(level) * 100).toFixed(0)}%`;
+    } });
+    if (!running) return;
+    rec.classList.add('on');
+    $('rec-time').textContent = 'Waiting for the music. Press play in the other tab.';
+    const sound = await running.sound;
+    if (!sound) { choose(true); return; }
+    const now = new Date(), two = n => String(n).padStart(2, '0');
+    split({ name: $('rec-name').value.trim() || `Recording ${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}.${two(now.getMinutes())}`, mark: `tab-${+now}`, from: 'tab', get: async () => sound });
+  } catch (e) { say(e.message); }
+  finally { running = null; rec.classList.remove('on'); }
+});
+$('rec-stop').addEventListener('click', () => running?.stop());
+$('rec-cancel').addEventListener('click', () => running?.cancel());
+addEventListener('beforeunload', e => { if (abort || running) e.preventDefault(); });
 modes.addEventListener('change', () => choose(true));
 choose(true);
 graphics().then(on => { gpu = on; if (!drop.hidden) choose(true); });
