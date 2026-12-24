@@ -7,8 +7,8 @@
  *   POST /api/account/logout
  *   POST /api/account/delete   removes the account and everything about it
  *
- * Needs the mail login (SMTP_PASS, see mail.js). It is tried out before anybody is asked to sign in: with a wrong password no code
- * would ever arrive, and visitors would be stuck. "off" says what is wrong: 'unset' (no password), 'login' (refused by the mail
+ * Needs the mail login (SMTP_*, see mail.js). It is tried out before anybody is asked to sign in: with a wrong password no code
+ * would ever arrive, and visitors would be stuck. "off" says what is wrong: 'unset' (no mail login), 'login' (refused by the mail
  * server), 'server' (no answer from it) or 'sending' (it took no mail). Then everybody may go on without an account.
  * Everything is kept in one Durable Object in the EU (binding ACCOUNTS).
  *
@@ -67,9 +67,10 @@ export class Accounts extends DurableObject {
 
   /** '' if the site can send mail, otherwise what is wrong. Tried every six hours, after an error once an hour, and at once when the login changes. */
   async mail() {
+    if (!mailReady(this.env)) return 'unset';
     const login = await this.fingerprint(), now = seconds(), row = this.sql.exec("SELECT value FROM keys WHERE name = 'mail'").toArray()[0], old = row && JSON.parse(row.value);
     if (old && old.login === login && old.until > now) return old.off;
-    return this.trying ??= smtpCheck(this.env).then(() => mailReady(this.env) ? '' : 'unset', e => e.step || 'server').then(off => this.mailIs(off)).finally(() => { this.trying = null; });
+    return this.trying ??= smtpCheck(this.env).then(() => '', e => e.step || 'server').then(off => this.mailIs(off)).finally(() => { this.trying = null; });
   }
   async mailIs(off) {
     this.sql.exec("INSERT OR REPLACE INTO keys VALUES ('mail', ?)", JSON.stringify({ login: await this.fingerprint(), off, until: seconds() + (off ? 1 : 6) * HOUR }));
@@ -177,7 +178,7 @@ export async function account(request, env, url) {
   if (request.method === 'GET') {
     if (action) return json(404, { error: 'Not found' });
     const user = on && token ? await store().who(token) : null;
-    const off = user ? '' : env.ACCOUNTS ? await store().mail() : 'unset';
+    const off = user ? '' : on ? await store().mail() : 'unset';
     return json(200, { email: user ? user.email : null, ...(off ? { off } : {}) });
   }
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });

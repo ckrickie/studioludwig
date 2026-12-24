@@ -52,7 +52,7 @@ export function createUnfold({ panel, articles, cube, stage }) {
     // a side whose article lives elsewhere on the page (contact, at the bottom): just go there
     if (!panel.contains(articles[i])) {
       close();
-      articles[i].dispatchEvent(new CustomEvent('reveal'));   // e.g. opens the contact form
+      articles[i].dispatchEvent(new CustomEvent('reveal'));
       history.replaceState(null, '', '#' + articles[i].id);
       scrollToEl(articles[i]);
       return;

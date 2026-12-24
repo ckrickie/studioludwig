@@ -3,7 +3,6 @@
  * so it can be switched off by deleting that line.
  *
  *   cube.js         the 3D cube (hero / corner / stage, drag, click a side); logos in icons.js
- *   contact.js      sends the contact form without leaving the page
  *   backdrop.js     darkens the night scene as you scroll
  *   unfold.js       a clicked side folds open into the full project below
  *   loader.js       loading screen with the spinning cube
@@ -19,7 +18,6 @@ import { createCube } from './cube.js';
 import { createUnfold } from './unfold.js';
 import { runLoader } from './loader.js';
 import { startInstruments } from './instruments.js';
-import { initContactForm } from './contact.js';
 import { initBackdrop } from './backdrop.js';
 import { initReveal } from './reveal.js';
 import { initSides } from './sides.js';
@@ -45,7 +43,6 @@ initHome(unfold);           // the fox top left, back to the start once you have
 
 const sides = initSides({ section: document.getElementById('projects'), articles, cube, open: i => unfold.open(i) });
 
-initContactForm(document.getElementById('contact-form'));
 initReveal();
 const backdrop = initBackdrop(document.querySelector('.backdrop'));
 

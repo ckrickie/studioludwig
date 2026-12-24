@@ -117,13 +117,13 @@ sentence on the last five files:
 <h2 id="konto">Konto für Stemrack</h2>
   <p>Für weitere Songs brauchen Sie ein kostenloses Konto. Dafür speichere ich Ihre E-Mail-Adresse und wann Sie das Konto angelegt und zuletzt benutzt haben. Ein Passwort gibt es nicht: Sie erhalten bei jeder Anmeldung einen Code per E-Mail, der 10 Minuten gilt. Welche Songs Sie zerlegen, erfahre ich nicht. Werbung schicke ich Ihnen nicht.</p>
   <p>Damit Sie angemeldet bleiben, setzt die Website ein technisch notwendiges Cookie (<code>__Host-stemrack</code>). Es gilt 90 Tage oder bis Sie sich abmelden (§ 25 Abs. 2 Nr. 2 TDDDG). Gegen Missbrauch zähle ich höchstens zwei Tage lang, wie viele Codes für eine Adresse und von einem Anschluss angefordert wurden; E-Mail- und IP-Adresse werden dafür nur als Prüfsumme gespeichert.</p>
-  <p>Rechtsgrundlage ist die Bereitstellung des Kontos (Art. 6 Abs. 1 lit. b DSGVO), für den Schutz vor Missbrauch mein berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Die Daten liegen bei Cloudflare auf Servern in der EU (siehe oben), der Code wird über mein E-Mail-Postfach bei der checkdomain GmbH verschickt. Mit „Delete my account“ auf der Seite löschen Sie Ihr Konto sofort und vollständig. Konten, die zwei Jahre lang niemand benutzt, werden gelöscht.</p>
+  <p>Rechtsgrundlage ist die Bereitstellung des Kontos (Art. 6 Abs. 1 lit. b DSGVO), für den Schutz vor Missbrauch mein berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Die Daten liegen bei Cloudflare auf Servern in der EU (siehe oben), der Code wird über mein E-Mail-Postfach bei … verschickt. Mit „Delete my account“ auf der Seite löschen Sie Ihr Konto sofort und vollständig. Konten, die zwei Jahre lang niemand benutzt, werden gelöscht.</p>
 ```
 
-Accounts send a code by email, from kontakt@studioludwig.de. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*,
-add `SMTP_PASS` with the type **Secret** and the password of that mailbox. The contact form uses it, too. As plain text the password can
-be read by everybody with access to the Cloudflare account. An entry cannot change its type: delete it, and add it again as a secret.
-Another mail server or login name goes into `SMTP_HOST` and `SMTP_USER`.
+Accounts send a code by email, which needs a real mailbox: kontakt@studioludwig.de only forwards. In Cloudflare, Worker `studioludwig`,
+*Settings > Variables and Secrets*, add `SMTP_HOST`, `SMTP_USER` (the address) and `SMTP_PASS` with the type **Secret**, and
+`SMTP_PORT` if it is not 465. As plain text the password can be read by everybody with access to the Cloudflare account. Name the
+provider of the mailbox in the section above.
 
 The site tries the login before it asks anybody to sign in. As long as it does not work, accounts stay off and everybody can split as
 many songs as they like. <https://studioludwig.de/api/account> says what is wrong:
@@ -131,7 +131,7 @@ many songs as they like. <https://studioludwig.de/api/account> says what is wron
 | Answer | Meaning |
 | --- | --- |
 | `{"email":null}` | it works |
-| `"off":"unset"` | the mail server answers, only the password is missing |
+| `"off":"unset"` | one of the three is missing |
 | `"off":"login"` | the mail server refuses the user name or the password |
 | `"off":"server"` | the mail server does not answer, or its certificate is not valid |
 | `"off":"sending"` | the login works, but it takes no mail from this address |

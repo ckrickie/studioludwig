@@ -76,14 +76,6 @@ h3 { font-size: clamp(1.15rem, 2vw, 1.45rem); font-weight: 600; }
 .bio:first-child { color: var(--text); font-size: 1.1rem; }
 .about .bio { text-shadow: 0 1px 2px rgb(0 0 0 / 0.7), 0 0 22px rgb(var(--abyss-rgb) / 0.9); }
 
-/* Contact form */
-.contact-form { display: grid; gap: 14px; max-width: 620px; margin: 20px 0 28px; }
-.contact-form label { display: grid; gap: 6px; font-weight: 600; }
-.contact-form input, .contact-form textarea { font: inherit; color: var(--text); background: rgb(var(--abyss-rgb) / 0.8); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px 14px; }
-.contact-form input:focus, .contact-form textarea:focus { outline: 2px solid var(--neon-a); outline-offset: 1px; }
-.contact-form .hp { position: absolute; left: -9999px; }
-.contact-form button { justify-self: start; }
-.form-status { min-height: 1.6em; color: var(--neon-a); margin: 0; }
 
 /* Soft dark halo behind text so it stays readable over the night scene */
 .title, .intro-text p, .section h2, .hint, .project > h2, .project > p, .project > h3, .project > ul, .timeline, .site-header {
@@ -179,7 +171,6 @@ tr.hl td { color: var(--neon-a); font-weight: 600; }
   .readout { gap: 10px 24px; }
   .stat b { font-size: 1.5rem; }
   .controls button { flex: 1 1 auto; min-height: 46px; }
-  .contact-form button { width: 100%; min-height: 50px; }
   /* blurring what lies behind panels is expensive on phones; use solid panels instead */
   .instrument { backdrop-filter: none; background: rgb(var(--night-rgb) / 0.94); }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
