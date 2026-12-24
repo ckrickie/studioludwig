@@ -108,9 +108,10 @@ Not legal advice, just the list to work through:
 
 ## Switching the accounts on
 
-Accounts send a code by email. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*, add `SMTP_HOST`, `SMTP_USER`
-and `SMTP_PASS`, each with the type **Secret**. The contact form uses the same ones. As plain text the password can be read by everybody
-with access to the Cloudflare account. An entry cannot change its type: delete it, deploy, and add it again as a secret.
+Accounts send a code by email, from kontakt@studioludwig.de. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*,
+add `SMTP_PASS` with the type **Secret** and the password of that mailbox. The contact form uses it, too. As plain text the password can
+be read by everybody with access to the Cloudflare account. An entry cannot change its type: delete it, and add it again as a secret.
+Another mail server or login name goes into `SMTP_HOST` and `SMTP_USER`.
 
 The site tries the login before it asks anybody to sign in. As long as it does not work, accounts stay off and everybody can split as
 many songs as they like. <https://studioludwig.de/api/account> says what is wrong:
@@ -118,7 +119,7 @@ many songs as they like. <https://studioludwig.de/api/account> says what is wron
 | Answer | Meaning |
 | --- | --- |
 | `{"email":null}` | it works |
-| `"off":"unset"` | one of the three is missing |
+| `"off":"unset"` | the mail server answers, only the password is missing |
 | `"off":"login"` | the mail server refuses the user name or the password |
 | `"off":"server"` | the mail server does not answer, or its certificate is not valid |
 | `"off":"sending"` | the login works, but it takes no mail from this address |

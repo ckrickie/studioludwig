@@ -7,8 +7,8 @@
  *   POST /api/account/logout
  *   POST /api/account/delete   removes the account and everything about it
  *
- * Needs the mail login (SMTP_*, see mail.js). It is tried out before anybody is asked to sign in: with a wrong password no code
- * would ever arrive, and visitors would be stuck. "off" says what is wrong: 'unset' (no mail login), 'login' (refused by the mail
+ * Needs the mail login (SMTP_PASS, see mail.js). It is tried out before anybody is asked to sign in: with a wrong password no code
+ * would ever arrive, and visitors would be stuck. "off" says what is wrong: 'unset' (no password), 'login' (refused by the mail
  * server), 'server' (no answer from it) or 'sending' (it took no mail). Then everybody may go on without an account.
  * Everything is kept in one Durable Object in the EU (binding ACCOUNTS).
  *
@@ -20,7 +20,7 @@
  * - Every change has to come from this site: same Origin, and a JSON body, which a foreign form cannot send.
  */
 import { DurableObject } from 'cloudflare:workers';
-import { EMAIL, mailReady, smtpCheck, smtpSend } from './mail.js';
+import { EMAIL, mailbox, mailReady, smtpCheck, smtpSend } from './mail.js';
 
 const COOKIE = '__Host-stemrack';
 const MINUTE = 60, HOUR = 3600, DAY = 86400;
@@ -67,10 +67,9 @@ export class Accounts extends DurableObject {
 
   /** '' if the site can send mail, otherwise what is wrong. Tried every six hours, after an error once an hour, and at once when the login changes. */
   async mail() {
-    if (!mailReady(this.env)) return 'unset';
     const login = await this.fingerprint(), now = seconds(), row = this.sql.exec("SELECT value FROM keys WHERE name = 'mail'").toArray()[0], old = row && JSON.parse(row.value);
     if (old && old.login === login && old.until > now) return old.off;
-    return this.trying ??= smtpCheck(this.env).then(() => '', e => e.step || 'server').then(off => this.mailIs(off)).finally(() => { this.trying = null; });
+    return this.trying ??= smtpCheck(this.env).then(() => mailReady(this.env) ? '' : 'unset', e => e.step || 'server').then(off => this.mailIs(off)).finally(() => { this.trying = null; });
   }
   async mailIs(off) {
     this.sql.exec("INSERT OR REPLACE INTO keys VALUES ('mail', ?)", JSON.stringify({ login: await this.fingerprint(), off, until: seconds() + (off ? 1 : 6) * HOUR }));
@@ -83,7 +82,7 @@ export class Accounts extends DurableObject {
     if (off) { this.refusals = 0; await this.mailIs(off); }
     return off;
   }
-  fingerprint() { return this.hash('login', this.env.SMTP_HOST, this.env.SMTP_PORT || '', this.env.SMTP_USER, this.env.SMTP_PASS); }
+  fingerprint() { return this.hash('login', ...Object.values(mailbox(this.env))); }
 
   /** A new code for this address, or null if there were too many. */
   async code(email, visitor) {
@@ -178,7 +177,7 @@ export async function account(request, env, url) {
   if (request.method === 'GET') {
     if (action) return json(404, { error: 'Not found' });
     const user = on && token ? await store().who(token) : null;
-    const off = user ? '' : on ? await store().mail() : 'unset';
+    const off = user ? '' : env.ACCOUNTS ? await store().mail() : 'unset';
     return json(200, { email: user ? user.email : null, ...(off ? { off } : {}) });
   }
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });

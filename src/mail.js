@@ -1,15 +1,15 @@
 /**
  * Contact form -> my own mailbox, sent through my own mail server (SMTP), no third party in between.
  *
- * Setup (Cloudflare dashboard -> Worker "studioludwig" -> Settings -> Variables and Secrets), each as type
- * "Secret". As plain text everybody with access to the Cloudflare account can read the password, and a deploy
- * after a change in the dashboard writes it into the build log.
- *   SMTP_HOST   the mail server for sending, e.g. mail.studioludwig.de
+ * Setup: one entry in the Cloudflare dashboard -> Worker "studioludwig" -> Settings -> Variables and Secrets:
+ *   SMTP_PASS   the password of the mailbox, as type "Secret". As plain text everybody with access to the Cloudflare
+ *               account can read it, and a deploy after a change in the dashboard writes it into the build log.
+ * Only if something else than the mailbox below is meant:
+ *   SMTP_HOST   the mail server for sending
  *   SMTP_PORT   465 (TLS from the start, default) or 587 (STARTTLS)
- *   SMTP_USER   the mailbox login, e.g. kontakt@studioludwig.de
- *   SMTP_PASS   its password
- *   CONTACT_TO  optional: where messages go; default SMTP_USER
- * The message is sent from SMTP_USER to CONTACT_TO; the visitor's address is only the Reply-To.
+ *   SMTP_USER   the login, if it is not the address
+ *   CONTACT_TO  where messages go
+ * The message is sent from the mailbox to CONTACT_TO; the visitor's address is only the Reply-To.
  *
  * Safety: visitor input never reaches an SMTP command or a raw header. The Reply-To address must pass
  * a strict pattern (no spaces, brackets, commas, quotes, line breaks); name and subject are cleaned of
@@ -34,7 +34,12 @@ const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 
 /* ---------- SMTP ---------- */
 
-export const mailReady = env => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+/** The mailbox, at checkdomain. Its password is not here, and empty entries in the dashboard do not count. */
+export const mailbox = env => {
+  const user = env.SMTP_USER || 'kontakt@studioludwig.de';
+  return { host: env.SMTP_HOST || 'mail.studioludwig.de', port: Number(env.SMTP_PORT || 465), user, address: EMAIL.test(user) ? user : 'kontakt@studioludwig.de', pass: env.SMTP_PASS || '' };
+};
+export const mailReady = env => !!env.SMTP_PASS;
 
 /** Sends one plain text mail. Gives up after 15 seconds. Errors have .step: 'login', 'sending', or 'recipient' if only that address is the problem. */
 export async function smtpSend(env, mail) {
@@ -47,11 +52,11 @@ export async function smtpSend(env, mail) {
     line.socket?.close().catch(() => { /* already closed */ });
   }
 }
-/** Would the mail server take a mail from us? Signs in, says who it would be from, and leaves without sending anything. */
+/** Would the mail server take a mail from us? Signs in, says who it would be from, and leaves without sending anything. Without a password: is it there at all? */
 export const smtpCheck = env => smtpSend(env, null);
 
 async function deliver(env, mail, line) {
-  const host = env.SMTP_HOST, port = Number(env.SMTP_PORT || 465), user = env.SMTP_USER;
+  const { host, port, user, address, pass } = mailbox(env);
   const implicit = port !== 587;
   let socket = line.socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
   let reader = socket.readable.getReader(), writer = socket.writable.getWriter(), buf = '';
@@ -79,15 +84,16 @@ async function deliver(env, mail, line) {
     reader = socket.readable.getReader(); writer = socket.writable.getWriter(); buf = '';
     await say('EHLO studioludwig.de'); await want(250);
   }
-  await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + env.SMTP_PASS))); await want(235, 'login');
-  await say(`MAIL FROM:<${user}>`); await want(250, 'sending');
-  if (!mail) { await say(`RCPT TO:<${user}>`); await want([250, 251], 'sending'); await say('QUIT'); return; }     // many servers judge the sender only now
+  if (!pass) { await say('QUIT'); return; }
+  await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + pass))); await want(235, 'login');
+  await say(`MAIL FROM:<${address}>`); await want(250, 'sending');
+  if (!mail) { await say(`RCPT TO:<${address}>`); await want([250, 251], 'sending'); await say('QUIT'); return; }  // many servers judge the sender only now
   const { to, from = 'Studio Ludwig website', replyTo, subject, text } = mail;
   await say(`RCPT TO:<${to}>`); await want([250, 251], 'recipient');
   await say('DATA'); await want(354, 'sending');
   const id = `<${crypto.randomUUID()}@studioludwig.de>`;
   const msg = [
-    `From: ${word(from)} <${user}>`,
+    `From: ${word(from)} <${address}>`,
     `To: <${to}>`,
     ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
     `Subject: ${word(subject)}`,
@@ -144,7 +150,7 @@ export async function sendContact(request, env) {
   if (!mailReady(env)) return reply(503, 'The form is not switched on yet. Please email kontakt@studioludwig.de.');
   if (await overLimit(request, env)) return reply(429, 'Too many messages for now. Please email kontakt@studioludwig.de.');
 
-  const to = EMAIL.test(env.CONTACT_TO || '') ? env.CONTACT_TO : env.SMTP_USER;
+  const to = EMAIL.test(env.CONTACT_TO || '') ? env.CONTACT_TO : mailbox(env).address;
   try {
     await smtpSend(env, {
       to, replyTo: email,
