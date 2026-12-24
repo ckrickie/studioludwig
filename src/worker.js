@@ -3,26 +3,29 @@
  * - www.studioludwig.de  -> studioludwig.de (301)
  * - preview hosts (*.workers.dev) get a noindex header so search engines skip them
  * - /api/account, /api/account/* -> accounts of the browser stem splitter (see src/accounts.js)
- * - /admin, /api/admin/*  -> admin panel for the screen video (see src/admin.js), real domain only
+ * - /api/count            -> pages report events here: a song was split … (see src/stats.js, which also counts the pages themselves)
+ * - /admin, /api/admin/*  -> admin panel: traffic and the screen video (see src/admin.js), real domain only
  * - /api/screen-video     -> which video the screen wall shows (public, read only)
  * - /media/screen/*       -> the uploaded video itself, from R2
  * Everything else is served straight from the static files.
  */
 import { adminApi, screenVideo, media, panelAllowed, ADMIN_PAGE_HEADERS } from './admin.js';
 import { account, Accounts } from './accounts.js';
+import { countEvent, countPage, Stats } from './stats.js';
 
-export { Accounts };
+export { Accounts, Stats };
 
 const SITE = 'https://studioludwig.de';
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === 'www.studioludwig.de') {
       url.hostname = 'studioludwig.de';
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === '/api/screen-video') return screenVideo(request, env);
+    if (url.pathname === '/api/count') return countEvent(request, env, ctx, url);
     if (url.pathname === '/api/account' || url.pathname.startsWith('/api/account/')) return account(request, env, url);
     if (url.pathname.startsWith('/api/admin/')) return adminApi(request, env, url);
     if (url.pathname.startsWith('/media/')) return media(request, env, url);
@@ -44,6 +47,7 @@ export default {
     }
 
     const res = await env.ASSETS.fetch(request);
+    countPage(request, env, ctx, url, res.status);
     if (!url.hostname.endsWith('.workers.dev')) return res;
     const out = new Response(res.body, res);
     out.headers.set('x-robots-tag', 'noindex, nofollow');

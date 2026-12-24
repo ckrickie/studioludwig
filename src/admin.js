@@ -1,5 +1,5 @@
 /**
- * Admin panel back end: swap the video on the screen wall without touching code.
+ * Admin panel back end: see how many people visit the site, and swap the video on the screen wall without touching code.
  *
  * Needs (Cloudflare dashboard -> Worker "studioludwig" -> Settings):
  *   ADMIN_PASSWORD  (secret)   at least 16 characters; changing it signs every session out
@@ -19,6 +19,8 @@
  * - The credit line is plain text: control and direction-override characters are removed and the
  *   site only ever inserts it with textContent.
  */
+
+import { readStats, skipCookie } from './stats.js';
 
 const ORIGIN = 'https://studioludwig.de';
 const COOKIE = '__Host-sl_admin';
@@ -427,6 +429,16 @@ export async function adminApi(request, env, url) {
 
   if (route === 'state' && method === 'GET') {
     return json(publicState(await loadConfig(env), true));
+  }
+
+  if (route === 'traffic' && method === 'GET') {
+    const stats = await readStats(request, env, url);
+    return stats ? json(stats) : fail(503, 'Counting is not switched on.');
+  }
+  if (route === 'skip' && method === 'POST') {                        // count this browser, or not
+    const body = await readJson(request);
+    if (!body || typeof body.on !== 'boolean') return fail(400, 'Could not read that.');
+    return json({ skipped: body.on }, 200, { 'set-cookie': skipCookie(body.on) });
   }
 
   if (route === 'settings' && method === 'POST') {

@@ -40,6 +40,10 @@ const four = '../../public/vendor/scnet', MODEL = 'https://huggingface.co/audioj
 await rm(four, { recursive: true, force: true });
 await mkdir(`${four}/ort`, { recursive: true });
 await build({ bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', entryPoints: ['src/scnet-worker.js'], outfile: `${four}/worker.js` });
+// Browsers set aside all the memory a runtime may ever take, and iPhones refuse 4 GB. scnet-worker.js puts a smaller limit into ortPages.
+const code = await readFile(`${four}/worker.js`, 'utf8'), LIMIT = 'maximum:65536,shared:!0';
+if (code.split(LIMIT).length !== 2) throw new Error('The runtime asks for its memory in a new way.');
+await writeFile(`${four}/worker.js`, code.replace(LIMIT, 'maximum:globalThis.ortPages||65536,shared:!0'));
 for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) await cp(`${ort}/${f}`, `${four}/ort/${f}`);
 const model = Buffer.from(await (await fetch(MODEL)).arrayBuffer());
 if (createHash('sha256').update(model).digest('hex') !== '98228931494151762a1c4ab1ec7899a894b1f81fd4a509921a9d2f9bacc50845') throw new Error('This is not the model it should be.');

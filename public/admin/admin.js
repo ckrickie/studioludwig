@@ -81,11 +81,12 @@ function addStyle(href) {
 async function enterRoom(state) {
   try {
     await addStyle('/admin/_p/panel.css');
-    const mod = await import('/admin/_p/panel.js');
+    const [mod, { traffic }] = await Promise.all([import('/admin/_p/panel.js'), import('/admin/_p/traffic.js')]);
     gate.hidden = true;
     document.body.classList.add('in-room');
     room.hidden = false;
-    panel = mod.mount(room, { api, upload, state, signOut });
+    const numbers = traffic({ api }), editor = mod.mount(room, { api, upload, state, signOut, top: numbers.el });
+    panel = { unmount() { numbers.stop(); editor.unmount(); } };
   } catch {
     showGate('The panel could not be loaded.');
   }

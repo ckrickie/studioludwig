@@ -6,7 +6,7 @@
  * such as AdSense needs more than an entry: docs/stemrack-web.md.
  */
 const ADS = [
-  { by: 'From the maker of this page', title: 'Stemrack for Windows', text: 'YouTube links, key and BPM for every part, MIDI for FL Studio, and karaoke timed to the word. Free.', link: '/stemrack', button: 'Take a look' },
+  { by: 'From the maker of this page', title: 'Stemrack for Windows, Mac and Linux', text: 'YouTube links, key and BPM for every part, MIDI for FL Studio, and karaoke timed to the word. Free.', link: '/stemrack', button: 'Take a look' },
 ];
 let chosen = null;
 

@@ -43,7 +43,7 @@ This preview serves static files only. Cloudflare handles optional screen video,
 | Scrolling | [`sides.js`](public/js/sides.js) keeps the screen wall, introductions and cube in sync as you scroll. |
 | Charts | [`instruments.js`](public/js/instruments.js) connects the `data-instrument` elements to the canvas plots, controls and readouts. |
 | Stemrack | [`public/stemrack.html`](public/stemrack.html) is the page at `/stemrack`. [`stemplayer.js`](public/js/stemplayer.js) builds the stem player there and in the Stemrack project; song, pictures and clip are in `public/assets/stemrack/`. |
-| Browser stem splitter | [`public/stemrack/web.html`](public/stemrack/web.html) with [`splitter.js`](public/js/splitter.js) splits a song on the visitor’s own computer. [`docs/stemrack-web.md`](docs/stemrack-web.md) says how it works, what others charge and what has to be settled before it may cost money. |
+| Browser stem splitter | [`public/stemrack/web.html`](public/stemrack/web.html) and [`vocal-remover.html`](public/stemrack/vocal-remover.html) with [`splitter.js`](public/js/splitter.js) split a song on the visitor’s own computer or phone, and can be installed as an app. [`tools/phones`](tools/phones) tries them in an iPhone simulator and an Android emulator. [`docs/stemrack-web.md`](docs/stemrack-web.md) says how it works, what others charge and what has to be settled before it may cost money. |
 | Visual design | [`tokens.css`](public/css/tokens.css) defines colours and type. [`base.css`](public/css/base.css) handles page layout, [`cube.css`](public/css/cube.css) the cube and folding panel, and [`backdrop.css`](public/css/backdrop.css) the night sky and water. |
 | Hosting | [`src/worker.js`](src/worker.js) handles incoming requests and serves assets from `public/`. **Pushes to `main` trigger production deployment.** |
 
@@ -80,8 +80,12 @@ done
 
 ## Admin panel
 
-The optional video editor controls the screen wall. Editing and publishing video require the hosted service and are outside the static preview.
+The panel shows how many people visit the site and what they do there, and has an optional video editor for the screen wall. Both require the hosted service and are outside the static preview.
+
+Visits are counted by the Worker ([`stats.js`](src/stats.js)): sums per day, no cookies, no third party, nothing kept about a person. Pages report events such as a split song with one word ([`count.js`](public/js/count.js)).
 
 ## Credits
+
+The demo song on the Stemrack pages is [“Alive (Doing It Right)” by Mise Darling](https://freemusicarchive.org/music/Mise/Alive_Doing_It_Right/MISE_-_Alive_Doing_It_Right_-_Single_-_01_Alive_Doing_It_Right/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cut and split into its tracks.
 
 The site self-hosts Archivo, Unbounded and Unbounded Line under the SIL Open Font License. The video editor bundles Vanilagy’s `mp4-muxer` and `webm-muxer` under the MIT License. Their licence files are distributed alongside the libraries.

@@ -3,15 +3,16 @@
    The six colours are Stemrack's own, one per track, and are used for nothing else on the site.
    ========================================================================== */
 .sp-lanes {
-  --vocals: #de6cbb; --drums: #ca8f2a; --bass: #8b7cee; --guitar: #e5644a; --piano: #2f9fdd; --other: #43ab66;
+  --vocals: #de6cbb; --drums: #ca8f2a; --bass: #8b7cee; --guitar: #e5644a; --piano: #2f9fdd; --other: #43ab66; --instrumental: #8b7cee;
   position: relative; overflow: hidden; margin: 18px 0; border-radius: max(4px, calc(var(--radius) - var(--pad, 14px))); background: var(--bg);
 }
 .sp-vocals { color: var(--vocals); } .sp-drums { color: var(--drums); } .sp-bass { color: var(--bass); }
-.sp-guitar { color: var(--guitar); } .sp-piano { color: var(--piano); } .sp-other { color: var(--other); }
+.sp-guitar { color: var(--guitar); } .sp-piano { color: var(--piano); } .sp-other { color: var(--other); } .sp-instrumental { color: var(--instrumental); }
 .sp-row { display: grid; grid-template-columns: 180px auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 0 0 0 14px; min-height: 58px; }
 .sp-row + .sp-row { border-top: 1px solid var(--line); }
 .sp-row label { display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 10px; font-weight: 600; }
 .sp-row label span { color: var(--text); }
+.sp-row:has(~ .sp-instrumental) label, .sp-instrumental label { grid-template-columns: 106px 1fr; }
 .sp-row input[type="range"] { color: inherit; accent-color: currentColor; min-width: 0; margin: 0; }
 .sp-ms { display: flex; gap: 4px; }
 .sp-ms button { min-height: 32px; width: 32px; padding: 0; border-radius: var(--radius-s); font-size: 0.875rem; color: var(--muted); }

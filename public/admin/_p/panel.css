@@ -104,3 +104,35 @@
 .r-danger.armed { background: var(--bloom); color: #07060F; }
 
 @media (prefers-reduced-motion: reduce) { .room { animation: none; } }
+
+/* traffic (traffic.js) */
+.t { margin-bottom: 22px; }
+.t-head { justify-content: space-between; margin-top: 0; }
+.t-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 18px 14px; margin: 18px 0 22px; }
+.t-tiles b { display: block; font: 700 clamp(26px, 7vw, 34px)/1.1 "Unbounded", sans-serif; color: var(--moonlit); letter-spacing: -0.02em; }
+.t-tiles span { display: block; margin-top: 6px; font-size: 14px; }
+.t-tiles small { color: #8A84A0; font-size: 13px; }
+.t-read { margin: 0 0 8px; font-size: 14px; color: var(--moonlight); font-variant-numeric: tabular-nums; }
+.t-chart svg { display: block; width: 100%; height: 150px; }
+.t-hit { fill: transparent; }
+.t-fill { fill: var(--kitsune); }
+.t-zero { fill: rgb(236 232 244 / 0.16); }
+.t-bar:hover .t-hit { fill: rgb(236 232 244 / 0.07); }
+.t-bar:hover .t-fill { fill: var(--moonlit); }
+.t-axis { display: flex; justify-content: space-between; margin-top: 6px; color: #8A84A0; font-size: 13px; }
+.t details { margin-top: 10px; color: #8A84A0; font-size: 14px; }
+.t summary { cursor: pointer; width: max-content; }
+.t table { margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; color: #CFCADB; }
+.t th, .t td { padding: 4px 26px 4px 0; text-align: left; font-weight: 400; }
+.t th { color: #8A84A0; }
+.t-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 26px 30px; margin: 26px 0 6px; }
+.t-lists h3 { margin: 0 0 8px; font: 600 14px/1.3 "Archivo", sans-serif; color: var(--moonlit); }
+.t-lists ul { margin: 0; padding: 0; list-style: none; }
+.t-lists li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; font-size: 14px; }
+.t-lists li + li { margin-top: 2px; }
+.t-lists i { position: absolute; left: 0; top: 0; bottom: 0; background: rgb(var(--kitsune-rgb) / 0.16); }
+.t-lists span, .t-lists b { position: relative; }
+.t-lists span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-lists b { font-weight: 600; color: var(--moonlit); font-variant-numeric: tabular-nums; }
+.t > .r-row:last-child { justify-content: space-between; align-items: flex-start; }
+.t > .r-row .r-help { max-width: 62ch; }

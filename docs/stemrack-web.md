@@ -1,6 +1,7 @@
 # Stemrack in the browser
 
-`/stemrack/web` splits a song on the visitor's own computer. The file is never uploaded. Cloudflare serves the page, the model for four
+`/stemrack/web` splits a song on the visitor's own device, and `/stemrack/vocal-remover` does the same with two tracks: the singer, and
+everything else. The file is never uploaded. Cloudflare serves the page, the model for four
 tracks and the accounts; the model for six comes from Hugging Face.
 
 ## Who gets what
@@ -10,8 +11,8 @@ tracks and the accounts; the model for six comes from Hugging Face.
 | Browser | free, any number of songs, no account | **this is live** |
 | Browser, first song (later) | free, with an ad next to it | built, switched off |
 | Browser, more songs (later) | free, with an account: email and a six-digit code | built, switched off, needs the [mail login](#switching-the-accounts-on) |
-| Windows program | free: four and six tracks, MIDI, karaoke | released |
-| Premium for Windows, paid once | small extras such as exports in 24 and 32 bit | not built |
+| Program for Windows, Mac and Linux | free: four and six tracks, MIDI, karaoke | released |
+| Premium for the program, paid once | small extras such as exports in 24 and 32 bit | not built |
 | Subscription | Premium plus cloud storage | not built |
 
 One rule holds for all of it: **six tracks are never next to an ad and never part of anything paid.** The reason is the next table.
@@ -20,22 +21,22 @@ One rule holds for all of it: **six tracks are never next to an ad and never par
 
 | Model | Tracks | Licence of the trained model | Used for |
 | --- | --- | --- | --- |
-| [SCNet](https://github.com/starrytong/SCNet) | 4 | MIT, [confirmed by its author in July 2026](https://github.com/starrytong/SCNet/issues/35), also for copies in other formats | browser, Windows without an NVIDIA card, anything paid |
+| [SCNet](https://github.com/starrytong/SCNet) | 4 | MIT, [confirmed by its author in July 2026](https://github.com/starrytong/SCNet/issues/35), also for copies in other formats | browser, the program's four tracks, anything paid |
 | HTDemucs 6s | 6 | [not clear, probably non-commercial](https://github.com/adefossez/demucs#license) says the author; [the question for products](https://huggingface.co/adefossez/HTDemucs/discussions/1) is open | "6 tracks, experimental" |
-| BS-RoFormer SW | 6 | [none anywhere in the chain](https://huggingface.co/Ryan5453/unblend) | "6 tracks, best quality", Windows only |
+| BS-RoFormer SW | 6 | [none anywhere in the chain](https://huggingface.co/Ryan5453/unblend) | "6 tracks, best quality", only in the program |
 | [Mel-Band RoFormer](https://huggingface.co/KimberleyJSN/melbandroformer) by Kimberley Jensen | singer and the rest | MIT | not used yet, could make a better instrumental for Premium |
 
 One question stays open for SCNet: it was trained on MUSDB18-HQ, songs that are only meant for research and teaching. Nobody has settled
 whether that reaches through to a trained model.
 
-How far the tracks are from the real ones, measured on the demo song, because its real tracks are known (signal-to-distortion ratio in
-dB, higher is better):
+How far the tracks are from the real ones, measured on a song generated for this, because its real tracks are known (signal-to-distortion
+ratio in dB, higher is better):
 
 | | Vocals | Drums | Bass | Song without the singer | Guitar | Piano |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4 tracks, this page | 14.8 | 12.0 | 9.8 | 15.7 | | |
 | 6 tracks, experimental | 13.7 | 11.0 | 10.6 | 14.7 | 6.2 | 0.4 |
-| 6 tracks, best quality (Windows) | 18.2 | 15.2 | 15.6 | 19.2 | 12.3 | 7.2 |
+| 6 tracks, best quality (program) | 18.2 | 15.2 | 15.6 | 19.2 | 12.3 | 7.2 |
 
 One song proves little, so there was a second test: 13 seconds of 12 real songs, compared with the best quality because their real tracks
 are not known. The vocals of the four tracks were closer to it in 10 of 12 songs (median 14.0 dB against 12.1 dB for the experimental
@@ -46,7 +47,7 @@ times as long, too long for a browser. It would suit Premium.
 
 ## Ads
 
-[`ads.js`](../public/js/ads.js) holds a list, one entry is shown at random. Right now it is one ad for the Windows program.
+[`ads.js`](../public/js/ads.js) holds a list, one entry is shown at random. Right now it is one ad for the program.
 
 - **Partner links** fit best: plain links, no cookies, no consent banner. [Plugin Boutique has a programme](https://help.pluginboutique.com/hc/en-us/articles/6232502500756-Do-you-have-an-affiliate-program).
   Image-Line [closed its own in 2016](https://www.image-line.com/affiliate-discount); directories say FL Studio is on impact.com now, so
@@ -142,12 +143,14 @@ A new login is tried at once, a broken one again after an hour.
 
 | Part | Where |
 | --- | --- |
-| Page | [`public/stemrack/web.html`](../public/stemrack/web.html), [`splitter.css`](../public/css/splitter.css) |
-| Splitting, downloads, first song | [`splitter.js`](../public/js/splitter.js) |
+| Pages | [`web.html`](../public/stemrack/web.html) and [`vocal-remover.html`](../public/stemrack/vocal-remover.html) in `public/stemrack`, [`splitter.css`](../public/css/splitter.css). Same script; `data-tracks="2"` makes the second one |
+| Splitting, links, downloads | [`splitter.js`](../public/js/splitter.js) |
+| Recording another tab | [`tabsound.js`](../public/js/tabsound.js) |
 | Four tracks | `public/vendor/scnet/`: model (13 MB) and ONNX Runtime, built from [`scnet-worker.js`](../tools/web-splitter/src/scnet-worker.js) |
 | Six tracks | `public/vendor/unblend/`; the model (`htdemucs_6s`, 56 MB) comes from Hugging Face, fixed to one commit |
 | Tempo and key | [`songstats.js`](../public/js/songstats.js) |
-| Player | [`stemplayer.js`](../public/js/stemplayer.js), the same as on `/stemrack` |
+| Player | [`stemplayer.js`](../public/js/stemplayer.js), the same as on `/stemrack`, and [`mixer.js`](../public/js/mixer.js), which plays the tracks from shared memory |
+| The app | [`app.webmanifest`](../public/stemrack/app.webmanifest) and [`sw.js`](../public/stemrack/sw.js), which keeps the files for days without internet |
 | Sign-in dialog | [`account.js`](../public/js/account.js) |
 | Accounts | [`src/accounts.js`](../src/accounts.js), a Durable Object in the EU that keeps the address and the dates of the first and last visit |
 
@@ -156,7 +159,19 @@ A new login is tried at once, a broken one again after an hour.
 - **Six tracks** use the graphics card through WebGPU, otherwise the processor, which takes several times the length of the song.
 - The first song is counted in the visitor's browser. Clearing its data starts over. That is fine for a free page: the limit costs
   nothing to get around, but nothing is lost either.
-- Six tracks need about 170 MB of memory per minute of music, hence the limit of 8 minutes.
+- **Memory.** The four-track model takes 0.6 GB while it runs. It took 1.3 GB until the runtime was told to work in its "parallel" mode:
+  that one does not keep every buffer for later. The tracks are kept once, in 16 bits, about 65 MB per minute together with the song, and
+  the player and the downloads both read them. Songs can be 8 minutes long, on phones 6.
+- **Phones** split into two or four tracks. Six need too much memory, and the runtime for them
+  [makes Safari on iPhones run out of memory](https://bugs.webkit.org/show_bug.cgi?id=304810). If a browser closes the page all the same,
+  the page says so when it is back.
+- **Links.** Browsers do not let a page read the sound of another website, so a link only works if it leads to a sound file and that website
+  allows it. For everything else the page records a tab, which the visitor chooses in a window of the browser: Chrome and Edge on a computer.
+  Nothing is ever fetched through this server, and the page names no service as something to record. Keep both that way.
+- **As an app.** Chrome and Edge offer to install the page, iPhones have "Add to Home Screen". Files are only stored on the device of
+  people who do that. The helper that answers without internet is registered twice, for the pages and for `/vendor/scnet/`: to a browser,
+  the workers that split are clients of their own, and without the second one the app opens offline but cannot split. There is no way to share a song to the app from another one: the browser would send it to this server if the app's
+  own files were missing.
 - The page needs its own headers in [`_headers`](../public/_headers): it compiles WebAssembly and is isolated so that threads can share
   memory. `python3 -m http.server` does not send them; use `npx wrangler dev`.
 - The preview of a pull request splits into four tracks. Six fail there, because Hugging Face answers 404 when the page asking is on
