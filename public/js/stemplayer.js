@@ -17,11 +17,12 @@ const make = (tag, props = {}, ...kids) => {
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /**
- * song: { seconds, peaks: { vocals: [0..99, …], … } }. load(ctx, say): the six AudioBuffers, asked for at the first Play.
+ * song: { seconds, peaks: { vocals: [0..99, …], … }, tracks }. tracks: some of TRACKS, all six if left out.
+ * load(ctx, say): one AudioBuffer for each of them, asked for at the first Play.
  * Gives back heard(): the volume of every track as it sounds right now, and stop().
  */
 export function createStemPlayer(box, song, load) {
-  const mix = TRACKS.map(() => ({ gain: 1, mute: false, solo: false }));
+  const names = song.tracks || TRACKS, mix = names.map(() => ({ gain: 1, mute: false, solo: false }));
   let ctx, buffers, nodes = [], gains = [], started = 0, at = 0, playing = false, frame = 0, width = 0;
 
   // ---- what you see
@@ -29,7 +30,7 @@ export function createStemPlayer(box, song, load) {
   const time = make('span', { className: 'sp-time' }, `0:00 / ${clock(song.seconds)}`);
   const state = make('span', { className: 'sp-state' });
   state.setAttribute('role', 'status');
-  const rows = TRACKS.map((name, i) => {
+  const rows = names.map((name, i) => {
     const vol = make('input', { type: 'range', min: 0, max: 120, value: 100, 'aria-label': `${name} volume` });
     const mute = make('button', { type: 'button', title: 'Mute', 'aria-label': `Mute ${name}`, 'aria-pressed': false }, 'M');
     const solo = make('button', { type: 'button', title: 'Solo', 'aria-label': `Solo ${name}`, 'aria-pressed': false }, 'S');
@@ -43,7 +44,7 @@ export function createStemPlayer(box, song, load) {
     return { el, mute, solo, canvas, head };
   });
   const lanes = make('div', { className: 'sp-lanes' }, ...rows.map(r => r.el));
-  const only = (label, on) => make('button', { type: 'button', onclick: () => { mix.forEach((m, i) => { m.solo = false; m.mute = !on(TRACKS[i]); }); apply(); } }, label);
+  const only = (label, on) => make('button', { type: 'button', onclick: () => { mix.forEach((m, i) => { m.solo = false; m.mute = !on(names[i]); }); apply(); } }, label);
   box.append(lanes, make('div', { className: 'controls sp-controls' }, play, time,
     only('Everything', () => true), only('Without the singer', n => n !== 'Vocals'), only('Drums and bass', n => n === 'Drums' || n === 'Bass'), state));
 
@@ -63,12 +64,12 @@ export function createStemPlayer(box, song, load) {
   async function get() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     buffers = await load(ctx, text => { state.textContent = text; });
-    gains = TRACKS.map((_, i) => { const g = ctx.createGain(); g.gain.value = heard(i) ? mix[i].gain : 0; g.connect(ctx.destination); return g; });
+    gains = names.map((_, i) => { const g = ctx.createGain(); g.gain.value = heard(i) ? mix[i].gain : 0; g.connect(ctx.destination); return g; });
     state.textContent = '';
   }
   function start() {
     nodes = buffers.map((b, i) => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(gains[i]); return s; });
-    started = ctx.currentTime + 0.05;                 // all six at the same moment, or they drift apart
+    started = ctx.currentTime + 0.05;                 // all at the same moment, or they drift apart
     nodes.forEach(s => s.start(started, at));
     playing = true;
     play.textContent = 'Pause';
@@ -108,7 +109,7 @@ export function createStemPlayer(box, song, load) {
       const w = r.canvas.clientWidth, h = r.canvas.clientHeight;
       if (!w) return;
       r.canvas.width = w * dpr; r.canvas.height = h * dpr;
-      const c = r.canvas.getContext('2d'), p = song.peaks[TRACKS[i].toLowerCase()], n = Math.max(24, Math.floor(w / 3)), g = Math.sqrt(mix[i].gain);
+      const c = r.canvas.getContext('2d'), p = song.peaks[names[i].toLowerCase()], n = Math.max(24, Math.floor(w / 3)), g = Math.sqrt(mix[i].gain);
       c.scale(dpr, dpr);
       c.fillStyle = getComputedStyle(r.el).color;
       for (let k = 0; k < n; k++) {

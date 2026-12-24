@@ -2,7 +2,8 @@
  * Contact form -> my own mailbox, sent through my own mail server (SMTP), no third party in between.
  *
  * Setup (Cloudflare dashboard -> Worker "studioludwig" -> Settings -> Variables and Secrets), each as type
- * "Secret": plain text variables set in the dashboard are replaced on every deploy from GitHub, secrets stay.
+ * "Secret". As plain text everybody with access to the Cloudflare account can read the password, and a deploy
+ * after a change in the dashboard writes it into the build log.
  *   SMTP_HOST   the mail server for sending, e.g. mail.studioludwig.de
  *   SMTP_PORT   465 (TLS from the start, default) or 587 (STARTTLS)
  *   SMTP_USER   the mailbox login, e.g. kontakt@studioludwig.de
@@ -15,12 +16,14 @@
  * control characters and sent as encoded words; the body is base64. So nobody can add recipients or
  * headers through the form. Only posts from this site count; 5 messages an hour per address and 50 a
  * day in total, so the form can't be used to flood the inbox.
+ *
+ * accounts.js sends its sign-in codes through here as well, with limits of its own.
  */
 import { connect } from 'cloudflare:sockets';
 
 const SITE = 'https://studioludwig.de';
 const enc = new TextEncoder(), dec = new TextDecoder();
-const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+export const EMAIL = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const PER_IP_HOUR = 5, PER_DAY = 50;
 
 const b64 = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
@@ -31,10 +34,26 @@ const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 
 /* ---------- SMTP ---------- */
 
-async function smtpSend(env, { to, replyTo, subject, text }) {
+export const mailReady = env => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+
+/** Sends one plain text mail. Gives up after 15 seconds. Errors have .step: 'login', 'sending', or 'recipient' if only that address is the problem. */
+export async function smtpSend(env, mail) {
+  const line = {};
+  let clock;
+  try {
+    return await Promise.race([deliver(env, mail, line), new Promise((_, no) => { clock = setTimeout(() => no(new Error('timeout')), 15000); })]);
+  } finally {
+    clearTimeout(clock);
+    line.socket?.close().catch(() => { /* already closed */ });
+  }
+}
+/** Would the mail server take a mail from us? Signs in, says who it would be from, and leaves without sending anything. */
+export const smtpCheck = env => smtpSend(env, null);
+
+async function deliver(env, mail, line) {
   const host = env.SMTP_HOST, port = Number(env.SMTP_PORT || 465), user = env.SMTP_USER;
   const implicit = port !== 587;
-  let socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
+  let socket = line.socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
   let reader = socket.readable.getReader(), writer = socket.writable.getWriter(), buf = '';
 
   const reply = async () => {                                         // one full reply ("250-..." lines, then "250 ...")
@@ -49,41 +68,39 @@ async function smtpSend(env, { to, replyTo, subject, text }) {
     }
   };
   const say = line => writer.write(enc.encode(line + '\r\n'));
-  const want = async (...codes) => { const c = await reply(); if (!codes.includes(c)) throw new Error('smtp ' + c); };
+  const want = async (codes, step) => { const c = await reply(); if (![].concat(codes).includes(c)) throw Object.assign(new Error('smtp ' + c), step ? { step } : {}); };
 
-  try {
-    await want(220);
+  await want(220);
+  await say('EHLO studioludwig.de'); await want(250);
+  if (!implicit) {
+    await say('STARTTLS'); await want(220);
+    reader.releaseLock(); writer.releaseLock();
+    socket = line.socket = socket.startTls();
+    reader = socket.readable.getReader(); writer = socket.writable.getWriter(); buf = '';
     await say('EHLO studioludwig.de'); await want(250);
-    if (!implicit) {
-      await say('STARTTLS'); await want(220);
-      reader.releaseLock(); writer.releaseLock();
-      socket = socket.startTls();
-      reader = socket.readable.getReader(); writer = socket.writable.getWriter(); buf = '';
-      await say('EHLO studioludwig.de'); await want(250);
-    }
-    await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + env.SMTP_PASS))); await want(235);
-    await say(`MAIL FROM:<${user}>`); await want(250);
-    await say(`RCPT TO:<${to}>`); await want(250, 251);
-    await say('DATA'); await want(354);
-    const id = `<${crypto.randomUUID()}@studioludwig.de>`;
-    const msg = [
-      `From: ${word('Studio Ludwig website')} <${user}>`,
-      `To: <${to}>`,
-      `Reply-To: <${replyTo}>`,
-      `Subject: ${word(subject)}`,
-      `Date: ${new Date().toUTCString()}`,
-      `Message-ID: ${id}`,
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: base64',
-      '',
-      wrap76(b64(enc.encode(text))) + '.'                               // base64 never starts a line with "."
-    ].join('\r\n');
-    await writer.write(enc.encode(msg + '\r\n')); await want(250);
-    await say('QUIT');
-  } finally {
-    try { await socket.close(); } catch { /* already closed */ }
   }
+  await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + env.SMTP_PASS))); await want(235, 'login');
+  await say(`MAIL FROM:<${user}>`); await want(250, 'sending');
+  if (!mail) { await say(`RCPT TO:<${user}>`); await want([250, 251], 'sending'); await say('QUIT'); return; }     // many servers judge the sender only now
+  const { to, from = 'Studio Ludwig website', replyTo, subject, text } = mail;
+  await say(`RCPT TO:<${to}>`); await want([250, 251], 'recipient');
+  await say('DATA'); await want(354, 'sending');
+  const id = `<${crypto.randomUUID()}@studioludwig.de>`;
+  const msg = [
+    `From: ${word(from)} <${user}>`,
+    `To: <${to}>`,
+    ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
+    `Subject: ${word(subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: ${id}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(b64(enc.encode(text))) + '.'                               // base64 never starts a line with "."
+  ].join('\r\n');
+  await writer.write(enc.encode(msg + '\r\n')); await want(250, 'sending');
+  await say('QUIT');
 }
 
 /* ---------- limits (in the R2 bucket the admin panel uses; skipped if it is missing) ---------- */
@@ -124,19 +141,16 @@ export async function sendContact(request, env) {
   if (get('website') || (started && Date.now() - started < 3000)) return reply(200);   // pretend success to bots
   if (!name || !message || !EMAIL.test(email)) return reply(400, 'Please fill in your name, a valid email and a message.');
 
-  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) return reply(503, 'The form is not switched on yet. Please email kontakt@studioludwig.de.');
+  if (!mailReady(env)) return reply(503, 'The form is not switched on yet. Please email kontakt@studioludwig.de.');
   if (await overLimit(request, env)) return reply(429, 'Too many messages for now. Please email kontakt@studioludwig.de.');
 
   const to = EMAIL.test(env.CONTACT_TO || '') ? env.CONTACT_TO : env.SMTP_USER;
   try {
-    await Promise.race([
-      smtpSend(env, {
-        to, replyTo: email,
-        subject: `studioludwig.de: message from ${name}`,
-        text: `${message}\n\n-- \n${name} <${email}>\nsent with the form on studioludwig.de`
-      }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
-    ]);
+    await smtpSend(env, {
+      to, replyTo: email,
+      subject: `studioludwig.de: message from ${name}`,
+      text: `${message}\n\n-- \n${name} <${email}>\nsent with the form on studioludwig.de`
+    });
   } catch (err) {
     console.log('contact form: sending failed', String(err && err.message || err).slice(0, 80));
     return reply(502, 'Sending failed. Please email kontakt@studioludwig.de.');

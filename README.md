@@ -43,6 +43,7 @@ This preview serves static files only. Cloudflare handles contact delivery, opti
 | Scrolling | [`sides.js`](public/js/sides.js) keeps the screen wall, introductions and cube in sync as you scroll. |
 | Charts | [`instruments.js`](public/js/instruments.js) connects the `data-instrument` elements to the canvas plots, controls and readouts. |
 | Stemrack | [`public/stemrack.html`](public/stemrack.html) is the page at `/stemrack`. [`stemplayer.js`](public/js/stemplayer.js) builds the stem player there and in the Stemrack project; song, pictures and clip are in `public/assets/stemrack/`. |
+| Browser stem splitter | [`public/stemrack/web.html`](public/stemrack/web.html) with [`splitter.js`](public/js/splitter.js) splits a song on the visitor’s own computer. [`docs/stemrack-web.md`](docs/stemrack-web.md) says how it works, what others charge and what has to be settled before it may cost money. |
 | Visual design | [`tokens.css`](public/css/tokens.css) defines colours and type. [`base.css`](public/css/base.css) handles page layout, [`cube.css`](public/css/cube.css) the cube and folding panel, and [`backdrop.css`](public/css/backdrop.css) the night sky and water. |
 | Hosting | [`src/worker.js`](src/worker.js) handles incoming requests and serves assets from `public/`. **Pushes to `main` trigger production deployment.** |
 

@@ -4,6 +4,7 @@
   "name": "studioludwig",                  // must match the Worker connected in Cloudflare (Workers Builds)
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  "keep_vars": true,                       // a deploy leaves variables alone that were set in the dashboard
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -11,6 +12,12 @@
     "run_worker_first": true
   },
   "observability": { "enabled": false },   // no request logs are stored
+  // Pull requests get a preview on a workers.dev address. It serves the pages only: without storage and secrets, the admin panel,
+  // the screen video, the contact form and signing in stay off there.
+  "previews": { "observability": { "enabled": false } },
+  // Accounts of the browser stem splitter (src/accounts.js): one small database in the EU, made by the first deploy.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }] },
+  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Accounts"] }],
   // Storage for the admin panel's screen video (see README, "Admin panel"): private bucket in the EU,
   // no public r2.dev link; only this Worker reads it. Lifecycle rules delete failed-sign-in records after a day.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "studioludwig-media", "jurisdiction": "eu" }]

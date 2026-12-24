@@ -1,0 +1,153 @@
+# Stemrack in the browser
+
+`/stemrack/web` splits a song on the visitor's own computer. The file is never uploaded. Cloudflare serves the page, the model for four
+tracks and the accounts; the model for six comes from Hugging Face.
+
+## Who gets what
+
+| | Price | State |
+| --- | --- | --- |
+| Browser, first song | free, with an ad next to it | built |
+| Browser, more songs | free, with an account: email and a six-digit code | built, needs the [mail login](#switching-the-accounts-on) |
+| Windows program | free: four and six tracks, MIDI, karaoke | released |
+| Premium for Windows, paid once | small extras such as exports in 24 and 32 bit | not built |
+| Subscription | Premium plus cloud storage | not built |
+
+One rule holds for all of it: **six tracks are never next to an ad and never part of anything paid.** The reason is the next table.
+
+## What the licences allow
+
+| Model | Tracks | Licence of the trained model | Used for |
+| --- | --- | --- | --- |
+| [SCNet](https://github.com/starrytong/SCNet) | 4 | MIT, [confirmed by its author in July 2026](https://github.com/starrytong/SCNet/issues/35), also for copies in other formats | browser, Windows without an NVIDIA card, anything paid |
+| HTDemucs 6s | 6 | [not clear, probably non-commercial](https://github.com/adefossez/demucs#license) says the author; [the question for products](https://huggingface.co/adefossez/HTDemucs/discussions/1) is open | "6 tracks, experimental" |
+| BS-RoFormer SW | 6 | [none anywhere in the chain](https://huggingface.co/Ryan5453/unblend) | "6 tracks, best quality", Windows only |
+| [Mel-Band RoFormer](https://huggingface.co/KimberleyJSN/melbandroformer) by Kimberley Jensen | singer and the rest | MIT | not used yet, could make a better instrumental for Premium |
+
+One question stays open for SCNet: it was trained on MUSDB18-HQ, songs that are only meant for research and teaching. Nobody has settled
+whether that reaches through to a trained model.
+
+How far the tracks are from the real ones, measured on the demo song, because its real tracks are known (signal-to-distortion ratio in
+dB, higher is better):
+
+| | Vocals | Drums | Bass | Song without the singer | Guitar | Piano |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 tracks, this page | 14.8 | 12.0 | 9.8 | 15.7 | | |
+| 6 tracks, experimental | 13.7 | 11.0 | 10.6 | 14.7 | 6.2 | 0.4 |
+| 6 tracks, best quality (Windows) | 18.2 | 15.2 | 15.6 | 19.2 | 12.3 | 7.2 |
+
+One song proves little, so there was a second test: 13 seconds of 12 real songs, compared with the best quality because their real tracks
+are not known. The vocals of the four tracks were closer to it in 10 of 12 songs (median 14.0 dB against 12.1 dB for the experimental
+six). In an electronic song it was the other way round for the drums, and synths leaked into the vocals.
+
+The author of SCNet has a [larger model](https://github.com/starrytong/SCNet) under the same licence. It is 1 to 2 dB better and takes four
+times as long, too long for a browser. It would suit Premium.
+
+## Ads
+
+[`ads.js`](../public/js/ads.js) holds a list, one entry is shown at random. Right now it is one ad for the Windows program.
+
+- **Partner links** fit best: plain links, no cookies, no consent banner. [Plugin Boutique has a programme](https://help.pluginboutique.com/hc/en-us/articles/6232502500756-Do-you-have-an-affiliate-program).
+  Image-Line [closed its own in 2016](https://www.image-line.com/affiliate-discount); directories say FL Studio is on impact.com now, so
+  look there. Add an entry with `by: 'Advertisement'`, paid links have to be marked.
+- **An ad network** such as AdSense needs an account, approval and a consent banner. Its frames also do not load here: the page is
+  isolated (`Cross-Origin-Embedder-Policy: require-corp`), and without that the splitter has only one thread.
+
+## Premium, paid once
+
+Small things that people who work with stems want, all on top of SCNet:
+
+- exports in 24 and 32 bit (the library has to keep 24 bit for that, which takes about twice the disk space)
+- the four tracks as one stem file for DJ software
+- karaoke videos in 4K
+- a whole folder of songs in one go
+
+**As an add-on of its own**, like Karaoke, from a private repository and only after the licence key was checked. The program is open
+source under the MIT licence, so a lock inside it could be taken out by anyone.
+
+**Payment** through a provider that sells in its own name and takes care of VAT: [Polar](https://polar.sh/resources/why) or Paddle, both
+5 % + 50 ¢ (≈ 0.47 €) a sale without a monthly fee. Polar also makes and checks licence keys. It looks at the program and its page before
+it lets anybody sell, and its [rules](https://polar.sh/docs/merchant-of-record/acceptable-use) forbid downloaders for YouTube and the
+like. So Premium cannot be sold there while Stemrack offers that.
+
+**Price:** 19 € once would be about half of what the cheapest of the others takes per year. After VAT and fees, about 14.50 € of it stay.
+
+## Subscription with cloud storage
+
+Storage is cheap: R2 costs [$0.0185 (≈ 0.017 €) per GB and month from 2027](https://developers.cloudflare.com/r2/pricing/), the first 10 GB
+and all downloads are free. A hundred songs are about 10 GB, so about 0.17 € a month.
+
+What costs is everything around it: storing other people's recordings needs a contact for complaints, deleting on notice, no links for
+sharing, backups and support. A cheaper first step is to let people put their Stemrack library into the OneDrive, Google Drive or
+Dropbox folder they already have.
+
+## What others charge
+
+Looked up on 23 December 2026. Euro amounts use the ECB rate of the day before, 1 € = $1.0690. Check again before setting a price.
+
+| | Per month | Per year | Free |
+| --- | --- | --- | --- |
+| [Moises Premium](https://apps.apple.com/US/app/id1515796612) (US App Store) | $5.99 (≈ 5.60 €) | $39.99 (≈ 37.41 €) | 5 songs a month |
+| [LALAL.AI Lite](https://www.lalal.ai/pricing/) | $7.50 (≈ 7.02 €), billed yearly | $90 (≈ 84.19 €) | 10 minutes |
+| [Fadr Plus](https://fadr.com/plus) | $10 (≈ 9.35 €) | $100 (≈ 93.55 €) | not stated on the page |
+| [LALAL.AI Pro](https://www.lalal.ai/pricing/) | $15 (≈ 14.03 €), billed yearly | $180 (≈ 168.38 €) | |
+
+Free splitters that run in the browser exist, too: [Kitmul](https://dev.to/aralroca/i-ran-a-neural-network-in-a-browser-tab-to-split-a-song-into-stems-10mk),
+[demucs-rs](https://github.com/nikhilunni/demucs-rs), [openDAW](https://buttondown.com/opendaw/archive/ai-demuxer-stem-separation/).
+
+### Before the first euro (Germany)
+
+Not legal advice, just the list to work through:
+
+- trade registration (Gewerbeanmeldung) and the tax office's questionnaire, when the first paid ad or sale starts. In Aachen
+  [one online form](https://serviceportal.aachen.de/suche/-/vr-bis-detail/dienstleistung/9702011/show) covers both
+- terms, withdrawal notice, an order button that says it costs money, the
+  [withdrawal button](https://www.ihk.de/osnabrueck/recht-und-fair-play/recht/internetrecht/widerrufsbutton-ab-juni-2026-6975440)
+  required since 19 June 2026, and a cancellation button for a subscription. A provider that sells in its own name takes over part of this
+- an updated privacy page for whatever is added
+
+## Switching the accounts on
+
+Accounts send a code by email. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*, add `SMTP_HOST`, `SMTP_USER`
+and `SMTP_PASS`, each with the type **Secret**. The contact form uses the same ones. As plain text the password can be read by everybody
+with access to the Cloudflare account. An entry cannot change its type: delete it, deploy, and add it again as a secret.
+
+The site tries the login before it asks anybody to sign in. As long as it does not work, accounts stay off and everybody can split as
+many songs as they like. <https://studioludwig.de/api/account> says what is wrong:
+
+| Answer | Meaning |
+| --- | --- |
+| `{"email":null}` | it works |
+| `"off":"unset"` | one of the three is missing |
+| `"off":"login"` | the mail server refuses the user name or the password |
+| `"off":"server"` | the mail server does not answer, or its certificate is not valid |
+| `"off":"sending"` | the login works, but it takes no mail from this address |
+
+A new login is tried at once, a broken one again after an hour.
+
+## How it works
+
+| Part | Where |
+| --- | --- |
+| Page | [`public/stemrack/web.html`](../public/stemrack/web.html), [`splitter.css`](../public/css/splitter.css) |
+| Splitting, downloads, first song | [`splitter.js`](../public/js/splitter.js) |
+| Four tracks | `public/vendor/scnet/`: model (13 MB) and ONNX Runtime, built from [`scnet-worker.js`](../tools/web-splitter/src/scnet-worker.js) |
+| Six tracks | `public/vendor/unblend/`; the model (`htdemucs_6s`, 56 MB) comes from Hugging Face, fixed to one commit |
+| Tempo and key | [`songstats.js`](../public/js/songstats.js) |
+| Player | [`stemplayer.js`](../public/js/stemplayer.js), the same as on `/stemrack` |
+| Sign-in dialog | [`account.js`](../public/js/account.js) |
+| Accounts | [`src/accounts.js`](../src/accounts.js), a Durable Object in the EU that keeps the address and the dates of the first and last visit |
+
+- **Four tracks** run on the processor, with all its threads. "Other" is what vocals, drums and bass leave of the song, so the four always
+  add up to it. Songs are cut into pieces of 11 seconds that overlap by a quarter; more overlap takes longer and sounds the same.
+- **Six tracks** use the graphics card through WebGPU, otherwise the processor, which takes several times the length of the song.
+- The first song is counted in the visitor's browser. Clearing its data starts over. That is fine for a free page: the limit costs
+  nothing to get around, but nothing is lost either.
+- Six tracks need about 170 MB of memory per minute of music, hence the limit of 8 minutes.
+- The page needs its own headers in [`_headers`](../public/_headers): it compiles WebAssembly and is isolated so that threads can share
+  memory. `python3 -m http.server` does not send them; use `npx wrangler dev`.
+- The preview of a pull request splits into four tracks. Six fail there, because Hugging Face answers 404 when the page asking is on
+  `workers.dev`. `studioludwig.de` is served normally (tried on 23 December 2026). If that ever changes, six tracks stop working and four
+  go on.
+
+To update the vendored code: `cd tools/web-splitter && npm install && npm run build`, then split a song into four and into six.

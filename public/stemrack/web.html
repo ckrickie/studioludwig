@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stem splitter in your browser, free and without upload | Stemrack</title>
+<meta name="description" content="Split a song into vocals, drums, bass, guitar, piano and the rest, right in your browser. Free, no account, no upload: your own computer does the work.">
+<meta name="author" content="Christopher Ludwig">
+<link rel="canonical" href="https://studioludwig.de/stemrack/web">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://studioludwig.de/stemrack/web">
+<meta property="og:site_name" content="Studio Ludwig">
+<meta property="og:title" content="Stem splitter in your browser, free and without upload">
+<meta property="og:description" content="Drop a song, get its tracks: vocals, drums, bass and the rest. Your own computer does the work.">
+<meta property="og:image" content="https://studioludwig.de/assets/stemrack/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05040C">
+<link rel="icon" href="/assets/fox.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/stemplayer.css">
+<link rel="stylesheet" href="/css/stemrack.css">
+<link rel="stylesheet" href="/css/splitter.css">
+<script type="module" src="/js/splitter.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="wrap"><a class="mark" href="/" translate="no"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a><nav aria-label="Main"><a href="/stemrack">Stemrack</a><a href="/#contact">Contact</a></nav></div></header>
+
+<main class="wrap st">
+  <section class="st-top">
+    <h1><small>Split a song into its tracks, right in your browser</small></h1>
+    <p class="lede">Vocals, drums, bass and the rest, each on its own. Your file stays on this computer, which also does the work.</p>
+
+    <fieldset class="sw-mode" id="mode">
+      <legend>How many tracks?</legend>
+      <label><input type="radio" name="mode" value="4" checked><b>4 tracks</b><span>Vocals, drums, bass and everything else. More accurate.</span></label>
+      <label><input type="radio" name="mode" value="6"><b>6 tracks, experimental</b><span>Guitar and piano as well. Less accurate, above all those two.</span></label>
+    </fieldset>
+    <label class="sw-drop" id="drop">
+      <input type="file" id="pick" accept="audio/*,video/mp4,.mp3,.wav,.flac,.m4a,.ogg,.opus">
+      <span class="btn go">Choose a song</span>
+      <span>or drop it here. MP3, WAV, FLAC or M4A, up to 8 minutes.</span>
+    </label>
+    <p class="note" id="free">The first song is free. After that you need an account, which is free, too.</p>
+    <p class="note" id="model" hidden>For six tracks, your browser fetches a model (56 MB, once) from Hugging Face in the USA, which then sees your IP address. By choosing a song you agree to that. <a href="/datenschutz#modell">Details, in German</a></p>
+    <div class="sw-work" id="work" hidden>
+      <p id="step" role="status"></p>
+      <div class="sw-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><b id="bar"></b></div>
+      <button type="button" id="cancel">Cancel</button>
+    </div>
+    <p class="sw-note" id="note" role="alert" hidden></p>
+    <p class="note" id="slow" hidden>This browser cannot use your graphics card, so six tracks take several times the length of the song. Current versions of Chrome and Edge can.</p>
+    <p class="note sw-who" id="who" hidden></p>
+    <noscript><p class="sw-note">Splitting needs JavaScript.</p></noscript>
+  </section>
+
+  <section class="instrument sw-result" id="result" hidden>
+    <h2 id="title"></h2>
+    <div class="readout">
+      <div class="stat"><b id="bpm"></b><span>BPM <button type="button" id="twice" title="Count twice as fast">×2</button><button type="button" id="half" title="Count half as fast">÷2</button></span></div>
+      <div class="stat"><b id="key"></b><span>Key</span></div>
+      <div class="stat"><b id="length"></b><span>Length</span></div>
+    </div>
+    <div id="player"></div>
+    <h3>Download</h3>
+    <div class="controls"><button type="button" class="go" id="all"></button><button type="button" id="mix">What you hear now, WAV</button></div>
+    <div class="controls sw-each" id="each" aria-label="Single tracks as WAV"></div>
+    <p><button type="button" id="again">Split another song</button></p>
+  </section>
+
+  <aside class="sw-ad" id="ad" aria-label="Advertisement" hidden></aside>
+
+  <section>
+    <h2>How it works, and what it can’t do</h2>
+    <ul>
+      <li>Your processor does the work. A small computer needs a little longer than the song lasts, a fast one less. Leave the page open.</li>
+      <li>Four tracks are good for vocals, drums and bass. With six, guitar and piano often end up in each other or go missing.</li>
+      <li>Tempo and key are for the whole song. Slow songs may come out twice as fast, press ÷2 then.</li>
+      <li>Splitting a song gives you no rights to it. Ask the owner before you publish anything made from it.</li>
+    </ul>
+    <p>The <a href="/stemrack">Windows program</a> does more: YouTube links, a cleaner six-track model, key and BPM for every part, MIDI and karaoke. It is free, too.</p>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div></footer>
+</body>
+</html>

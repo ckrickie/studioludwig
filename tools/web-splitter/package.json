@@ -1,0 +1,17 @@
+{
+  "name": "web-splitter-vendor",
+  "private": true,
+  "description": "Bundles the browser stem splitters into public/vendor. Only needed to update them.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "fft.js": "4.0.4",
+    "onnxruntime-web": "1.26.0",
+    "unblend": "1.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
