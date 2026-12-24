@@ -79,3 +79,12 @@
 .sw-sign .sw-code { font-size: 1.5rem; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
 .sw-sign .note { margin: 18px 0 0; }
 .sw-error { margin: 16px 0 0; color: #ffb3c7; font-weight: 600; }
+
+/* Texts below the tool */
+.st ol { max-width: var(--measure); padding-left: 1.3em; }
+.sw-app { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--muted); }
+.sw-app[hidden] { display: none; }
+.sw-other p[hidden] { display: none; }
+.sw-mode label:has(:disabled) { opacity: 0.6; cursor: default; }
+.sw-mode label:has(:disabled):hover { border-color: var(--line); }
+@media (hover: none) { .sw-mouse { display: none; } }

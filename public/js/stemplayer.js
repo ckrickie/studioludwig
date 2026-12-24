@@ -20,12 +20,13 @@ const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(
 
 /**
  * song: { seconds, peaks: { vocals: [0..99, …], … }, tracks }. tracks: some of TRACKS, all six if left out.
- * load(ctx, say): one AudioBuffer for each of them, asked for at the first Play.
- * Gives back heard(): the volume of every track as it sounds right now, and stop().
+ * The sound is either in song.samples, 16-bit samples of both channels in turn for each track, with song.rate and song.unit (the loudness of
+ * a sample of 1), and mixer.js plays it from there. Or load(ctx, say) gets one AudioBuffer for each track at the first Play.
+ * Gives back heard(): the volume of every track as it sounds right now, stop(), and close(), which lets go of the sound.
  */
 export function createStemPlayer(box, song, load) {
   const names = song.tracks || TRACKS, mix = names.map(() => ({ gain: 1, mute: false, solo: false }));
-  let ctx, buffers, nodes = [], gains = [], started = 0, at = 0, playing = false, frame = 0, width = 0;
+  let ctx, buffers, mixer, nodes = [], gains = [], started = 0, at = 0, playing = false, frame = 0, width = 0;
 
   // ---- what you see
   const play = make('button', { className: 'go sp-play', type: 'button' }, 'Play');
@@ -48,38 +49,53 @@ export function createStemPlayer(box, song, load) {
   const lanes = make('div', { className: 'sp-lanes' }, ...rows.map(r => r.el));
   const only = (label, on) => make('button', { type: 'button', onclick: () => { mix.forEach((m, i) => { m.solo = false; m.mute = !on(names[i]); }); apply(); } }, label);
   box.append(lanes, make('div', { className: 'controls sp-controls' }, play, time,
-    only('Everything', () => true), only('Without the singer', n => n !== 'Vocals'), only('Drums and bass', n => n === 'Drums' || n === 'Bass'), state));
+    only('Everything', () => true), only('Without the singer', n => n !== 'Vocals'), names.includes('Drums') ? only('Drums and bass', n => n === 'Drums' || n === 'Bass') : only('Only the singer', n => n === 'Vocals'), state));
 
   // ---- what you hear
   const heard = i => mix[i].solo || (!mix[i].mute && !mix.some(m => m.solo));
+  const volume = i => (heard(i) ? mix[i].gain : 0);
   function apply() {
     rows.forEach((r, i) => {
       r.mute.setAttribute('aria-pressed', mix[i].mute);
       r.solo.setAttribute('aria-pressed', mix[i].solo);
       r.el.classList.toggle('off', !heard(i));
-      if (gains[i]) gains[i].gain.setTargetAtTime(heard(i) ? mix[i].gain : 0, ctx.currentTime, 0.015);
+      if (gains[i]) gains[i].gain.setTargetAtTime(volume(i), ctx.currentTime, 0.015);
     });
+    mixer?.port.postMessage({ gains: names.map((_, i) => volume(i)) });
     draw();
   }
   const now = () => Math.min(song.seconds, playing ? at + Math.max(0, ctx.currentTime - started) : at);     // not before the start
 
   async function get() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    buffers = await load(ctx, text => { state.textContent = text; });
-    gains = names.map((_, i) => { const g = ctx.createGain(); g.gain.value = heard(i) ? mix[i].gain : 0; g.connect(ctx.destination); return g; });
+    const { samples, rate, unit } = song, Context = window.AudioContext || window.webkitAudioContext;
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';             // an iPhone set to silent plays music all the same, like in other music apps
+    ctx = new Context(rate ? { sampleRate: rate } : {});
+    ctx.resume().catch(() => {});                                                     // right here, while the press on Play still counts: iPhones insist on it
+    if (samples) {
+      try {
+        await ctx.audioWorklet.addModule('/js/mixer.js');
+        mixer = new AudioWorkletNode(ctx, 'stem-mixer', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { samples, rate, unit, gains: names.map((_, i) => volume(i)) } });
+        mixer.connect(ctx.destination);
+        return;
+      } catch { mixer = null; }
+      buffers = samples.map(x => { const n = x.length / 2, b = ctx.createBuffer(2, n, rate), l = b.getChannelData(0), r = b.getChannelData(1); for (let k = 0; k < n; k++) { l[k] = x[2 * k] * unit; r[k] = x[2 * k + 1] * unit; } return b; });
+    } else buffers = await load(ctx, text => { state.textContent = text; });
+    gains = names.map((_, i) => { const g = ctx.createGain(); g.gain.value = volume(i); g.connect(ctx.destination); return g; });
     state.textContent = '';
   }
   function start() {
-    nodes = buffers.map((b, i) => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(gains[i]); return s; });
     started = ctx.currentTime + 0.05;                 // all at the same moment, or they drift apart
-    nodes.forEach(s => s.start(started, at));
+    if (mixer) mixer.port.postMessage({ from: at, when: started });
+    else nodes = buffers.map((b, i) => { const s = ctx.createBufferSource(); s.buffer = b; s.connect(gains[i]); s.start(started, at); return s; });
     playing = true;
     play.textContent = 'Pause';
     tick();
   }
   function stop() {
     at = now();
+    mixer?.port.postMessage({ stop: true });
     nodes.forEach(s => s.stop());
+    nodes = [];
     playing = false;
     play.textContent = 'Play';
     cancelAnimationFrame(frame);
@@ -95,7 +111,7 @@ export function createStemPlayer(box, song, load) {
     if (playing) { stop(); return; }
     play.disabled = true;
     try {
-      if (!buffers) await get();
+      if (!buffers && !mixer) await get();
       await ctx.resume();
       if (at >= song.seconds - 0.1) at = 0;
       start();
@@ -134,7 +150,11 @@ export function createStemPlayer(box, song, load) {
   }
   new ResizeObserver(draw).observe(lanes);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) place(); });
-  return { heard: () => mix.map((m, i) => (heard(i) ? m.gain : 0)), stop: () => { if (playing) stop(); } };
+  return {
+    heard: () => names.map((_, i) => volume(i)),
+    stop: () => { if (playing) stop(); },
+    close: () => { if (playing) stop(); mixer?.port.postMessage({ close: true }); ctx?.close(); buffers = mixer = ctx = song.samples = null; },
+  };
 }
 
 /** The demo song on this server. */

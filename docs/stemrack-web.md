@@ -1,6 +1,7 @@
 # Stemrack in the browser
 
-`/stemrack/web` splits a song on the visitor's own computer. The file is never uploaded. Cloudflare serves the page, the model for four
+`/stemrack/web` splits a song on the visitor's own device, and `/stemrack/vocal-remover` does the same with two tracks: the singer, and
+everything else. The file is never uploaded. Cloudflare serves the page, the model for four
 tracks and the accounts; the model for six comes from Hugging Face.
 
 ## Who gets what
@@ -142,12 +143,14 @@ A new login is tried at once, a broken one again after an hour.
 
 | Part | Where |
 | --- | --- |
-| Page | [`public/stemrack/web.html`](../public/stemrack/web.html), [`splitter.css`](../public/css/splitter.css) |
-| Splitting, downloads, first song | [`splitter.js`](../public/js/splitter.js) |
+| Pages | [`web.html`](../public/stemrack/web.html) and [`vocal-remover.html`](../public/stemrack/vocal-remover.html) in `public/stemrack`, [`splitter.css`](../public/css/splitter.css). Same script; `data-tracks="2"` makes the second one |
+| Splitting, links, downloads | [`splitter.js`](../public/js/splitter.js) |
+| Recording another tab | [`tabsound.js`](../public/js/tabsound.js) |
 | Four tracks | `public/vendor/scnet/`: model (13 MB) and ONNX Runtime, built from [`scnet-worker.js`](../tools/web-splitter/src/scnet-worker.js) |
 | Six tracks | `public/vendor/unblend/`; the model (`htdemucs_6s`, 56 MB) comes from Hugging Face, fixed to one commit |
 | Tempo and key | [`songstats.js`](../public/js/songstats.js) |
-| Player | [`stemplayer.js`](../public/js/stemplayer.js), the same as on `/stemrack` |
+| Player | [`stemplayer.js`](../public/js/stemplayer.js), the same as on `/stemrack`, and [`mixer.js`](../public/js/mixer.js), which plays the tracks from shared memory |
+| The app | [`app.webmanifest`](../public/stemrack/app.webmanifest) and [`sw.js`](../public/stemrack/sw.js), which keeps the files for days without internet |
 | Sign-in dialog | [`account.js`](../public/js/account.js) |
 | Accounts | [`src/accounts.js`](../src/accounts.js), a Durable Object in the EU that keeps the address and the dates of the first and last visit |
 
@@ -156,7 +159,18 @@ A new login is tried at once, a broken one again after an hour.
 - **Six tracks** use the graphics card through WebGPU, otherwise the processor, which takes several times the length of the song.
 - The first song is counted in the visitor's browser. Clearing its data starts over. That is fine for a free page: the limit costs
   nothing to get around, but nothing is lost either.
-- Six tracks need about 170 MB of memory per minute of music, hence the limit of 8 minutes.
+- **Memory.** The four-track model takes 0.6 GB while it runs. It took 1.3 GB until the runtime was told to work in its "parallel" mode:
+  that one does not keep every buffer for later. The tracks are kept once, in 16 bits, about 65 MB per minute together with the song, and
+  the player and the downloads both read them. Songs can be 8 minutes long, on phones 6.
+- **Phones** split into two or four tracks. Six need too much memory, and the runtime for them
+  [makes Safari on iPhones run out of memory](https://bugs.webkit.org/show_bug.cgi?id=304810). If a browser closes the page all the same,
+  the page says so when it is back.
+- **Links.** Browsers do not let a page read the sound of another website, so a link only works if it leads to a sound file and that website
+  allows it. For everything else the page records a tab, which the visitor chooses in a window of the browser: Chrome and Edge on a computer.
+  Nothing is ever fetched through this server, and the page names no service as something to record. Keep both that way.
+- **As an app.** Chrome and Edge offer to install the page, iPhones have "Add to Home Screen". Files are only stored on the device of
+  people who do that. There is no way to share a song to the app from another one: the browser would send it to this server if the app's
+  own files were missing.
 - The page needs its own headers in [`_headers`](../public/_headers): it compiles WebAssembly and is isolated so that threads can share
   memory. `python3 -m http.server` does not send them; use `npx wrangler dev`.
 - The preview of a pull request splits into four tracks. Six fail there, because Hugging Face answers 404 when the page asking is on

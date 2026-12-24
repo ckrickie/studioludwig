@@ -1,0 +1,24 @@
+# Tells Bing, DuckDuckGo (which uses Bing), Yandex and others which pages have changed, a few minutes after they went live. Google does not take part:
+# it reads sitemap.xml. The key is public on purpose, it only proves that whoever sends this also owns the website.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["public/**.html", "public/sitemap.xml", ".github/workflows/indexnow.yml"]
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: indexnow, cancel-in-progress: true }
+jobs:
+  tell:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait until Cloudflare has published the change
+        run: sleep 240
+      - name: Send the pages of the sitemap
+        env: { KEY: 8ebc17155aca2bb2281bec4901a73679 }
+        run: |
+          curl -fsS https://studioludwig.de/$KEY.txt | grep -qx "$KEY"
+          curl -fsS https://studioludwig.de/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -Rn --arg k "$KEY" '{host:"studioludwig.de",key:$k,keyLocation:"https://studioludwig.de/\($k).txt",urlList:[inputs]}' > pages.json
+          cat pages.json
+          curl -sS -o answer.txt -w '%{http_code}\n' -H 'content-type: application/json; charset=utf-8' --data @pages.json https://api.indexnow.org/indexnow | tee code.txt
+          grep -qE '^20[02]$' code.txt || { cat answer.txt; exit 1; }

@@ -2,7 +2,7 @@
    nothing about single visitors to show. */
 import { h } from './panel.js';
 
-const EVENTS = { 'split-4': 'Song split into 4 tracks', 'split-6': 'Song split into 6 tracks', 'split-error': 'Splitting failed', 'from-file': 'Song came from a file', 'from-tab': 'Song recorded from a tab', 'from-link': 'Song came from a link',
+const EVENTS = { 'split-2': 'Vocals removed', 'split-4': 'Song split into 4 tracks', 'split-6': 'Song split into 6 tracks', 'split-error': 'Splitting failed', 'split-memory': 'Browser ran out of memory', 'install': 'Installed as an app', 'from-file': 'Song came from a file', 'from-tab': 'Song recorded from a tab', 'from-link': 'Song came from a link',
   download: 'Tracks downloaded', 'copy-install': 'Install line copied', 'play-demo': 'Demo song played' };
 const RANGES = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, 'A year']];
 const number = n => n.toLocaleString('en-GB');

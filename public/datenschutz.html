@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutz – Studio Ludwig</title>
+<meta name="description" content="Datenschutzerklärung von Studio Ludwig: was diese Website verarbeitet, wie Besucher ohne Cookies gezählt werden und wie Stemrack Songs im Browser zerlegt.">
 <link rel="canonical" href="https://studioludwig.de/datenschutz">
 <meta name="theme-color" content="#05040C">
 <link rel="icon" href="/assets/fox.svg" type="image/svg+xml">
@@ -11,7 +12,7 @@
 <link rel="stylesheet" href="/css/base.css">
 </head>
 <body>
-<header class="site-header"><div class="wrap"><a class="mark" href="/"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#contact">Contact</a></nav></div></header>
+<header class="site-header"><div class="wrap"><a class="mark" href="/" aria-label="Studio Ludwig, home"><img src="/assets/fox.svg" alt="" width="26" height="36"><span>Studio Ludwig</span></a><nav aria-label="Main"><a href="/#projects">Projects</a><a href="/#contact">Contact</a></nav></div></header>
 <main class="wrap legal">
   <h1>Datenschutz&shy;erklärung</h1>
   <p>Diese Seite ist bewusst sparsam gebaut: kein Tracking, keine Analyse-Werkzeuge, keine eingebetteten Inhalte von Dritten wie Videos oder Karten. Schriften und Skripte kommen von diesem Server. Eine einzige Funktion lädt etwas von einem anderen Anbieter, und zwar erst auf Ihren Wunsch: das <a href="#modell">Zerlegen von Songs in sechs Spuren</a>. Die interaktiven Diagramme rechnen ausschließlich in Ihrem Browser und senden nichts zurück.</p>
@@ -38,9 +39,10 @@
   <p>Wenn Sie mir eine E-Mail schreiben, verarbeite ich Ihre Angaben, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b oder f DSGVO). Ich lösche sie, wenn sie dafür nicht mehr gebraucht werden und keine gesetzlichen Aufbewahrungspflichten bestehen.</p>
 
   <h2 id="modell">Songs im Browser zerlegen (Stemrack)</h2>
-  <p>Unter <a href="/stemrack/web">/stemrack/web</a> zerlegt Ihr Browser einen Song in einzelne Spuren. Die Datei wird nicht hochgeladen: Sie bleibt auf Ihrem Gerät und wird nur dort verarbeitet. Dasselbe gilt für Aufnahmen aus einem anderen Tab: Sie liegen nur im Arbeitsspeicher Ihres Geräts und sind weg, sobald Sie die Seite schließen. Fügen Sie einen Link zu einer Audiodatei ein, lädt Ihr Browser die Datei direkt von der Website, zu der er führt; diese erfährt dabei Ihre IP-Adresse. Das KI-Modell für vier Spuren kommt von diesem Server.</p>
+  <p>Unter <a href="/stemrack/web">/stemrack/web</a> und <a href="/stemrack/vocal-remover">/stemrack/vocal-remover</a> zerlegt Ihr Browser einen Song in einzelne Spuren. Die Datei wird nicht hochgeladen: Sie bleibt auf Ihrem Gerät und wird nur dort verarbeitet. Dasselbe gilt für Aufnahmen aus einem anderen Tab: Sie liegen nur im Arbeitsspeicher Ihres Geräts und sind weg, sobald Sie die Seite schließen. Fügen Sie einen Link zu einer Audiodatei ein, lädt Ihr Browser die Datei direkt von der Website, zu der er führt; diese erfährt dabei Ihre IP-Adresse. Das KI-Modell für vier Spuren kommt von diesem Server.</p>
   <p>Wenn Sie die experimentellen sechs Spuren wählen, lädt Ihr Browser ein anderes Modell (56 MB) direkt von Hugging Face und dessen Auslieferungsnetz, und zwar erst, wenn Sie einen Song auswählen (Hugging Face, Inc., USA; in der EU: Hugging Face SAS, 9 rue des Colonnes, 75002 Paris, Frankreich). Hugging Face erhält dabei technisch bedingt Ihre IP-Adresse, Datum und Uhrzeit, den Browsertyp und die Adresse dieser Website, aber nichts über Ihren Song. Hugging Face nennt in seiner Datenschutzerklärung keine Grundlage für die Übermittlung in die USA; ein Schutzniveau wie in der EU ist dort deshalb nicht gesichert. Rechtsgrundlage ist deshalb Ihre Einwilligung, auf die der Hinweis an der Schaltfläche hinweist (Art. 6 Abs. 1 lit. a, Art. 49 Abs. 1 lit. a DSGVO). Sie können sie für die Zukunft widerrufen, indem Sie die sechs Spuren nicht mehr nutzen. Es gilt die <a href="https://huggingface.co/privacy" rel="noopener">Datenschutzerklärung von Hugging Face</a> (auf Englisch).</p>
-  <p>Die Modelle bleiben danach im Speicher Ihres Browsers, damit sie nicht jedes Mal neu geladen werden müssen. Das ist für die gewünschte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie entfernen es, indem Sie in Ihrem Browser die Daten dieser Website löschen.</p>
+  <p>Die Modelle bleiben danach im Speicher Ihres Browsers, damit sie nicht jedes Mal neu geladen werden müssen. Das ist für die gewünschte Funktion erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie entfernen es, indem Sie in Ihrem Browser die Daten dieser Website löschen. Während ein Song zerlegt wird, merkt sich der Browser das für diesen Tab, damit die Seite einen Hinweis geben kann, falls der Arbeitsspeicher nicht gereicht hat.</p>
+  <p>Wenn Sie Stemrack als App installieren, speichert Ihr Browser zusätzlich die Dateien der App auf Ihrem Gerät, damit sie auch ohne Internet funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG). Songs speichert die App nicht. Wenn Sie die App mitsamt ihren Daten entfernen, sind auch diese Dateien weg.</p>
 
   <h2>Links zu anderen Seiten</h2>
   <p>Die Seite verlinkt auf mein LinkedIn-Profil und auf GitHub, wo der Quellcode von Stemrack liegt. Daten werden an LinkedIn oder GitHub erst übertragen, wenn Sie den Link anklicken. Ab dann gilt die Datenschutzerklärung des jeweiligen Anbieters.</p>
@@ -51,6 +53,6 @@
 
   <p class="note">Stand: Dezember 2026</p>
 </main>
-<footer class="site-footer"><div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div></footer>
+<footer class="site-footer"><div class="wrap"><span>© 2026 Christopher Ludwig</span><nav aria-label="Tools"><a href="/stemrack/web">Stem splitter</a><a href="/stemrack/vocal-remover">Vocal remover</a><a href="/stemrack">Stemrack</a></nav><nav aria-label="Legal"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav></div></footer>
 </body>
 </html>

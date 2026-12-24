@@ -17,7 +17,7 @@ import { visitor } from './accounts.js';
 const SKIP = '__Host-sl_skip';                 // set by the panel's button "Don't count this browser"
 const EVENTS_A_DAY = 200;                      // per visitor, so that nobody can fill the numbers by holding down a key
 /** What pages may report with js/count.js. Everything else is ignored. */
-const EVENTS = ['split-4', 'split-6', 'split-error', 'from-file', 'from-tab', 'from-link', 'download', 'copy-install', 'play-demo'];
+const EVENTS = ['split-2', 'split-4', 'split-6', 'split-error', 'split-memory', 'install', 'from-file', 'from-tab', 'from-link', 'download', 'copy-install', 'play-demo'];
 /** [name in the panel, how it calls itself] */
 const CRAWLERS = [['Google', /googlebot|google-inspectiontool|googleother|storebot-google/i], ['Bing', /bingbot|adidxbot|bingpreview/i], ['DuckDuckGo', /duckduckbot/i], ['Apple', /applebot/i], ['Yandex', /yandex/i], ['Baidu', /baiduspider/i],
   ['ChatGPT', /gptbot|oai-searchbot|chatgpt-user/i], ['Claude', /claudebot|claude-user|claude-searchbot|anthropic-ai/i], ['Perplexity', /perplexity/i], ['Meta', /meta-external|facebookbot/i], ['Common Crawl', /ccbot/i], ['Amazon', /amazonbot/i], ['TikTok', /bytespider/i],

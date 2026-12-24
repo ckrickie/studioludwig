@@ -1,12 +1,17 @@
 /**
- * Four tracks with SCNet (Tong et al., 2024), in a worker of the page /stemrack/web.
+ * Four tracks with SCNet (Tong et al., 2024), in a worker of the pages /stemrack/web and /stemrack/vocal-remover.
  *
- *   in   { left, right, model, wasm, threads }      one song at 44.1 kHz, addresses of the model and the runtime
- *   out  { step: 'model', got, all } … { step: 'start' } … { step: 'split', done, all } … { tracks: [vocals, drums, bass, other] }
+ *   in   { left, right, model, wasm, threads, pages }      one song at 44.1 kHz, addresses of the model and the runtime, and how much memory
+ *                                                          the runtime may take, in pages of 64 kB
+ *   out  { step: 'model', got, all } … { step: 'start' } … { step: 'split', done, all } … { tracks: [vocals, drums, bass, other], unit }
+ *
+ * The tracks are 16-bit samples, both channels in turn, and times `unit` they are the sound. They leave room for tracks twice as loud as
+ * the song. 32 bits would take twice the memory, and phones do not have it.
  *
  * The way a song is cut into overlapping pieces follows demix() of Music-Source-Separation-Training (MIT, Roman Solovyev) and
- * its JavaScript version in @audio/neural-separate (MIT, Dmitry Iv.). Here every piece is added to the song right away and
- * "other" is what the three others leave of the song, so a long song fits into memory and the four always add up to it.
+ * its JavaScript version in @audio/neural-separate (MIT, Dmitry Iv.). Here a stretch of the song is finished as soon as no
+ * later piece reaches it, so only eleven seconds are ever kept in full, and "other" is what the three others leave of the song, so the
+ * four always add up to it.
  */
 import * as ort from 'onnxruntime-web/wasm';
 import FFT from 'fft.js';
@@ -63,23 +68,27 @@ async function download(url) {
   return out;
 }
 
-onmessage = async ({ data: { left, right, model, wasm, threads } }) => {
+onmessage = async ({ data: { left, right, model, wasm, threads, pages } }) => {
   try {
     const bytes = await download(model);
     postMessage({ step: 'start' });
     ort.env.wasm.wasmPaths = wasm;
     ort.env.wasm.numThreads = threads;
-    const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+    globalThis.ortPages = pages;                                                // build.mjs puts this into the runtime
+    // "parallel" only sounds like speed: it stops the runtime from keeping every buffer for later. 0.6 GB instead of 1.3 GB, just as fast, same result
+    const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all', executionMode: 'parallel' });
     const n = left.length;
     // the model expects loudness around 1
-    let mean = 0, power = 0;
-    for (let i = 0; i < n; i++) mean += (left[i] + right[i]) / 2;
+    let mean = 0, power = 0, peak = 1e-4;
+    for (let i = 0; i < n; i++) { mean += (left[i] + right[i]) / 2; peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i])); }
     mean /= n;
     for (let i = 0; i < n; i++) power += ((left[i] + right[i]) / 2 - mean) ** 2;
     const loud = Math.sqrt(power / n) || 1;
 
     const lead = n > PIECE ? PIECE - STEP : 0, all = Math.max(1, Math.ceil((n + 2 * lead - PIECE) / STEP) + 1);
-    const tracks = FROM.map(() => new Float32Array(2 * n)), weight = new Float32Array(n);
+    const unit = 2 * peak / 32767, per = 1 / unit, room = globalThis.crossOriginIsolated && globalThis.SharedArrayBuffer || ArrayBuffer;     // shared: the player reads the same memory
+    const tracks = [...FROM, 0].map(() => new Int16Array(new room(4 * n))), other = tracks[3], open = FROM.map(() => new Float32Array(2 * PIECE)), weight = new Float32Array(PIECE);
+    const whole = v => { v = Math.round(v * per); return v > 32767 ? 32767 : v < -32768 ? -32768 : v; };
     const l = new Float32Array(PIECE), r = new Float32Array(PIECE), spec = new Float32Array(4 * BINS * FRAMES), wave = new Float32Array(2 * PIECE);
     for (let p = 0; p < all; p++) {
       postMessage({ step: 'split', done: p, all });
@@ -92,26 +101,27 @@ onmessage = async ({ data: { left, right, model, wasm, threads } }) => {
       const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', spec, [1, 4, BINS, FRAMES]) }), z = out[session.outputNames[0]];
       FROM.forEach((source, j) => {
         sound(z.data, source, wave);
-        const x = tracks[j];
+        const x = open[j];
         for (let i = Math.max(0, -at), e = Math.min(PIECE, n - at); i < e; i++) {
           let w = p > 0 && i < FADE ? i / (FADE - 1) : 1;
           if (p < all - 1 && i >= PIECE - FADE) w = Math.min(w, (PIECE - 1 - i) / (FADE - 1));
           w *= loud;
-          x[2 * (at + i)] += wave[2 * i] * w; x[2 * (at + i) + 1] += wave[2 * i + 1] * w;
-          if (!j) weight[at + i] += w / loud;
+          x[2 * i] += wave[2 * i] * w; x[2 * i + 1] += wave[2 * i + 1] * w;
+          if (!j) weight[i] += w / loud;
         }
       });
       z.dispose();
+      // no later piece reaches this far back: done
+      for (let i = Math.max(0, -at), e = Math.min(p < all - 1 ? STEP : PIECE, n - at); i < e; i++) {
+        const k = 2 * (at + i), g = weight[i] > 0 ? 1 / weight[i] : 0;
+        let a = left[at + i], b = right[at + i];
+        for (let j = 0; j < 3; j++) { const u = open[j][2 * i] * g, v = open[j][2 * i + 1] * g; tracks[j][k] = whole(u); tracks[j][k + 1] = whole(v); a -= u; b -= v; }
+        other[k] = whole(a); other[k + 1] = whole(b);
+      }
+      for (const x of open) { x.copyWithin(0, 2 * STEP); x.fill(0, 2 * (PIECE - STEP)); }
+      weight.copyWithin(0, STEP); weight.fill(0, PIECE - STEP);
     }
-    const other = new Float32Array(2 * n);
-    for (let i = 0; i < n; i++) {
-      const g = weight[i] > 0 ? 1 / weight[i] : 0;
-      let a = left[i], b = right[i];
-      for (const x of tracks) { x[2 * i] *= g; x[2 * i + 1] *= g; a -= x[2 * i]; b -= x[2 * i + 1]; }
-      other[2 * i] = a; other[2 * i + 1] = b;
-    }
-    tracks.push(other);
-    postMessage({ tracks }, tracks.map(x => x.buffer));
+    postMessage({ tracks, unit }, room === ArrayBuffer ? tracks.map(x => x.buffer) : []);
   } catch (e) {
     postMessage({ error: e.message || String(e) });
   }
