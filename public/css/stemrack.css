@@ -8,7 +8,7 @@
 .site-header .wrap { padding-right: var(--gutter); }          /* no cube on this page */
 
 .st-top h1 { font-size: clamp(2.7rem, 8.4vw, 6.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 0.98; margin: 0 0 22px -0.04em; }
-.st-top h1 small { display: block; margin: 14px 0 0 0.12em; font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.st-top h1 small { display: block; max-width: 23ch; margin: 14px 0 0 0.12em; font-size: clamp(1.2rem, 2.6vw, 1.9rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 .st-top .lede { max-width: 50ch; margin-inline: 0; }
 
 /* The program itself beside the title, running out of the page on the right. Only where there is room for it. */
@@ -20,8 +20,15 @@ body { overflow-x: clip; }
     mask-image: linear-gradient(90deg, #000 28%, transparent 56%), linear-gradient(#000 50%, transparent 76%); mask-composite: intersect; }
 }
 
-/* The line to copy: the one main action */
-.st-install { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 28px 0 14px; padding: 8px 8px 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+/* Splitting in the browser: the main action. The program for Windows comes second. */
+.st-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 30px 0 0; }
+.st-now .btn { font-size: 1.15rem; padding: 14px 30px; }
+.st-now span { color: var(--muted); }
+.st .st-or { max-width: 30ch; margin: 44px 0 8px; font-size: clamp(1.25rem, 2.4vw, 1.6rem); }
+.st .st-more { max-width: 58ch; margin: 0; color: var(--muted); }
+
+/* The line to copy */
+.st-install { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 18px 0 14px; padding: 8px 8px 8px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
 .st-install code { flex: 1; min-width: 0; font-family: var(--body); font-weight: 500; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .st-install button { flex: none; min-width: 168px; }
 

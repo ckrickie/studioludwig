@@ -29,4 +29,5 @@
   .sp-ms button { min-height: 40px; width: 40px; }
 }
 /* the two buttons in the homepage's Stemrack project: left, like the text above them */
-.st-cta { justify-content: flex-start; margin-bottom: 20px; }
+.st-cta, .project .st-cta { justify-content: flex-start; max-width: none; margin-bottom: 20px; }
+.st-cta .btn { text-shadow: none; }
