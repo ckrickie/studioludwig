@@ -242,7 +242,7 @@ function finish(name, tracks, unit, names) {
   });
   $('all').textContent = `${NUMBER[names.length]} tracks, ZIP`;
   $('each').replaceChildren(...names.map((t, i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: t }); b.onclick = busy(b, () => save(new Blob([wav([[tracks[i], gain]])], { type: 'audio/wav' }), `${safe} (${t.toLowerCase()}).wav`)); return b; }));
-  $('again').onclick = () => { player.close(); result.hidden = true; choose(true); $('player').replaceChildren(); for (const b of ['all', 'mix']) $(b).onclick = null; $('each').replaceChildren(); };      // nothing holds the tracks any more
+  $('again').onclick = () => { player.close(); result.hidden = true; choose(true); drop.scrollIntoView({ block: 'center' }); $('player').replaceChildren(); for (const b of ['all', 'mix']) $(b).onclick = null; $('each').replaceChildren(); };      // nothing holds the tracks any more
   result.hidden = false;
   result.scrollIntoView({ block: 'start' });
 }
