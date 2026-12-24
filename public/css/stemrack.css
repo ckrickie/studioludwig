@@ -58,3 +58,5 @@ body { overflow-x: clip; }
   .st-install { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; border-radius: var(--radius); }
   .st-install code { padding: 2px 4px; }
 }
+.st .st-system { max-width: none; margin: 24px 0 0; font-family: var(--body); font-size: 1rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.st-system + .st-install { margin-top: 8px; }

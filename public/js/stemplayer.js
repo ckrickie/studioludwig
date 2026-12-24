@@ -1,8 +1,8 @@
 /**
- * stemplayer.js: a small stem player. One song in six tracks, each with its own volume, mute and solo.
+ * stemplayer.js: a small stem player. One song in its tracks, each with its own volume, mute and solo.
  * Used on /stemrack and inside the Stemrack project on the homepage: <div data-stem-player></div> plays the demo song.
  *
- * The outlines (assets/stemrack/slow-train.json, a few kB) are drawn right away. The sound, about 3 MB,
+ * The outlines (assets/stemrack/alive.json, a few kB) are drawn right away. The sound, about 2 MB,
  * is only downloaded when someone presses Play. Track colours: css/stemplayer.css.
  */
 import { count } from '/js/count.js';
@@ -160,16 +160,16 @@ export function createStemPlayer(box, song, load) {
 /** The demo song on this server. */
 async function demo(box) {
   let song;
-  try { song = await (await fetch(DIR + 'slow-train.json')).json(); } catch { box.hidden = true; return; }
+  try { song = await (await fetch(`${DIR}alive.json`)).json(); } catch { box.hidden = true; return; }
   createStemPlayer(box, song, (ctx, say) => {
     let done = 0;
     count('play-demo');
-    say('Loading the six tracks');
-    return Promise.all(TRACKS.map(async n => {
-      const r = await fetch(`${DIR}slow-train-${n.toLowerCase()}.m4a`);
+    say('Loading the tracks');
+    return Promise.all(song.tracks.map(async n => {
+      const r = await fetch(`${DIR}alive-${n.toLowerCase()}.m4a`);
       if (!r.ok) throw new Error(r.status);
       const b = await ctx.decodeAudioData(await r.arrayBuffer());
-      say(`Loading the six tracks: ${++done} of 6`);
+      say(`Loading the tracks: ${++done} of ${song.tracks.length}`);
       return b;
     }));
   });

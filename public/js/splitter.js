@@ -151,7 +151,7 @@ async function split({ name, mark, from, get }) {
   try {
     show('Reading the song', 0);
     let sound = await get(signal);
-    if (sound.duration > MAX_MINUTES * 60 + 1) throw new Error(`Songs up to ${MAX_MINUTES} minutes work here, this one has ${clock(sound.duration)}. The Windows program takes longer ones.`);
+    if (sound.duration > MAX_MINUTES * 60 + 1) throw new Error(`Songs up to ${MAX_MINUTES} minutes work here, this one has ${clock(sound.duration)}. The Stemrack program takes longer ones.`);
     if (sound.duration < 5) throw new Error('This song is shorter than five seconds.');
     show('Getting the model', 0);
     const job = (many === 6 ? six : four)(sound, signal);

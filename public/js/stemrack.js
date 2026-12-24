@@ -1,22 +1,20 @@
 /**
  * stemrack.js: the two small things on /stemrack that need a script.
- *   data-copy   puts the install line on the clipboard
+ *   data-copy   puts the install line next to it on the clipboard
  *   data-film   loads the karaoke clip when someone wants to see it, and plays it
  */
 import { count } from '/js/count.js';
 
-const line = document.querySelector('.st-install code').textContent.trim();
-
 for (const b of document.querySelectorAll('[data-copy]')) {
-  const label = b.textContent;
+  const label = b.textContent, code = b.parentElement.querySelector('code');
   b.addEventListener('click', async () => {
     count('copy-install');
     try {
-      await navigator.clipboard.writeText(line);
+      await navigator.clipboard.writeText(code.textContent.trim());
       b.textContent = 'Copied';
-    } catch {                                              // not allowed: select it, so that Ctrl+C is enough
-      getSelection().selectAllChildren(document.querySelector('.st-install code'));
-      b.textContent = 'Press Ctrl+C';
+    } catch {                                              // not allowed: select it, so that the keys are enough
+      getSelection().selectAllChildren(code);
+      b.textContent = /Mac/.test(navigator.platform) ? 'Press ⌘C' : 'Press Ctrl+C';
     }
     setTimeout(() => { b.textContent = label; }, 2400);
   });

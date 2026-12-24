@@ -11,8 +11,8 @@ tracks and the accounts; the model for six comes from Hugging Face.
 | Browser | free, any number of songs, no account | **this is live** |
 | Browser, first song (later) | free, with an ad next to it | built, switched off |
 | Browser, more songs (later) | free, with an account: email and a six-digit code | built, switched off, needs the [mail login](#switching-the-accounts-on) |
-| Windows program | free: four and six tracks, MIDI, karaoke | released |
-| Premium for Windows, paid once | small extras such as exports in 24 and 32 bit | not built |
+| Program for Windows, Mac and Linux | free: four and six tracks, MIDI, karaoke | released |
+| Premium for the program, paid once | small extras such as exports in 24 and 32 bit | not built |
 | Subscription | Premium plus cloud storage | not built |
 
 One rule holds for all of it: **six tracks are never next to an ad and never part of anything paid.** The reason is the next table.
@@ -21,22 +21,22 @@ One rule holds for all of it: **six tracks are never next to an ad and never par
 
 | Model | Tracks | Licence of the trained model | Used for |
 | --- | --- | --- | --- |
-| [SCNet](https://github.com/starrytong/SCNet) | 4 | MIT, [confirmed by its author in July 2026](https://github.com/starrytong/SCNet/issues/35), also for copies in other formats | browser, Windows without an NVIDIA card, anything paid |
+| [SCNet](https://github.com/starrytong/SCNet) | 4 | MIT, [confirmed by its author in July 2026](https://github.com/starrytong/SCNet/issues/35), also for copies in other formats | browser, the program's four tracks, anything paid |
 | HTDemucs 6s | 6 | [not clear, probably non-commercial](https://github.com/adefossez/demucs#license) says the author; [the question for products](https://huggingface.co/adefossez/HTDemucs/discussions/1) is open | "6 tracks, experimental" |
-| BS-RoFormer SW | 6 | [none anywhere in the chain](https://huggingface.co/Ryan5453/unblend) | "6 tracks, best quality", Windows only |
+| BS-RoFormer SW | 6 | [none anywhere in the chain](https://huggingface.co/Ryan5453/unblend) | "6 tracks, best quality", only in the program |
 | [Mel-Band RoFormer](https://huggingface.co/KimberleyJSN/melbandroformer) by Kimberley Jensen | singer and the rest | MIT | not used yet, could make a better instrumental for Premium |
 
 One question stays open for SCNet: it was trained on MUSDB18-HQ, songs that are only meant for research and teaching. Nobody has settled
 whether that reaches through to a trained model.
 
-How far the tracks are from the real ones, measured on the demo song, because its real tracks are known (signal-to-distortion ratio in
-dB, higher is better):
+How far the tracks are from the real ones, measured on a song generated for this, because its real tracks are known (signal-to-distortion
+ratio in dB, higher is better):
 
 | | Vocals | Drums | Bass | Song without the singer | Guitar | Piano |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4 tracks, this page | 14.8 | 12.0 | 9.8 | 15.7 | | |
 | 6 tracks, experimental | 13.7 | 11.0 | 10.6 | 14.7 | 6.2 | 0.4 |
-| 6 tracks, best quality (Windows) | 18.2 | 15.2 | 15.6 | 19.2 | 12.3 | 7.2 |
+| 6 tracks, best quality (program) | 18.2 | 15.2 | 15.6 | 19.2 | 12.3 | 7.2 |
 
 One song proves little, so there was a second test: 13 seconds of 12 real songs, compared with the best quality because their real tracks
 are not known. The vocals of the four tracks were closer to it in 10 of 12 songs (median 14.0 dB against 12.1 dB for the experimental
@@ -47,7 +47,7 @@ times as long, too long for a browser. It would suit Premium.
 
 ## Ads
 
-[`ads.js`](../public/js/ads.js) holds a list, one entry is shown at random. Right now it is one ad for the Windows program.
+[`ads.js`](../public/js/ads.js) holds a list, one entry is shown at random. Right now it is one ad for the program.
 
 - **Partner links** fit best: plain links, no cookies, no consent banner. [Plugin Boutique has a programme](https://help.pluginboutique.com/hc/en-us/articles/6232502500756-Do-you-have-an-affiliate-program).
   Image-Line [closed its own in 2016](https://www.image-line.com/affiliate-discount); directories say FL Studio is on impact.com now, so

@@ -1,0 +1,72 @@
+# The browser splitter on phones: Safari in an iPhone simulator and Chrome in an Android emulator open the page, split a song by themselves and
+# report back (tools/phones). Neither has a real phone's memory limit, so this shows that everything works there, not that every phone is
+# strong enough. Runs by hand, and for pull requests that touch the splitter.
+name: Phones
+on:
+  pull_request:
+    paths: ["public/stemrack/**", "public/js/splitter.js", "public/js/stemplayer.js", "public/js/mixer.js", "public/vendor/scnet/**", "public/_headers", "tools/phones/**", ".github/workflows/phones.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "phones-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Start the website
+        run: |
+          nohup npx --yes wrangler@4 dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1:8787/robots.txt && break; sleep 1; done
+          nohup node tools/phones/server.mjs results.jsonl > server.log 2>&1 &
+          sleep 2; curl -fsI http://localhost:9000/stemrack/web | head -5
+      - name: Start an iPhone
+        run: |
+          xcrun simctl list runtimes | grep iOS
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .key as $k | .value[] | select(.name | startswith("iPhone")) | {id: .udid, name, os: $k}] | sort_by(.os) | last | "\(.id) \(.name) \(.os)"')
+          echo "$ID"; echo "IPHONE=${ID%% *}" >> "$GITHUB_ENV"
+          xcrun simctl boot "${ID%% *}"; xcrun simctl bootstatus "${ID%% *}" -b | tail -1
+      - name: Split a song in Safari
+        run: |
+          mkdir -p shots
+          xcrun simctl openurl "$IPHONE" 'http://localhost:9000/stemrack/web?phone=240'
+          for i in $(seq 1 180); do grep -q '"step":"end"' results.jsonl 2> /dev/null && break; sleep 5; [ $i = 4 ] && xcrun simctl io "$IPHONE" screenshot shots/iphone-1.png; [ $i = 9 ] && xcrun simctl io "$IPHONE" screenshot shots/iphone-2.png; done
+          cat results.jsonl
+          xcrun simctl openurl "$IPHONE" 'http://localhost:9000/stemrack/vocal-remover?phone=look'; sleep 8; xcrun simctl io "$IPHONE" screenshot shots/iphone-3.png
+          grep '"step":"end"' results.jsonl | grep -q '"ok":true'
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: iphone, path: "shots\nresults.jsonl\n*.log" }
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Start the website
+        run: |
+          nohup npx --yes wrangler@4 dev --port 8787 --ip 127.0.0.1 > wrangler.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1:8787/robots.txt && break; sleep 1; done
+          nohup node tools/phones/server.mjs results.jsonl > server.log 2>&1 &
+          npm install --no-save --prefix /tmp/pw playwright-core
+          sleep 2; curl -fsI http://localhost:9000/stemrack/web | head -5
+      - name: Split a song in Chrome
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: true
+          script: bash tools/phones/android.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: android, path: "shots\nresults.jsonl\n*.log" }

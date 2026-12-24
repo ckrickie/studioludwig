@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stemrack: free stem splitter and stem player, open source</title>
-<meta name="description" content="Free stem player for Windows: split a YouTube link or MP3 into 4 or 6 stems, see key and BPM for every part, get MIDI for FL Studio and karaoke with timed lyrics.">
+<meta name="description" content="Free stem splitter for Windows, Mac and Linux: a YouTube link or MP3 into 4 or 6 stems, with key and BPM for every part, MIDI for FL Studio and timed karaoke.">
 <meta name="author" content="Christopher Ludwig">
 <link rel="canonical" href="https://studioludwig.de/stemrack">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -27,14 +27,14 @@
    "@id": "https://studioludwig.de/stemrack#app",
    "name": "Stemrack",
    "url": "https://studioludwig.de/stemrack",
-   "description": "Free, open-source stem player and stem splitter for Windows. Splits YouTube links and audio files into vocals, drums, bass and other, or six tracks with guitar and piano, shows key and BPM for every part of the song, converts the stems to MIDI and makes karaoke with word-timed lyrics. Runs on the user's own PC.",
+   "description": "Free, open-source stem player and stem splitter for Windows, macOS and Linux. Splits YouTube links and audio files into vocals, drums, bass and other, or six tracks with guitar and piano, shows key and BPM for every part of the song, converts the stems to MIDI and makes karaoke with word-timed lyrics. Runs on the user's own PC.",
    "applicationCategory": "MultimediaApplication",
    "applicationSubCategory": "Stem player, stem splitter, vocal remover, karaoke maker",
-   "operatingSystem": "Windows 10, Windows 11",
+   "operatingSystem": "Windows 10, Windows 11, macOS 14 or newer (Apple chip), Linux",
    "isAccessibleForFree": true,
    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
    "license": "https://github.com/ckrickie/stemrack/blob/main/LICENSE",
-   "installUrl": "https://github.com/ckrickie/stemrack#install-windows-10-or-11",
+   "installUrl": "https://studioludwig.de/stemrack#install",
    "image": "https://studioludwig.de/assets/stemrack/og.jpg",
    "screenshot": ["https://studioludwig.de/assets/stemrack/mixer.webp", "https://studioludwig.de/assets/stemrack/midi.webp", "https://studioludwig.de/assets/stemrack/karaoke.webp"],
    "featureList": ["Split YouTube links and audio files into four or six stems", "Play, mute, solo and mix every stem", "Remove the vocals or export the instrumental", "Key, BPM and chords for every part of the song", "Audio to MIDI with a piano roll, for FL Studio and other DAWs", "Karaoke with lyrics timed to the word"],
@@ -70,24 +70,30 @@
 
 <main class="wrap st">
   <section class="st-top">
-    <h1><span translate="no">Stemrack</span> <small>A free stem splitter, in your browser or on Windows</small></h1>
+    <h1><span translate="no">Stemrack</span> <small>A free stem splitter, in your browser or as a program</small></h1>
     <p class="lede">Stemrack splits a song into tracks you can play, mute and mix one by one: vocals, drums, bass and the rest, or guitar and piano as well.</p>
     <p class="st-now"><a class="btn go" href="/stemrack/web">Split a song in your browser</a><span>Free, nothing to install, and your file is not uploaded.</span></p>
-    <h2 class="st-or">Or get the whole program for Windows</h2>
+    <h2 class="st-or" id="install">Or get the whole program for Windows, Mac and Linux</h2>
     <p class="st-more">It takes YouTube links, has a cleaner six-track model, finds key and BPM for every part, and makes MIDI and karaoke.</p>
+    <h3 class="st-system">Windows 10 or 11, in PowerShell</h3>
     <div class="st-install">
       <code>irm https://github.com/ckrickie/stemrack/raw/release/install.ps1 | iex</code>
-      <button class="go" type="button" data-copy>Copy install line</button>
+      <button class="go" type="button" data-copy aria-label="Copy the line for Windows">Copy line</button>
     </div>
-    <p class="note">Paste the line into PowerShell on Windows 10 or 11. No administrator rights, no account. It updates itself. <a href="https://github.com/ckrickie/stemrack">Source code on GitHub</a>.</p>
-    <img class="st-shot" src="/assets/stemrack/mixer.webp" width="1440" height="900" alt="Stemrack: six tracks of a song with volume, waveform, mute and solo, and the parts of the song with key and BPM on top">
+    <h3 class="st-system">Mac or Linux, in the terminal</h3>
+    <div class="st-install">
+      <code>curl -fsSL https://github.com/ckrickie/stemrack/raw/release/install.sh | sh</code>
+      <button class="go" type="button" data-copy aria-label="Copy the line for Mac and Linux">Copy line</button>
+    </div>
+    <p class="note">Macs need an Apple chip and macOS 14 or newer. No administrator rights, no account. It updates itself. <a href="https://github.com/ckrickie/stemrack">Source code on GitHub</a>.</p>
+    <img class="st-shot" src="/assets/stemrack/mixer.webp" width="1440" height="900" alt="Stemrack: four tracks of a song with volume, waveform, mute and solo, and the parts of the song with key and BPM on top">
   </section>
 
   <section class="instrument" id="try">
-    <h2>Play it here: one song, six tracks</h2>
-    <p>These are the six tracks Stemrack made out of one finished song. Mute the singer, solo the bass, pull the volumes.</p>
+    <h2>Play it here: one song, four tracks</h2>
+    <p>These are the four tracks Stemrack made out of one finished song. Mute the singer, solo the bass, pull the volumes.</p>
     <div data-stem-player></div>
-    <p class="note">“Slow Train” was generated for this page: melody, words and pictures, with a speech model bent into tune as the singer. Split into six tracks in the slower best quality. Play loads about 3 MB.</p>
+    <p class="note"><a href="https://freemusicarchive.org/music/Mise/Alive_Doing_It_Right/MISE_-_Alive_Doing_It_Right_-_Single_-_01_Alive_Doing_It_Right/" rel="noopener">“Alive (Doing It Right)” by Mise Darling</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>. Cut to 24 bars and split into its tracks by Stemrack. Play loads about 2 MB.</p>
   </section>
 
   <section class="st-part">
@@ -97,8 +103,8 @@
       <p>Save it as a Full HD video, as an LRC file for music players, or as a song for UltraStar. Karaoke is a free add-on with its own download of about 2 GB, so nobody carries it around who doesn’t want it.</p>
     </div>
     <figure>
-      <button class="st-film" type="button" data-film="/assets/stemrack/karaoke.mp4"><img src="/assets/stemrack/karaoke.webp" width="1280" height="720" alt="Karaoke video made with Stemrack: a night landscape from a train window, the line that is sung lights up word by word" loading="lazy"><span class="btn go">Play the clip</span></button>
-      <figcaption>Written down by ear and saved straight from Stemrack. 2 MB.</figcaption>
+      <button class="st-film" type="button" data-film="/assets/stemrack/karaoke.mp4"><img src="/assets/stemrack/karaoke.webp" width="1280" height="720" alt="Karaoke video made with Stemrack: a full moon over a night landscape, the line that is sung lights up word by word" loading="lazy"><span class="btn go">Play the clip</span></button>
+      <figcaption>The song from above, its lyrics typed in and timed to the word by Stemrack. 2 MB.</figcaption>
     </figure>
   </section>
 
@@ -106,10 +112,10 @@
     <div>
       <h2>Key, BPM and chords for every part</h2>
       <p>Most tools give you one key and one tempo for a whole song. Stemrack finds the intro, the verses and the choruses and shows key, BPM, bars and chords for each, so a last chorus that goes up a semitone doesn’t catch you out.</p>
-      <p>Here the song moves from D major to B minor and gets faster, and the change stands out. Click a part to jump there, loop it to practise it, or drag the bar at the bottom to move along the song as in a video editor.</p>
+      <p>Changes stand out, and the chords run along below. Click a part to jump there, loop it to practise it, or drag the bar at the bottom to move along the song as in a video editor.</p>
     </div>
     <figure>
-      <img src="/assets/stemrack/parts.webp" width="1480" height="847" alt="Close-up: the chorus in D major at 92 BPM is followed by a part in B minor at 104 BPM, the changes stand out, chords run along below" loading="lazy">
+      <img src="/assets/stemrack/parts.webp" width="1480" height="847" alt="Close-up: a verse of 20 bars is followed by a chorus of 16 bars, both in A minor at 126 BPM, the chords run along below" loading="lazy">
     </figure>
   </section>
 
@@ -144,7 +150,7 @@
   <section class="st-qa">
     <h2>Questions</h2>
     <h3>Is it really free?</h3>
-    <p>Yes, and open source. Your own PC does the work, so there is no server I would have to charge for. No account, no upload, no minutes to count.</p>
+    <p>Yes, and open source. Your own computer does the work, so there is no server I would have to charge for. No account, no upload, no minutes to count.</p>
     <h3>How do I remove the vocals from a song?</h3>
     <p>Split it, press M next to Vocals, then Export and tick “What you hear now, as one file”. Solo the vocals instead and you get an acapella.</p>
     <h3>Do I need a graphics card?</h3>
@@ -153,7 +159,11 @@
     <p>Practise, sing, learn how a song is built. Splitting a song gives you no rights to it: ask the owner before you publish anything made from it.</p>
     <h3>Can I use it without installing anything?</h3>
     <p>Yes. The <a href="/stemrack/web">stem splitter</a> and the <a href="/stemrack/vocal-remover">vocal remover</a> run in your browser, free and without an upload.</p>
-    <p class="cta"><a class="btn go" href="/stemrack/web">Split a song in your browser</a><button type="button" data-copy>Copy install line</button><a class="btn" href="https://github.com/ckrickie/stemrack">Read the source</a></p>
+    <h3>Does it run on my Mac?</h3>
+    <p>On every Mac with an Apple chip, M1 or newer, and macOS 14 or newer. The software that runs the models no longer supports Intel Macs. There, use the version in the browser.</p>
+    <h3>Is there an app for Android or iPhone?</h3>
+    <p>The version in the browser is one: open <a href="/stemrack/web">the splitter</a> on your phone and add it to the home screen. It then has its own icon and works without internet. On a phone it makes two or four tracks, from songs of up to 6 minutes.</p>
+    <p class="cta"><a class="btn go" href="/stemrack/web">Split a song in your browser</a><a class="btn" href="#install">Get the program</a><a class="btn" href="https://github.com/ckrickie/stemrack">Read the source</a></p>
   </section>
 </main>
 
