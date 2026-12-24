@@ -3,11 +3,14 @@
  *   data-copy   puts the install line on the clipboard
  *   data-film   loads the karaoke clip when someone wants to see it, and plays it
  */
+import { count } from '/js/count.js';
+
 const line = document.querySelector('.st-install code').textContent.trim();
 
 for (const b of document.querySelectorAll('[data-copy]')) {
   const label = b.textContent;
   b.addEventListener('click', async () => {
+    count('copy-install');
     try {
       await navigator.clipboard.writeText(line);
       b.textContent = 'Copied';

@@ -16,8 +16,9 @@
   // the screen video and signing in stay off there.
   "previews": { "observability": { "enabled": false } },
   // Accounts of the browser stem splitter (src/accounts.js): one small database in the EU, made by the first deploy.
-  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }] },
-  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Accounts"] }],
+  // STATS counts visits for the admin panel (src/stats.js), in the EU as well.
+  "durable_objects": { "bindings": [{ "name": "ACCOUNTS", "class_name": "Accounts" }, { "name": "STATS", "class_name": "Stats" }] },
+  "migrations": [{ "tag": "accounts", "new_sqlite_classes": ["Accounts"] }, { "tag": "stats", "new_sqlite_classes": ["Stats"] }],
   // Storage for the admin panel's screen video (see README, "Admin panel"): private bucket in the EU,
   // no public r2.dev link; only this Worker reads it. Lifecycle rules delete failed-sign-in records after a day.
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "studioludwig-media", "jurisdiction": "eu" }]

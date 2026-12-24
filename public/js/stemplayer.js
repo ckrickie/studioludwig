@@ -5,6 +5,8 @@
  * The outlines (assets/stemrack/slow-train.json, a few kB) are drawn right away. The sound, about 3 MB,
  * is only downloaded when someone presses Play. Track colours: css/stemplayer.css.
  */
+import { count } from '/js/count.js';
+
 export const TRACKS = ['Vocals', 'Drums', 'Bass', 'Guitar', 'Piano', 'Other'];
 const DIR = '/assets/stemrack/';
 
@@ -141,6 +143,7 @@ async function demo(box) {
   try { song = await (await fetch(DIR + 'slow-train.json')).json(); } catch { box.hidden = true; return; }
   createStemPlayer(box, song, (ctx, say) => {
     let done = 0;
+    count('play-demo');
     say('Loading the six tracks');
     return Promise.all(TRACKS.map(async n => {
       const r = await fetch(`${DIR}slow-train-${n.toLowerCase()}.m4a`);

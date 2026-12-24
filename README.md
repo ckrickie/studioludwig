@@ -80,7 +80,9 @@ done
 
 ## Admin panel
 
-The optional video editor controls the screen wall. Editing and publishing video require the hosted service and are outside the static preview.
+The panel shows how many people visit the site and what they do there, and has an optional video editor for the screen wall. Both require the hosted service and are outside the static preview.
+
+Visits are counted by the Worker ([`stats.js`](src/stats.js)): sums per day, no cookies, no third party, nothing kept about a person. Pages report events such as a split song with one word ([`count.js`](public/js/count.js)).
 
 ## Credits
 

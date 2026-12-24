@@ -154,8 +154,8 @@ const json = (status, body, extra = {}) => new Response(JSON.stringify(body), { 
 const cookie = (value, age) => ({ 'set-cookie': `${COOKIE}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax` });
 const session = request => (new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})(?:;|$)`).exec(request.headers.get('cookie') || '') || [])[1];
 
-/** Who asks, for the limits: the address, or the network (/64) of an IPv6 address, because one visitor owns all of that. */
-function visitor(request) {
+/** Who asks, for the limits here and for counting visitors (stats.js): the address, or the network (/64) of an IPv6 address, because one visitor owns all of that. */
+export function visitor(request) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   if (!ip.includes(':')) return ip;
   const [a, b = ''] = ip.split('::'), head = a.split(':').filter(Boolean), tail = b.split(':').filter(Boolean);

@@ -13,6 +13,7 @@ import { createStemPlayer, TRACKS } from '/js/stemplayer.js';
 import { tempo, key } from '/js/songstats.js';
 import { account, signIn, showAccount } from '/js/account.js';
 import { showAd } from '/js/ads.js';
+import { count as tell } from '/js/count.js';
 
 const MAX_MINUTES = 8;            // the tracks need up to 170 MB of memory per minute
 const FREE_SONGS = Infinity;      // without an account. Everything is free for now; 1 brings the accounts back (docs/stemrack-web.md)
@@ -123,8 +124,10 @@ async function split(file) {
     await new Promise(r => setTimeout(r, 30));
     count(file);
     finish(file.name.replace(/\.[^.]+$/, ''), tracks, NAMES[many]);
+    tell(`split-${many}`);
   } catch (e) {
     choose(true);
+    if (!signal.aborted) tell('split-error');
     const why = e.message || String(e);
     if (signal.aborted) { /* cancelled */ }
     else if (/failed to fetch|networkerror|load failed|http \d/i.test(why)) say(many === 4 ? 'The model could not be downloaded. Check your connection and try again.' : 'The model could not be downloaded from Hugging Face. Check your connection, or whether an ad blocker stops huggingface.co, and try again. Four tracks work without Hugging Face.');
@@ -143,13 +146,13 @@ function finish(name, tracks, names) {
   let bpm = tempo(mono(1), RATE);
   const tone = key(chords, mono(2), RATE);
   $('title').textContent = name;
-  const tell = () => { $('bpm').textContent = bpm ? String(Math.round(bpm * 100) / 100) : 'not steady'; };
-  tell();
+  const write = () => { $('bpm').textContent = bpm ? String(Math.round(bpm * 100) / 100) : 'not steady'; };
+  write();
   $('key').textContent = tone || 'unclear';
   $('length').textContent = clock(length / RATE);
   $('twice').hidden = $('half').hidden = !bpm;
-  $('twice').onclick = () => { bpm *= 2; tell(); };
-  $('half').onclick = () => { bpm /= 2; tell(); };
+  $('twice').onclick = () => { bpm *= 2; write(); };
+  $('half').onclick = () => { bpm /= 2; write(); };
 
   // outlines on the same scale for all tracks, like in the program
   const cells = 480, peaks = {}, high = [];
@@ -174,7 +177,8 @@ function finish(name, tracks, names) {
   urls = [];
   const loud = tracks.reduce((m, x) => { for (let k = 0; k < x.length; k += 7) m = Math.max(m, Math.abs(x[k])); return m; }, 0), gain = loud > 0.99 ? 0.99 / loud : 1;      // the same for all, so that they still add up to the song
   const safe = name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Song';
-  const save = (blob, file) => { const u = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: u, download: file }); urls.push(u); a.click(); };
+  let saved = false;
+  const save = (blob, file) => { if (!saved) tell('download'); saved = true; const u = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: u, download: file }); urls.push(u); a.click(); };
   const busy = (b, run) => async () => { const label = b.textContent; b.disabled = true; b.textContent = 'Writing'; await new Promise(r => setTimeout(r, 30)); try { run(); } finally { b.disabled = false; b.textContent = label; } };
   const facts = `${name}\r\n\r\nTempo   ${bpm || 'not steady'} BPM\r\nKey     ${tone || 'unclear'}\r\nLength  ${clock(length / RATE)}\r\n\r\nSplit in the browser with Stemrack, https://studioludwig.de/stemrack\r\n`;
   $('all').onclick = busy($('all'), () => save(zip([...tracks.map((x, i) => [`${i + 1} ${names[i]}.wav`, wav([[x, gain]])]), ['Song info.txt', new TextEncoder().encode(facts)]]), `${safe} (stems).zip`));

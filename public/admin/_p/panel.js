@@ -9,7 +9,7 @@ const ROWS = ['Selected work', 'Studio Ludwig', 'Research and engineering'];   /
 const SRC_OK = /^\/media\/screen\/[a-f0-9]{32}\.(mp4|webm)$/;
 
 /* tiny element helper: h('div.cls#id', { attr }, children) */
-function h(spec, attrs = {}, kids = []) {
+export function h(spec, attrs = {}, kids = []) {
   const [, tag, rest] = /^([a-z0-9]+)(.*)$/.exec(spec);
   const el = document.createElement(tag);
   for (const part of rest.match(/[.#][^.#]+/g) || []) part[0] === '.' ? el.classList.add(part.slice(1)) : (el.id = part.slice(1));
@@ -31,7 +31,8 @@ const fmt = t => {
 const mb = b => (b / 1048576).toFixed(1) + ' MB';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function mount(root, { api, upload, state: first, signOut }) {
+/* top: something to show above the editor (traffic.js) */
+export function mount(root, { api, upload, state: first, signOut, top }) {
   let state = first;
   let edit = { ...first.edit };            // what is on screen
   let saved = { ...first.edit };           // what the site shows
@@ -115,6 +116,7 @@ export function mount(root, { api, upload, state: first, signOut }) {
       h('img.r-mark', { src: '/assets/fox.svg', alt: '', width: '22', height: '30' }),
       h('button.r-link', { type: 'button', text: 'Leave', onclick: () => signOut() })
     ]),
+    top || null,
     h('section.r-screen', {}, [
       h('div.r-row.r-devices', {}, [
         h('div.r-segs', { role: 'group', 'aria-label': 'Preview size' }, [devDesk, devPhone]),
