@@ -7,7 +7,8 @@ let known = null, box = null;
 async function ask(action, body) {
   const r = await fetch(`/api/account/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
   const a = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(a.error || 'That did not work. Please try again.');
+  if (a.off) known = { email: null, off: a.off };
+  if (!r.ok) throw Object.assign(new Error(a.error || 'That did not work. Please try again.'), { off: a.off });
   return a;
 }
 
@@ -18,7 +19,7 @@ export async function account() {
   return known;
 }
 
-/** Asks for the address, then for the code. True as soon as someone is signed in, false if the window is closed. */
+/** Asks for the address, then for the code. True as soon as someone is signed in, or if it turns out that nobody can right now. False if the window is closed. */
 export function signIn(why) {
   return new Promise(done => {
     let email = '';
@@ -30,7 +31,7 @@ export function signIn(why) {
         e.preventDefault();
         const b = f.querySelector('.go');
         say.hidden = true; b.disabled = true;
-        try { await run(); } catch (x) { say.textContent = x.message; say.hidden = false; }
+        try { await run(); } catch (x) { if (x.off) return d.close('in'); say.textContent = x.message; say.hidden = false; }
         b.disabled = false;
       } }, ...kids);
       body.replaceChildren(f);

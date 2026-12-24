@@ -1,13 +1,16 @@
 /**
  * Accounts for the browser stem splitter: an email address, nothing else. No passwords: whoever can read the mail gets in.
  *
- *   GET  /api/account          -> { email } or { email: null }; { email: null, off: true } while the site cannot send mail
+ *   GET  /api/account          -> { email } or { email: null }. While nobody can sign in: { email: null, off: why }
  *   POST /api/account/code     { email }        sends a six-digit code
  *   POST /api/account/login    { email, code }  signs in, and makes the account the first time
  *   POST /api/account/logout
  *   POST /api/account/delete   removes the account and everything about it
  *
- * Needs the mail login (SMTP_*, see mail.js). Everything is kept in one Durable Object in the EU (binding ACCOUNTS).
+ * Needs the mail login (SMTP_*, see mail.js). It is tried out before anybody is asked to sign in: with a wrong password no code
+ * would ever arrive, and visitors would be stuck. "off" says what is wrong: 'unset' (no mail login), 'login' (refused by the mail
+ * server), 'server' (no answer from it) or 'sending' (it took no mail). Then everybody may go on without an account.
+ * Everything is kept in one Durable Object in the EU (binding ACCOUNTS).
  *
  * Security model, in short:
  * - A code works for 10 minutes and for 5 tries, and only the newest one counts. It is stored as a keyed hash.
@@ -17,7 +20,7 @@
  * - Every change has to come from this site: same Origin, and a JSON body, which a foreign form cannot send.
  */
 import { DurableObject } from 'cloudflare:workers';
-import { EMAIL, mailReady, smtpSend } from './mail.js';
+import { EMAIL, mailReady, smtpCheck, smtpSend } from './mail.js';
 
 const COOKIE = '__Host-stemrack';
 const MINUTE = 60, HOUR = 3600, DAY = 86400;
@@ -62,6 +65,26 @@ export class Accounts extends DurableObject {
     return n <= most;
   }
 
+  /** '' if the site can send mail, otherwise what is wrong. Tried every six hours, after an error once an hour, and at once when the login changes. */
+  async mail() {
+    if (!mailReady(this.env)) return 'unset';
+    const login = await this.fingerprint(), now = seconds(), row = this.sql.exec("SELECT value FROM keys WHERE name = 'mail'").toArray()[0], old = row && JSON.parse(row.value);
+    if (old && old.login === login && old.until > now) return old.off;
+    return this.trying ??= smtpCheck(this.env).then(() => '', e => e.step || 'server').then(off => this.mailIs(off)).finally(() => { this.trying = null; });
+  }
+  async mailIs(off) {
+    this.sql.exec("INSERT OR REPLACE INTO keys VALUES ('mail', ?)", JSON.stringify({ login: await this.fingerprint(), off, until: seconds() + (off ? 1 : 6) * HOUR }));
+    return off;
+  }
+  /** The mail server refused an address. '' if that is the address's own problem. It is ours if it refuses our own address too, or three in a row. */
+  async refused() {
+    this.refusals = (this.refusals || 0) + 1;
+    const off = this.refusals >= 3 ? 'sending' : await smtpCheck(this.env).then(() => '', e => e.step || 'server');
+    if (off) { this.refusals = 0; await this.mailIs(off); }
+    return off;
+  }
+  fingerprint() { return this.hash('login', this.env.SMTP_HOST, this.env.SMTP_PORT || '', this.env.SMTP_USER, this.env.SMTP_PASS); }
+
   /** A new code for this address, or null if there were too many. */
   async code(email, visitor) {
     const who = await this.hash('visitor', visitor), mail = await this.hash('mail', email);
@@ -82,6 +105,7 @@ export class Accounts extends DurableObject {
       this.sql.exec('UPDATE codes SET tries = tries + 1 WHERE email = ?', email);
       return { error: row.tries + 1 >= TRIES ? 'That was wrong five times. Please get a new code.' : 'That is not the code from the email.' };
     }
+    this.refusals = 0;                                       // a code has arrived, so mails do go out
     this.sql.exec('DELETE FROM codes WHERE email = ?', email);
     this.sql.exec('INSERT INTO users VALUES (?, ?, ?, ?) ON CONFLICT (email) DO UPDATE SET seen = excluded.seen', random(16), email, now, now);
     const token = random(32), user = this.sql.exec('SELECT id FROM users WHERE email = ?', email).one().id;
@@ -147,19 +171,20 @@ Christopher Ludwig, ${origin}/impressum`;
 
 export async function account(request, env, url) {
   const action = url.pathname.slice('/api/account'.length).replace(/^\//, ''), token = session(request);
-  const on = !!env.ACCOUNTS && mailReady(env);
+  const on = !!env.ACCOUNTS && mailReady(env);           // whether that login works is asked where it matters: store().mail()
   // The EU rule is missing in the local runtime (wrangler dev). Everywhere else it must hold, or nothing is stored at all.
   const store = () => { const ns = ['127.0.0.1', 'localhost'].includes(url.hostname) ? env.ACCOUNTS : env.ACCOUNTS.jurisdiction('eu'); return ns.get(ns.idFromName('accounts')); };
 
   if (request.method === 'GET') {
     if (action) return json(404, { error: 'Not found' });
     const user = on && token ? await store().who(token) : null;
-    return json(200, { email: user ? user.email : null, ...(on ? {} : { off: true }) });
+    const off = user ? '' : on ? await store().mail() : 'unset';
+    return json(200, { email: user ? user.email : null, ...(off ? { off } : {}) });
   }
   if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
   if (!['code', 'login', 'logout', 'delete'].includes(action)) return json(404, { error: 'Not found' });
   if (request.headers.get('origin') !== url.origin || !(request.headers.get('content-type') || '').startsWith('application/json')) return json(403, { error: 'Please use the page on this site.' });
-  if (!on) return json(503, { error: 'Signing in is not switched on yet.' });
+  if (!on) return json(503, { error: 'Signing in is not switched on yet.', off: 'unset' });
 
   const text = await request.text();
   let body = {};
@@ -171,13 +196,17 @@ export async function account(request, env, url) {
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (email.length > 200 || !EMAIL.test(email)) return json(400, { error: 'This does not look like an email address.' });
   if (action === 'code') {
+    const broken = off => json(503, { error: 'Signing in does not work right now.', off });
+    const off = await store().mail();
+    if (off) return broken(off);
     const code = await store().code(email, visitor(request));
     if (!code) return json(429, { error: 'Too many codes for now. Please try again later.' });
     try {
       await smtpSend(env, { to: email, from: 'Stemrack', subject: `${code} is your code for Stemrack`, text: letter(code, url.origin) });
     } catch (e) {
       console.log('account: sending failed', String(e && e.message || e).slice(0, 80));
-      return json(502, { error: 'The mail could not be sent. Please check the address or try again later.' });
+      const ours = e.step === 'recipient' ? await store().refused() : await store().mailIs(e.step || 'sending');
+      return ours ? broken(ours) : json(400, { error: 'This address takes no mail. Is it spelled correctly?' });
     }
     return json(200, { ok: true });
   }

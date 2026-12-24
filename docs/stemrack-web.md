@@ -66,7 +66,9 @@ Small things that people who work with stems want, all on top of SCNet:
 source under the MIT licence, so a lock inside it could be taken out by anyone.
 
 **Payment** through a provider that sells in its own name and takes care of VAT: [Polar](https://polar.sh/resources/why) or Paddle, both
-5 % + 50 ¢ (≈ 0.47 €) a sale without a monthly fee. Polar also makes and checks licence keys.
+5 % + 50 ¢ (≈ 0.47 €) a sale without a monthly fee. Polar also makes and checks licence keys. It looks at the program and its page before
+it lets anybody sell, and its [rules](https://polar.sh/docs/merchant-of-record/acceptable-use) forbid downloaders for YouTube and the
+like. So Premium cannot be sold there while Stemrack offers that.
 
 **Price:** 19 € once would be about half of what the cheapest of the others takes per year. After VAT and fees, about 14.50 € of it stay.
 
@@ -97,7 +99,8 @@ Free splitters that run in the browser exist, too: [Kitmul](https://dev.to/aralr
 
 Not legal advice, just the list to work through:
 
-- trade registration (Gewerbeanmeldung) and the tax office's questionnaire, before the first paid ad or sale
+- trade registration (Gewerbeanmeldung) and the tax office's questionnaire, when the first paid ad or sale starts. In Aachen
+  [one online form](https://serviceportal.aachen.de/suche/-/vr-bis-detail/dienstleistung/9702011/show) covers both
 - terms, withdrawal notice, an order button that says it costs money, the
   [withdrawal button](https://www.ihk.de/osnabrueck/recht-und-fair-play/recht/internetrecht/widerrufsbutton-ab-juni-2026-6975440)
   required since 19 June 2026, and a cancellation button for a subscription. A provider that sells in its own name takes over part of this
@@ -105,9 +108,22 @@ Not legal advice, just the list to work through:
 
 ## Switching the accounts on
 
-Accounts send a code by email. Without a mail login they stay off, and everybody can split as many songs as they like. In Cloudflare,
-Worker `studioludwig`, *Settings > Variables and Secrets*, add three secrets: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`. The contact form
-uses the same ones.
+Accounts send a code by email. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*, add `SMTP_HOST`, `SMTP_USER`
+and `SMTP_PASS`, each with the type **Secret**. The contact form uses the same ones. As plain text the password can be read by everybody
+with access to the Cloudflare account. An entry cannot change its type: delete it, deploy, and add it again as a secret.
+
+The site tries the login before it asks anybody to sign in. As long as it does not work, accounts stay off and everybody can split as
+many songs as they like. <https://studioludwig.de/api/account> says what is wrong:
+
+| Answer | Meaning |
+| --- | --- |
+| `{"email":null}` | it works |
+| `"off":"unset"` | one of the three is missing |
+| `"off":"login"` | the mail server refuses the user name or the password |
+| `"off":"server"` | the mail server does not answer, or its certificate is not valid |
+| `"off":"sending"` | the login works, but it takes no mail from this address |
+
+A new login is tried at once, a broken one again after an hour.
 
 ## How it works
 

@@ -2,7 +2,8 @@
  * Contact form -> my own mailbox, sent through my own mail server (SMTP), no third party in between.
  *
  * Setup (Cloudflare dashboard -> Worker "studioludwig" -> Settings -> Variables and Secrets), each as type
- * "Secret": plain text variables set in the dashboard are replaced on every deploy from GitHub, secrets stay.
+ * "Secret". As plain text everybody with access to the Cloudflare account can read the password, and a deploy
+ * after a change in the dashboard writes it into the build log.
  *   SMTP_HOST   the mail server for sending, e.g. mail.studioludwig.de
  *   SMTP_PORT   465 (TLS from the start, default) or 587 (STARTTLS)
  *   SMTP_USER   the mailbox login, e.g. kontakt@studioludwig.de
@@ -35,13 +36,24 @@ const wrap76 = s => s.replace(/.{1,76}/g, '$&\r\n');
 
 export const mailReady = env => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
 
-/** Sends one plain text mail. Gives up after 15 seconds. */
-export const smtpSend = (env, mail) => Promise.race([deliver(env, mail), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000))]);
+/** Sends one plain text mail. Gives up after 15 seconds. Errors have .step: 'login', 'sending', or 'recipient' if only that address is the problem. */
+export async function smtpSend(env, mail) {
+  const line = {};
+  let clock;
+  try {
+    return await Promise.race([deliver(env, mail, line), new Promise((_, no) => { clock = setTimeout(() => no(new Error('timeout')), 15000); })]);
+  } finally {
+    clearTimeout(clock);
+    line.socket?.close().catch(() => { /* already closed */ });
+  }
+}
+/** Would the mail server take a mail from us? Signs in, says who it would be from, and leaves without sending anything. */
+export const smtpCheck = env => smtpSend(env, null);
 
-async function deliver(env, { to, from = 'Studio Ludwig website', replyTo, subject, text }) {
+async function deliver(env, mail, line) {
   const host = env.SMTP_HOST, port = Number(env.SMTP_PORT || 465), user = env.SMTP_USER;
   const implicit = port !== 587;
-  let socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
+  let socket = line.socket = connect({ hostname: host, port }, { secureTransport: implicit ? 'on' : 'starttls' });
   let reader = socket.readable.getReader(), writer = socket.writable.getWriter(), buf = '';
 
   const reply = async () => {                                         // one full reply ("250-..." lines, then "250 ...")
@@ -56,41 +68,39 @@ async function deliver(env, { to, from = 'Studio Ludwig website', replyTo, subje
     }
   };
   const say = line => writer.write(enc.encode(line + '\r\n'));
-  const want = async (...codes) => { const c = await reply(); if (!codes.includes(c)) throw new Error('smtp ' + c); };
+  const want = async (codes, step) => { const c = await reply(); if (![].concat(codes).includes(c)) throw Object.assign(new Error('smtp ' + c), step ? { step } : {}); };
 
-  try {
-    await want(220);
+  await want(220);
+  await say('EHLO studioludwig.de'); await want(250);
+  if (!implicit) {
+    await say('STARTTLS'); await want(220);
+    reader.releaseLock(); writer.releaseLock();
+    socket = line.socket = socket.startTls();
+    reader = socket.readable.getReader(); writer = socket.writable.getWriter(); buf = '';
     await say('EHLO studioludwig.de'); await want(250);
-    if (!implicit) {
-      await say('STARTTLS'); await want(220);
-      reader.releaseLock(); writer.releaseLock();
-      socket = socket.startTls();
-      reader = socket.readable.getReader(); writer = socket.writable.getWriter(); buf = '';
-      await say('EHLO studioludwig.de'); await want(250);
-    }
-    await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + env.SMTP_PASS))); await want(235);
-    await say(`MAIL FROM:<${user}>`); await want(250);
-    await say(`RCPT TO:<${to}>`); await want(250, 251);
-    await say('DATA'); await want(354);
-    const id = `<${crypto.randomUUID()}@studioludwig.de>`;
-    const msg = [
-      `From: ${word(from)} <${user}>`,
-      `To: <${to}>`,
-      ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
-      `Subject: ${word(subject)}`,
-      `Date: ${new Date().toUTCString()}`,
-      `Message-ID: ${id}`,
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: base64',
-      '',
-      wrap76(b64(enc.encode(text))) + '.'                               // base64 never starts a line with "."
-    ].join('\r\n');
-    await writer.write(enc.encode(msg + '\r\n')); await want(250);
-    await say('QUIT');
-  } finally {
-    try { await socket.close(); } catch { /* already closed */ }
   }
+  await say('AUTH PLAIN ' + b64(enc.encode('\u0000' + user + '\u0000' + env.SMTP_PASS))); await want(235, 'login');
+  await say(`MAIL FROM:<${user}>`); await want(250, 'sending');
+  if (!mail) { await say(`RCPT TO:<${user}>`); await want([250, 251], 'sending'); await say('QUIT'); return; }     // many servers judge the sender only now
+  const { to, from = 'Studio Ludwig website', replyTo, subject, text } = mail;
+  await say(`RCPT TO:<${to}>`); await want([250, 251], 'recipient');
+  await say('DATA'); await want(354, 'sending');
+  const id = `<${crypto.randomUUID()}@studioludwig.de>`;
+  const msg = [
+    `From: ${word(from)} <${user}>`,
+    `To: <${to}>`,
+    ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
+    `Subject: ${word(subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: ${id}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    wrap76(b64(enc.encode(text))) + '.'                               // base64 never starts a line with "."
+  ].join('\r\n');
+  await writer.write(enc.encode(msg + '\r\n')); await want(250, 'sending');
+  await say('QUIT');
 }
 
 /* ---------- limits (in the R2 bucket the admin panel uses; skipped if it is missing) ---------- */

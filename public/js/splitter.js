@@ -45,7 +45,10 @@ async function allowed(file) {
   const s = songs();
   if (s.length < FREE_SONGS || s.includes(sign(file))) return true;
   const a = await account();
-  return a.off || !!a.email || signIn('Your first song was free. For the next ones, sign in with your email. That is free, too.');
+  if (a.off || a.email) return true;
+  const ok = await signIn('Your first song was free. For the next ones, sign in with your email. That is free, too.');
+  if (ok && (await account()).off) say('Signing in does not work right now, so this song is free, too.');
+  return ok;
 }
 
 async function graphics() {
