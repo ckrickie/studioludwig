@@ -365,7 +365,7 @@ if (PHONE) {
 /** The files of the app, for days without internet. Only for those who have it as an app: nobody else gets anything stored. */
 async function keep() {
   try {
-    await navigator.serviceWorker.register('/stemrack/sw.js', { scope: '/stemrack/' });
+    for (const scope of ['/vendor/scnet/', '/stemrack/']) await navigator.serviceWorker.register('/stemrack/sw.js', { scope });      // the workers that split, and the pages
     const own = performance.getEntriesByType('resource').map(e => new URL(e.name)).filter(u => u.origin === location.origin && !/^\/(api|vendor)\//.test(u.pathname)).map(u => u.pathname);
     (await navigator.serviceWorker.ready).active.postMessage({ keep: [...new Set(['/stemrack/web', '/stemrack/vocal-remover', '/js/mixer.js', '/vendor/scnet/worker.js', '/vendor/scnet/ort/ort-wasm-simd-threaded.mjs', '/vendor/scnet/ort/ort-wasm-simd-threaded.wasm', MODEL, ...own])] });
   } catch { /* it still works with internet */ }

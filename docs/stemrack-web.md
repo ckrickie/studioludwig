@@ -169,7 +169,8 @@ A new login is tried at once, a broken one again after an hour.
   allows it. For everything else the page records a tab, which the visitor chooses in a window of the browser: Chrome and Edge on a computer.
   Nothing is ever fetched through this server, and the page names no service as something to record. Keep both that way.
 - **As an app.** Chrome and Edge offer to install the page, iPhones have "Add to Home Screen". Files are only stored on the device of
-  people who do that. There is no way to share a song to the app from another one: the browser would send it to this server if the app's
+  people who do that. The helper that answers without internet is registered twice, for the pages and for `/vendor/scnet/`: to a browser,
+  the workers that split are clients of their own, and without the second one the app opens offline but cannot split. There is no way to share a song to the app from another one: the browser would send it to this server if the app's
   own files were missing.
 - The page needs its own headers in [`_headers`](../public/_headers): it compiles WebAssembly and is isolated so that threads can share
   memory. `python3 -m http.server` does not send them; use `npx wrangler dev`.
