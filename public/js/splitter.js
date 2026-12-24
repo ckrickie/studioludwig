@@ -15,7 +15,7 @@
  *
  * The first song is free, a second one needs an account (js/account.js). Prices, licences, plans: docs/stemrack-web.md.
  */
-import { createStemPlayer, TRACKS } from '/js/stemplayer.js';
+import { createStemPlayer, TRACKS, clock } from '/js/stemplayer.js';
 import { tempo, key } from '/js/songstats.js';
 import { account, signIn, showAccount } from '/js/account.js';
 import { showAd } from '/js/ads.js';
@@ -24,6 +24,7 @@ import { canRecord, recordTab } from '/js/tabsound.js';
 
 const PHONE = navigator.userAgentData?.mobile ?? (/iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));      // an iPad says it is a Mac
 const MAX_MINUTES = PHONE ? 6 : 8;        // four tracks need about 65 MB of memory per minute, and the model 600 MB on top
+const RECORD = !PHONE && canRecord();      // phones cannot record another tab, even where the browser has the function
 const HOME = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;      // opened from the home screen, as an app
 const FREE_SONGS = Infinity;      // without an account. Everything is free for now; 1 brings the accounts back (docs/stemrack-web.md)
 const RATE = 44100;
@@ -36,7 +37,6 @@ const other = $('other'), form = $('link-form'), link = $('link'), tab = $('tab'
 let abort = null, urls = [], gpu = null;
 const mode = () => Number(document.body.dataset.tracks || modes.querySelector(':checked').value);
 
-const clock = t => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`;
 const wait = s => (s < 90 ? `about ${Math.max(5, Math.round(s / 5) * 5)} seconds left` : `about ${Math.round(s / 60)} minutes left`);
 const show = (text, share) => { step.textContent = text; bar.style.width = `${(share * 100).toFixed(1)}%`; bar.parentElement.setAttribute('aria-valuenow', Math.round(share * 100)); };
 const choose = on => {                                                                                        // the way in, with its notices
@@ -305,13 +305,13 @@ async function fetchSong(url, signal) {
 }
 /** Everything else plays in a tab of its own, and that is recorded. */
 function askForTab(url) {
-  if (PHONE && !canRecord()) { say('On a phone, only links to sound files work. For this one, use Chrome or Edge on a computer.'); return; }
+  if (PHONE) { say('On a phone, only links to sound files work. For this one, use Chrome or Edge on a computer.'); return; }
   say('');
   choose(false);
   rec.hidden = false; rec.classList.remove('on');
   $('rec-open').hidden = !url;
   if (url) $('rec-link').href = url;
-  $('rec-can').hidden = !canRecord(); $('rec-cannot').hidden = canRecord();
+  $('rec-can').hidden = !RECORD; $('rec-cannot').hidden = RECORD;
   (url ? $('rec-link') : $('rec-start')).focus({ preventScroll: true });
 }
 form.addEventListener('submit', async e => {
@@ -358,7 +358,7 @@ modes.addEventListener('change', () => choose(true));
 // ---------------------------------------------------------------- phones, and the page as an app
 if (PHONE) {
   $('limit').textContent = MAX_MINUTES;
-  tab.parentElement.hidden = !canRecord();
+  tab.parentElement.hidden = !RECORD;
   const six = modes.querySelector('[value="6"]');
   if (six) { six.disabled = true; six.closest('label').querySelector('span').textContent = 'Only on a computer: a phone has too little memory for it.'; }
 }

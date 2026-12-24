@@ -16,7 +16,7 @@ const make = (tag, props = {}, ...kids) => {
   e.append(...kids);
   return e;
 };
-const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+export const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /**
  * song: { seconds, peaks: { vocals: [0..99, …], … }, tracks }. tracks: some of TRACKS, all six if left out.
