@@ -42,11 +42,11 @@ async function run(seconds) {
   data.items.add(file);
   $('pick').files = data.files;
   $('pick').dispatchEvent(new Event('change'));
-  let last = '';
+  let last = '', told = performance.now();
   for (;;) {
     await wait(250);
     const text = $('step').textContent.replace(/[\d,].*/, '');
-    if (!$('work').hidden && text !== last) say('at', { text: $('step').textContent }), last = text;
+    if (!$('work').hidden && (text !== last || performance.now() - told > 30000)) say('at', { text: $('step').textContent, bar: $('bar').style.width, seen: document.visibilityState }), last = text, told = performance.now();
     if (!$('result').hidden) break;
     if (!$('note').hidden && $('note').textContent) { await say('failed', { text: $('note').textContent, long: seconds }); return false; }
   }

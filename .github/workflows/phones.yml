@@ -31,7 +31,7 @@ jobs:
       - name: Split a song in Safari
         run: |
           mkdir -p shots
-          xcrun simctl openurl "$IPHONE" 'http://localhost:9000/stemrack/web?phone=240'
+          for i in 1 2 3 4 5; do xcrun simctl openurl "$IPHONE" 'http://localhost:9000/stemrack/web?phone=240' && break; sleep 20; done      # a simulator that has just started may need longer
           for i in $(seq 1 180); do grep -q '"step":"end"' results.jsonl 2> /dev/null && break; sleep 5; [ $i = 4 ] && xcrun simctl io "$IPHONE" screenshot shots/iphone-1.png; [ $i = 9 ] && xcrun simctl io "$IPHONE" screenshot shots/iphone-2.png; done
           cat results.jsonl
           xcrun simctl openurl "$IPHONE" 'http://localhost:9000/stemrack/vocal-remover?phone=look'; sleep 8; xcrun simctl io "$IPHONE" screenshot shots/iphone-3.png
@@ -64,7 +64,7 @@ jobs:
           target: google_apis_playstore
           arch: x86_64
           profile: pixel_7
-          cores: 4
+          cores: 3
           ram-size: 4096M
           disable-animations: true
           script: bash tools/phones/android.sh
