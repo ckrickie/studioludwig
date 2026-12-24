@@ -15,7 +15,7 @@ import { account, signIn, showAccount } from '/js/account.js';
 import { showAd } from '/js/ads.js';
 
 const MAX_MINUTES = 8;            // the tracks need up to 170 MB of memory per minute
-const FREE_SONGS = 1;             // without an account
+const FREE_SONGS = Infinity;      // without an account. Everything is free for now; 1 brings the accounts back (docs/stemrack-web.md)
 const RATE = 44100;
 const NAMES = { 4: TRACKS.filter(t => t !== 'Guitar' && t !== 'Piano'), 6: TRACKS };
 const NUMBER = { 4: 'four', 6: 'six' };
@@ -39,7 +39,7 @@ const say = text => { note.textContent = text; note.hidden = !text; };
 // ---- songs so far in this browser. The same file again, with more or fewer tracks, is still the same song
 const songs = () => { try { const s = JSON.parse(localStorage.getItem('stemrack-songs')); return Array.isArray(s) ? s : []; } catch { return []; } };
 const sign = f => `${f.size}-${f.lastModified}`;
-const count = f => { try { localStorage.setItem('stemrack-songs', JSON.stringify([...new Set([...songs(), sign(f)])].slice(-5))); } catch { /* private window */ } };
+const count = f => { if (FREE_SONGS === Infinity) return; try { localStorage.setItem('stemrack-songs', JSON.stringify([...new Set([...songs(), sign(f)])].slice(-5))); } catch { /* private window */ } };
 /** May this song be split? Without an account the first one may. If nobody can sign in right now, every one may. */
 async function allowed(file) {
   const s = songs();
@@ -237,5 +237,5 @@ addEventListener('beforeunload', e => { if (abort) e.preventDefault(); });
 modes.addEventListener('change', () => choose(true));
 choose(true);
 graphics().then(on => { gpu = on; if (!drop.hidden) choose(true); });
-showAccount($('who'));
-account().then(a => { if (a.off) $('free').textContent = 'Free, without an account.'; });
+if (FREE_SONGS < Infinity) showAccount($('who'));
+if (FREE_SONGS < Infinity) account().then(a => { if (a.off) $('free').textContent = 'Free, without an account.'; });

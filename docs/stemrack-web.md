@@ -7,8 +7,9 @@ tracks and the accounts; the model for six comes from Hugging Face.
 
 | | Price | State |
 | --- | --- | --- |
-| Browser, first song | free, with an ad next to it | built |
-| Browser, more songs | free, with an account: email and a six-digit code | built, needs the [mail login](#switching-the-accounts-on) |
+| Browser | free, any number of songs, no account | **this is live** |
+| Browser, first song (later) | free, with an ad next to it | built, switched off |
+| Browser, more songs (later) | free, with an account: email and a six-digit code | built, switched off, needs the [mail login](#switching-the-accounts-on) |
 | Windows program | free: four and six tracks, MIDI, karaoke | released |
 | Premium for Windows, paid once | small extras such as exports in 24 and 32 bit | not built |
 | Subscription | Premium plus cloud storage | not built |
@@ -107,6 +108,17 @@ Not legal advice, just the list to work through:
 - an updated privacy page for whatever is added
 
 ## Switching the accounts on
+
+For now everything is free and nobody signs in, even with a working mail login. To bring the accounts back: set `FREE_SONGS` in
+`splitter.js` to 1, put the old sentence back into `web.html`, and put this section back into `datenschutz.html`, together with the
+sentence on the last five files:
+
+```html
+<h2 id="konto">Konto für Stemrack</h2>
+  <p>Für weitere Songs brauchen Sie ein kostenloses Konto. Dafür speichere ich Ihre E-Mail-Adresse und wann Sie das Konto angelegt und zuletzt benutzt haben. Ein Passwort gibt es nicht: Sie erhalten bei jeder Anmeldung einen Code per E-Mail, der 10 Minuten gilt. Welche Songs Sie zerlegen, erfahre ich nicht. Werbung schicke ich Ihnen nicht.</p>
+  <p>Damit Sie angemeldet bleiben, setzt die Website ein technisch notwendiges Cookie (<code>__Host-stemrack</code>). Es gilt 90 Tage oder bis Sie sich abmelden (§ 25 Abs. 2 Nr. 2 TDDDG). Gegen Missbrauch zähle ich höchstens zwei Tage lang, wie viele Codes für eine Adresse und von einem Anschluss angefordert wurden; E-Mail- und IP-Adresse werden dafür nur als Prüfsumme gespeichert.</p>
+  <p>Rechtsgrundlage ist die Bereitstellung des Kontos (Art. 6 Abs. 1 lit. b DSGVO), für den Schutz vor Missbrauch mein berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Die Daten liegen bei Cloudflare auf Servern in der EU (siehe oben), der Code wird über mein E-Mail-Postfach bei der checkdomain GmbH verschickt. Mit „Delete my account“ auf der Seite löschen Sie Ihr Konto sofort und vollständig. Konten, die zwei Jahre lang niemand benutzt, werden gelöscht.</p>
+```
 
 Accounts send a code by email, from kontakt@studioludwig.de. In Cloudflare, Worker `studioludwig`, *Settings > Variables and Secrets*,
 add `SMTP_PASS` with the type **Secret** and the password of that mailbox. The contact form uses it, too. As plain text the password can
